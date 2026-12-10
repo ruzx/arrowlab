@@ -1,0 +1,53 @@
+// One multiple-choice engine for every question type (product, reagents, extra questions).
+// The student picks an answer and then says how sure they are; that tap submits (confidence before feedback).
+import { picture } from '../chem/scene.js';
+import { el, button, shuffle } from '../core/dom.js';
+import { t } from '../strings.js';
+
+/** spec: {kicker, prompt, big?, pic? (scene), cond?, options: [{text?, scene?, ok, say?, name?}], explain?} */
+export function runChoice(host, spec) {
+  return new Promise(resolve => {
+    host.replaceChildren();
+    host.append(el('p', 'meta', spec.kicker || ''));
+    if (spec.big) host.append(el('p', 'big', spec.big));
+    host.append(el('h2', 'q', spec.prompt));
+    if (spec.pic) { const p = el('div', 'stage-mol small'); host.append(p); picture(p, spec.pic); }
+    if (spec.cond) host.append(el('p', 'cond center', spec.cond));
+    const list = el('div', 'opts' + (spec.options.some(o => o.scene) ? ' opts-mol' : ''));
+    const opts = shuffle(spec.options);
+    let pick = null;
+    const conf = el('div', 'row conf');
+    const fb = el('div', 'say');
+    opts.forEach(o => {
+      const b = button('', 'opt', () => {
+        if (b.disabled) return;
+        pick = o; list.querySelectorAll('.opt').forEach(x => x.classList.toggle('picked', x === b));
+        conf.hidden = false;
+      });
+      if (o.scene) { const box = el('div', 'optmol'); b.append(box); picture(box, o.scene); if (o.name) b.append(el('span', 'optname', '')); }
+      else b.textContent = o.text;
+      o._b = b; list.append(b);
+    });
+    conf.hidden = true;
+    conf.append(el('span', 'meta', t('howSure')),
+      ...[['sure', 3], ['think', 2], ['guess', 1]].map(([k, v]) => button(t(k), 'btn conf-' + k, () => submit(v))));
+    host.append(list, conf, fb);
+
+    function submit(c) {
+      conf.hidden = true;
+      list.querySelectorAll('.opt').forEach(b => { b.disabled = true; });
+      const ok = !!pick.ok;
+      pick._b.classList.add(ok ? 'is-ok' : 'is-bad');
+      const right = opts.find(o => o.ok); right._b.classList.add('is-ok');
+      opts.forEach(o => { if (o.name && o.scene) o._b.querySelector('.optname').textContent = o.name; });
+      const parts = [el('b', null, ok ? t('right') + '. ' : t('wrong') + '. ')];
+      if (!ok && pick.say) parts.push(pick.say + ' ');
+      if (spec.explain) parts.push(spec.explain);
+      fb.replaceChildren(el('p', ok ? 'ok' : 'bad', ...parts));
+      const over = !ok && c === 3;
+      if (over) fb.append(el('p', 'meta', t('overconfident')));
+      const go = button(t('continue'), 'btn primary', () => resolve({ correct: ok, conf: c, overconfident: over }));
+      fb.append(el('div', 'row', go)); go.focus();
+    }
+  });
+}

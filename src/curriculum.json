@@ -1,0 +1,17 @@
+{
+  "patterns": [
+    {"id": "proton", "name": "Proton transfer", "short": "H⁺ moves", "text": "A base uses a lone pair to take H⁺; the old H–X bond becomes a lone pair on X. The most common step of all."},
+    {"id": "nu_e", "name": "Nucleophile meets electrophile", "short": "Nu → E", "text": "A lone pair (or a C–M bond) forms a new bond to an electron-poor atom: a cation, a δ+ carbon or a Lewis acid."},
+    {"id": "lg", "name": "Leaving group departs", "short": "Loss of LG", "text": "A bond breaks and both electrons leave with the more electronegative atom, which must be stable on its own (a weak base)."},
+    {"id": "pi_e", "name": "π bond attacks an electrophile", "short": "π → E", "text": "Electrons of a C=C, an arene or an enol(ate) form a new bond to H⁺, Br, NO₂⁺ or a carbocation."},
+    {"id": "nu_co", "name": "Addition to C=O", "short": "Nu → C=O", "text": "A nucleophile bonds to the carbonyl carbon and the π electrons move onto oxygen: a tetrahedral intermediate."},
+    {"id": "collapse", "name": "Tetrahedral intermediate collapses", "short": "C=O re-forms", "text": "An oxygen lone pair re-forms C=O and pushes out the best leaving group: addition–elimination at acyl groups."},
+    {"id": "elim", "name": "β-Elimination", "short": "Form C=C", "text": "A C–H (or C–M) bond next to a cation or a leaving group becomes the new π bond."},
+    {"id": "conj", "name": "Conjugate addition", "short": "1,4-addition", "text": "A nucleophile adds to the β-carbon of an α,β-unsaturated carbonyl; the electrons travel through the π system to oxygen."},
+    {"id": "shift", "name": "1,2-Shift", "short": "Rearrangement", "text": "A group moves with its bonding pair to the neighbouring atom, which is electron-poor."},
+    {"id": "peri", "name": "Cyclic electron flow", "short": "Pericyclic", "text": "Several pairs move at once in a ring; no charges appear (Diels–Alder and other pericyclic reactions)."}
+  ],
+  "order": ["acid_base", "sn2", "sn1", "e2", "e1", "hbr_add", "hydration", "br2_add", "hydroboration", "epoxide_base",
+            "cyanohydrin", "hydride", "grignard", "acetal", "imine", "saponification", "fischer", "ester_acid", "amide",
+            "aldol", "claisen", "michael", "wittig", "diels_alder", "eas_nitration", "eas_bromination", "friedel_crafts"]
+}

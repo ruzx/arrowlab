@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Arrow Lab · authoring gallery</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}.g .stage-mol{margin:0}h3{margin:24px 0 4px}</style></head>
+<body><main class="wrap" style="max-width:1400px"><h1>Gallery: every structure with the arrows of the next step</h1>
+<p class="meta">For checking new mechanisms: run <code>python tools/mech.py</code>, serve the folder (<code>python -m http.server</code>) and open /tools/gallery.html. Add <code>?m=sn2</code> for one mechanism.</p>
+<div id="out"></div></main>
+<script type="module">
+import { Scene } from '../js/chem/scene.js';
+const D = await (await fetch('../data/mechanisms.json')).json();
+const only = new URLSearchParams(location.search).get('m');
+const out = document.getElementById('out');
+for (const m of D.mechanisms) {
+  if (only && m.id !== only) continue;
+  const h = document.createElement('h3'); h.textContent = `${m.id}: ${m.title}`; out.append(h);
+  const g = document.createElement('div'); g.className = 'g'; out.append(g);
+  m.states.forEach((st, i) => {
+    const box = document.createElement('div'); box.className = 'stage-mol'; box.style.flexDirection = 'column'; g.append(box);
+    const host = document.createElement('div'); box.append(host);
+    const sc = new Scene(host, st, {});
+    const step = m.steps[i]; if (step) step.arrows.forEach(a => sc.arrow(a));
+    const cap = document.createElement('p'); cap.className = 'meta'; cap.textContent = `${i + 1}. ${st.label || ''}${step ? ' → ' + step.title : ''}`; box.append(cap);
+  });
+  if (m.product) {
+    const g2 = document.createElement('div'); g2.className = 'g'; out.append(g2);
+    m.product.options.forEach(o => { const b = document.createElement('div'); b.className = 'stage-mol'; b.style.flexDirection = 'column'; g2.append(b);
+      const host = document.createElement('div'); b.append(host); new Scene(host, o.s, { showLp: false, compact: true });
+      const c = document.createElement('p'); c.className = 'meta'; c.textContent = (o.ok ? '✓ ' : '') + o.name; b.append(c); });
+  }
+}
+</script></body></html>

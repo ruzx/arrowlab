@@ -1,0 +1,52 @@
+// Home page: start button, progress map by electron-flow pattern, reagent groups, settings.
+import { loadData } from './core/data.js';
+import { buildItems } from './core/items.js';
+import * as srs from './core/srs.js';
+import { getSettings, saveSettings, applyTheme, exportAll, importAll, resetAll } from './core/storage.js';
+import { el, $ } from './core/dom.js';
+import { t } from './strings.js';
+import { registerSW, setupInstallButton } from './pwa.js';
+
+applyTheme(); registerSW(); setupInstallButton($('#btn-install'));
+const D = await loadData();
+const items = buildItems(D);
+const S = getSettings();
+$('#start-sub').textContent = t('startSub', { min: S.minutes });
+
+const dots = lv => el('span', 'dots', ...[1, 2, 3, 4].map(k => el('i', k <= lv ? 'on' : null)));
+const map = $('#map');
+for (const p of D.curriculum.patterns) {
+  const ms = D.mechs.filter(m => m.patterns.includes(p.id));
+  if (!ms.length) continue;
+  const card = el('section', 'pat', el('h3', null, p.name, el('span', 'short', ' · ' + p.short)), el('p', 'meta', p.text));
+  const list = el('div', 'mlist');
+  for (const m of ms) {
+    const a = el('a', 'mrow', el('span', null, m.title), dots(srs.level(`m:${m.id}:draw`)));
+    a.href = `play.html?m=${m.id}`; list.append(a);
+  }
+  card.append(list); map.append(card);
+}
+const rbox = $('#reagents');
+for (const [cat, name] of Object.entries(D.reagents.categories)) {
+  const its = items.filter(i => i.cat === cat && i.kind === 'reagentFn');
+  if (!its.length) continue;
+  const known = its.filter(i => srs.level(i.id) >= 2).length;
+  const a = el('a', 'chip', name, el('span', 'meta', ` ${known}/${its.length}`));
+  a.href = `play.html?r=${cat}`; rbox.append(a);
+}
+
+// settings dialog
+const dlg = $('#settings');
+$('#btn-settings').onclick = () => {
+  $('#s-min').value = S.minutes; $('#s-start').value = S.start; $('#s-theme').value = S.theme; dlg.showModal();
+};
+dlg.addEventListener('change', () => {
+  Object.assign(S, { minutes: +$('#s-min').value, start: $('#s-start').value, theme: $('#s-theme').value });
+  saveSettings(S); applyTheme(); $('#start-sub').textContent = t('startSub', { min: S.minutes });
+});
+$('#s-export').onclick = () => {
+  const a = el('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(exportAll())], { type: 'application/json' }));
+  a.download = 'arrowlab-progress.json'; a.click();
+};
+$('#s-import').onchange = async e => { try { importAll(JSON.parse(await e.target.files[0].text())); location.reload(); } catch { alert('Not a progress file'); } };
+$('#s-reset').onclick = () => { if (confirm(t('sResetQ'))) { resetAll(); location.reload(); } };

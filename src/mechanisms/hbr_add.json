@@ -1,0 +1,29 @@
+{
+  "id": "hbr_add", "title": "HBr addition to an alkene", "family": "Addition", "patterns": ["pi_e", "nu_e"], "level": 1,
+  "summary": "The π bond takes H⁺ to give the more stable carbocation; bromide then adds (Markovnikov).",
+  "conditions": "HBr (no peroxides)",
+  "conventions": "H⁺ is shown coming from H–Br itself. With peroxides HBr adds by a radical chain instead (anti-Markovnikov).",
+  "refs": ["Markovnikov, Ann. Chem. Pharm. 1870, 153, 228"],
+  "states": [
+    {"smiles": "[CH2:1]=[CH:2][CH3:3].[H:4][Br:5]", "label": "propene + HBr", "pin": {"1": [0, 0], "2": [1, 0], "4": [-0.2, -1.5], "5": [-0.2, -2.5]}},
+    {"smiles": "[H:4][CH2:1][CH+:2][CH3:3].[Br-:5]", "label": "secondary carbocation + bromide"},
+    {"smiles": "[H:4][CH2:1][CH:2]([Br:5])[CH3:3]", "label": "2-bromopropane"}
+  ],
+  "steps": [
+    {"title": "π bond takes H⁺", "pattern": "pi_e", "arrows": [["bond:1-2", "atom:4"], ["bond:4-5", "atom:5"]],
+     "hint": "The electron source is the C=C π bond. The H–Br pair goes to bromine.",
+     "explain": "The π electrons form a C–H bond to the end carbon (C1). The positive charge ends up on C2, the secondary carbon, which is more stable than a primary cation.",
+     "wrong": [{"arrows": [["atom:4", "atom:1"]], "kind": "from_h", "say": "H⁺ has no electrons: the arrow starts at the π bond and goes to H."},
+               {"arrows": [["lp:5", "atom:2"]], "kind": "too_early", "say": "Bromide can only add after there is a carbocation. First the π bond takes the proton."}],
+     "why": {"q": "Why does H go to C1, not C2?", "options": ["It leaves the + on the secondary carbon, the more stable cation", "C1 has more hydrogens, so it attracts more", "Bromine prefers terminal carbons"], "answer": 0,
+       "explain": "Markovnikov's rule is really about the intermediate: the proton adds so that the more substituted (more stable) carbocation forms."}},
+    {"title": "Bromide adds", "pattern": "nu_e", "arrows": [["lp:5", "atom:2"]],
+     "hint": "Nucleophile + carbocation.",
+     "explain": "A bromide lone pair bonds to the carbocation. The product is 2-bromopropane.", "charge": false}
+  ],
+  "product": {"q": "Propene + HBr (dark, no peroxides). Product?", "options": [
+    {"smiles": "CC(Br)C", "ok": true, "name": "2-bromopropane"},
+    {"smiles": "BrCCC", "name": "1-bromopropane", "say": "That is the anti-Markovnikov product (HBr with peroxides, radical mechanism). Ionic addition goes through the secondary cation."},
+    {"smiles": "CC(Br)CBr", "name": "1,2-dibromopropane", "say": "That needs Br₂. HBr adds one H and one Br."}
+  ]}
+}

@@ -1,0 +1,149 @@
+// "Draw the arrows": worked example with fading (Renkl & Atkinson). Level 0 shows every step; level 1 leaves the
+// last step to the student, level 2 the last two, level 3 everything. Each tap pair is checked as an electron move.
+import { Scene } from '../chem/scene.js';
+import { fromTaps, check, diagnose, remaining, newCharges } from '../chem/arrows.js';
+import { el, button, shuffle, wait } from '../core/dom.js';
+import { t } from '../strings.js';
+
+export function runDraw(host, mech, { level = 0 } = {}) {
+  return new Promise(async resolve => {
+    const n = mech.steps.length;
+    const from = level === 0 ? n : level >= 3 ? 0 : Math.max(0, n - level);
+    const res = { errors: 0, hints: 0, given: 0, steps: n - from };
+    host.replaceChildren();
+    const head = el('div', 'task-head');
+    const title = el('h2', null, mech.title);
+    const meta = el('p', 'meta');
+    head.append(title, meta);
+    const stage = el('div', 'stage-mol');
+    const say = el('div', 'say', '');
+    const tools = el('div', 'row tools');
+    host.append(head, stage, say, tools);
+
+    for (let i = 0; i < n; i++) {
+      const step = mech.steps[i], state = mech.states[i];
+      const mine = i >= from;
+      meta.replaceChildren(el('span', 'tag' + (mine ? ' tag-you' : ''), mine ? t('yourTurn') : t('worked')), ' ',
+        t('stepOf', { k: i + 1, n }), ' · ', el('b', null, step.title),
+        i === 0 && mech.conditions ? el('span', 'cond', ' · ' + mech.conditions) : null);
+      const sc = new Scene(stage, state, { interactive: mine });
+      stage.firstChild?.classList.add('fade-in');
+      if (mine) await solve(sc, step, state, i);
+      else await worked(sc, step);
+      say.replaceChildren(el('p', null, step.explain));
+      if (step.why && level === 0) await why(step.why);
+      if (mine && step.charge !== false && level >= 1) await chargeQ(i);
+      tools.replaceChildren();
+      await next(i === n - 1 ? t('continue') : t('next'));
+    }
+    // final structure
+    meta.replaceChildren(el('b', null, t('mechDone')));
+    new Scene(stage, mech.states[n], {});
+    stage.firstChild?.classList.add('fade-in');
+    say.replaceChildren(el('p', null, mech.summary || ''), mech.states[n].label ? el('p', 'meta', mech.states[n].label) : null);
+    await next(t('continue'));
+    res.correct = res.errors === 0 && res.given === 0 && res.hints <= 1;
+    resolve(res);
+
+    function next(label) {
+      return new Promise(r => { tools.replaceChildren(button(label, 'btn primary', () => r())); tools.querySelector('button').focus(); });
+    }
+
+    async function worked(sc, step) {
+      say.replaceChildren(el('p', 'meta', t('watch')));
+      tools.replaceChildren();
+      for (const a of step.arrows) {
+        const { path } = sc.arrow(a, 'arrow given');
+        const L = path.getTotalLength?.() || 200;
+        path.style.strokeDasharray = L; path.style.strokeDashoffset = L;
+        path.getBoundingClientRect();
+        path.style.transition = 'stroke-dashoffset .7s ease'; path.style.strokeDashoffset = 0;
+        await wait(800);
+      }
+    }
+
+    function solve(sc, step, state, i) {
+      return new Promise(done => {
+        const placed = [];
+        let start = null, hintLevel = 0;
+        const prompt = () => say.replaceChildren(el('p', 'meta', start ? t('drawTap2') : t('drawTap1')));
+        prompt();
+        const hintBtn = button(t('hint'), 'btn ghost', () => {
+          hintLevel++; res.hints++;
+          const nextA = remaining(step, placed)[0];
+          if (hintLevel === 1) say.replaceChildren(el('p', 'hint', step.hint || t('feedback.notThis')));
+          else if (hintLevel === 2 && nextA) { sc.mark(nextA.s[0] === 'lp' ? { t: 'atom', a: nextA.s[1] } : { t: 'bond', a: nextA.s[1], b: nextA.s[2] }); say.replaceChildren(el('p', 'hint', t('hint2'))); }
+          else if (nextA) { placed.push(nextA); res.given++; sc.arrow(nextA, 'arrow given'); finish(); }
+          hintBtn.textContent = hintLevel === 1 ? t('hint2') : t('hint3');
+        });
+        tools.replaceChildren(hintBtn);
+        const finish = () => {
+          sc.mark(null); start = null;
+          if (!remaining(step, placed).length) { sc.svg.classList.remove('interactive'); say.replaceChildren(el('p', 'ok', t('stepDone'))); setTimeout(done, 450); }
+          else { say.replaceChildren(el('p', 'ok', t('moreArrows', { n: remaining(step, placed).length }))); hintLevel = 0; hintBtn.textContent = t('hint'); }
+        };
+        sc.onTap(tap => {
+          if (!remaining(step, placed).length) return;
+          if (!start) {
+            start = tap; sc.mark(tap.t === 'lp' ? { t: 'atom', a: tap.a } : tap); prompt(); return;
+          }
+          if (tap.t === start.t && tap.a === start.a && tap.b === start.b) { start = null; sc.mark(null); prompt(); return; }
+          const end = tap.t === 'lp' ? { t: 'atom', a: tap.a } : tap;
+          const r = fromTaps(start, end, state);
+          if (r.err) { res.errors++; feedback({ kind: r.err }); return; }
+          const c = check(step, placed, r.cands);
+          if (c.ok) { placed.push(c.arrow); sc.arrow(c.arrow, 'arrow ok'); finish(); return; }
+          if (c.already) { feedback({ kind: 'already' }, false); return; }
+          res.errors++;
+          const d = diagnose(step, placed, r.cands, start, state);
+          const ghost = sc.arrow(r.cands[0], 'arrow bad');
+          setTimeout(() => ghost.g.remove(), 1400);
+          feedback(d);
+        });
+        function feedback(d, isErr = true) {
+          const el2 = state.atoms.find(a => a.i === d.atom);
+          const msg = d.say || t('feedback.' + d.kind, { el: el2 ? el2.el : '' });
+          say.replaceChildren(el('p', isErr ? 'bad' : 'meta', msg));
+          start = null; sc.mark(null);
+        }
+      });
+    }
+
+    function why(q) {
+      return new Promise(r => {
+        const box = el('div', 'why');
+        box.append(el('p', 'meta', t('why')), el('p', 'q', q.q));
+        const opts = shuffle(q.options.map((o, k) => ({ o, ok: k === q.answer })));
+        const list = el('div', 'opts');
+        opts.forEach(({ o, ok }) => list.append(button(o, 'opt', ev => {
+          list.querySelectorAll('button').forEach(b => { b.disabled = true; });
+          ev.currentTarget.classList.add(ok ? 'is-ok' : 'is-bad');
+          if (!ok) [...list.children][opts.findIndex(x => x.ok)].classList.add('is-ok');
+          box.append(el('p', ok ? 'ok' : 'bad', (ok ? t('right') : t('wrong')) + '. ' + q.explain));
+          r();
+        })));
+        box.append(list);
+        say.append(box);
+      });
+    }
+
+    function chargeQ(i) {
+      const ch = newCharges(mech.states[i], mech.states[i + 1]);
+      if (!ch.length) return Promise.resolve();
+      const target = ch[Math.floor(Math.random() * ch.length)];
+      return new Promise(r => {
+        const sc = new Scene(stage, mech.states[i + 1], { interactive: true, showCharges: false });
+        say.append(el('p', 'q', t('chargeQ', { sign: target.c > 0 ? t('plus') : t('minus') })));
+        sc.onTap(tap => {
+          if (tap.t === 'bond') return;
+          const ok = tap.a === target.i;
+          if (!ok) res.errors++;
+          new Scene(stage, mech.states[i + 1], {});
+          stage.querySelector(`.atom[data-i="${target.i}"]`)?.classList.add('sel');
+          say.append(el('p', ok ? 'ok' : 'bad', ok ? t('chargeRight') : t('chargeWrong')));
+          r();
+        });
+      });
+    }
+  });
+}

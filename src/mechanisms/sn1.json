@@ -1,0 +1,37 @@
+{
+  "id": "sn1", "title": "SN1 substitution", "family": "Substitution", "patterns": ["lg", "nu_e", "proton"], "level": 1,
+  "summary": "The leaving group goes first to give a flat carbocation; water then adds and loses a proton.",
+  "conditions": "H₂O, warm (polar protic solvent)",
+  "conventions": "The final proton transfer goes to a solvent molecule (here a second water), not to bromide.",
+  "refs": ["Hughes & Ingold, J. Chem. Soc. 1935, 244"],
+  "states": [
+    {"smiles": "[CH3:5][C:2]([CH3:6])([CH3:7])[Br:3].[H:8][O:1][H:9].[OH2:10]", "label": "tert-butyl bromide in water",
+     "pin": {"2": [0, 0], "3": [1, 0], "1": [-2, 0.2], "10": [-2.2, 1.6]}},
+    {"smiles": "[CH3:5][C+:2]([CH3:6])[CH3:7].[Br-:3].[H:8][O:1][H:9].[OH2:10]", "label": "carbocation + bromide"},
+    {"smiles": "[CH3:5][C:2]([CH3:6])([CH3:7])[O+:1]([H:8])[H:9].[Br-:3].[OH2:10]", "label": "protonated alcohol (oxonium)"},
+    {"smiles": "[CH3:5][C:2]([CH3:6])([CH3:7])[O:1][H:8].[Br-:3].[H:9][OH2+:10]", "label": "tert-butanol + H₃O⁺"}
+  ],
+  "steps": [
+    {"title": "Bromide leaves", "pattern": "lg", "arrows": [["bond:2-3", "atom:3"]],
+     "hint": "Nothing attacks yet. Which bond breaks on its own, and where do its electrons go?",
+     "explain": "The C–Br bond breaks heterolytically; bromide leaves with both electrons. A tertiary carbocation is stable enough to form: this is the slow, rate-determining step.",
+     "wrong": [{"arrows": [["bond:2-3", "atom:2"]], "kind": "lg_direction", "say": "Both electrons go to bromine, the more electronegative atom. Carbon is left with an empty p orbital (+)."},
+               {"arrows": [["lp:1", "atom:2"]], "kind": "too_early", "say": "That is SN2 thinking. A tertiary carbon is too crowded for backside attack: the leaving group goes first."}],
+     "why": {"q": "Why does SN1 work for tert-butyl bromide but not for bromomethane?", "options": ["Three alkyl groups stabilise the carbocation (hyperconjugation)", "Tertiary C–Br bonds are stronger", "Bromomethane is too small to ionise in water"], "answer": 0,
+       "explain": "The rate depends on carbocation stability: tertiary ≫ secondary ≫ primary/methyl, because neighbouring C–H and C–C bonds donate into the empty p orbital."}},
+    {"title": "Water attacks the carbocation", "pattern": "nu_e", "arrows": [["lp:1", "atom:2"]],
+     "hint": "The carbocation is the electrophile. Which molecule has a lone pair to give?",
+     "explain": "A water lone pair bonds to the empty p orbital. Oxygen now has three bonds and carries the positive charge.",
+     "wrong": [{"arrows": [["lp:3", "atom:2"]], "kind": "custom", "say": "Bromide can come back (that is just the reverse reaction), but in water the solvent is in huge excess and wins."}]},
+    {"title": "Deprotonation", "pattern": "proton", "arrows": [["lp:10", "atom:9"], ["bond:1-9", "atom:1"]],
+     "hint": "The oxonium ion is a strong acid. A second water molecule takes one H⁺.",
+     "explain": "Another water removes H⁺; the O–H bond pair stays on oxygen, which becomes neutral. The product is tert-butanol and H₃O⁺.",
+     "charge": true,
+     "wrong": [{"arrows": [["lp:3", "atom:9"]], "kind": "custom", "say": "Possible on paper, but HBr is a strong acid, so bromide is too weak a base to take this proton; water does it."}]}
+  ],
+  "product": {"q": "tert-Butyl bromide warmed in water. Product?", "options": [
+    {"smiles": "CC(C)(C)O", "ok": true, "name": "tert-butanol"},
+    {"smiles": "CC(C)=C", "name": "2-methylpropene", "say": "Some E1 alkene forms on heating, but in water substitution (the alcohol) is the main product."},
+    {"smiles": "CC(C)CO", "name": "2-methylpropan-1-ol", "say": "Water bonds to the carbocation carbon, the carbon that lost bromide; no rearrangement happens here."}
+  ]}
+}

@@ -1,0 +1,28 @@
+{
+  "id": "acid_base", "title": "Acid–base: acetic acid + hydroxide", "family": "Proton transfer", "patterns": ["proton"], "level": 1,
+  "summary": "The commonest step in organic chemistry: a lone pair takes H⁺, and the old O–H bond pair stays on oxygen.",
+  "conditions": "NaOH, H₂O",
+  "conventions": "Drawn as one step with two arrows. Equilibrium lies far to the right: acetic acid (pKa ≈ 4.8) is much more acidic than water (pKa ≈ 14–15.7, depending on the convention).",
+  "refs": ["Clayden, Greeves & Warren, Organic Chemistry, 2nd ed., OUP 2012, ch. 8"],
+  "states": [
+    {"smiles": "[CH3:4][C:2](=[O:3])[O:5][H:6].[OH-:1]", "label": "acetic acid + hydroxide", "pin": {"5": [0, 0], "6": [1, 0], "1": [2.3, 0]}},
+    {"smiles": "[CH3:4][C:2](=[O:3])[O-:5].[H:6][OH:1]", "label": "acetate + water"}
+  ],
+  "steps": [
+    {"title": "Hydroxide takes the proton", "pattern": "proton",
+     "arrows": [["lp:1", "atom:6"], ["bond:5-6", "atom:5"]],
+     "hint": "The base gives a lone pair to H. What happens to the O–H bond pair of the acid?",
+     "explain": "Hydroxide's lone pair forms the new O–H bond; the old O–H pair becomes a lone pair on the carboxylate oxygen, which takes the negative charge.",
+     "wrong": [
+       {"arrows": [["atom:6", "atom:1"]], "kind": "from_h", "say": "H⁺ has no electrons to give, so an arrow can never start at H. Start at the lone pair of the base."},
+       {"arrows": [["bond:5-6", "atom:6"]], "kind": "lg_direction", "say": "The O–H pair stays with the more electronegative oxygen; H leaves as H⁺ (without electrons)."}
+     ],
+     "why": {"q": "Why does the equilibrium lie far to the right?", "options": ["Acetate is a much weaker base than hydroxide", "Water is a stronger acid than acetic acid", "Hydroxide is a weak base"], "answer": 0,
+       "explain": "Acid–base equilibria favour the weaker acid and the weaker base. Acetic acid (pKa ≈ 4.8) is far stronger than water, so acetate is the weaker base."}}
+  ],
+  "product": {"q": "Acetic acid + NaOH. What forms?", "options": [
+    {"smiles": "CC(=O)[O-]", "ok": true, "name": "acetate"},
+    {"smiles": "CC(=O)O[Na]", "name": "covalent C–O–Na", "say": "Sodium acetate is ionic: Na⁺ and acetate⁻, not a covalent O–Na bond."},
+    {"smiles": "[CH2-]C(=O)O", "name": "C–H deprotonated", "say": "The O–H proton (pKa ≈ 5) is far more acidic than a C–H proton (pKa ≈ 25)."}
+  ]}
+}

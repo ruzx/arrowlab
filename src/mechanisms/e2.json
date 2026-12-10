@@ -1,0 +1,27 @@
+{
+  "id": "e2", "title": "E2 elimination", "family": "Elimination", "patterns": ["elim", "proton"], "level": 1,
+  "summary": "A strong base removes a β-hydrogen while the leaving group departs: one step, three arrows.",
+  "conditions": "NaOEt, EtOH, heat",
+  "conventions": "The H and Br must be antiperiplanar (180°) in the real molecule; the flat drawing does not show this.",
+  "refs": ["Ingold, Structure and Mechanism in Organic Chemistry, Cornell University Press 1953"],
+  "states": [
+    {"smiles": "[CH3:6][CH2:5][O-:1].[H:7][CH2:4][C:2]([CH3:8])([CH3:9])[Br:3]", "label": "ethoxide + tert-butyl bromide",
+     "pin": {"4": [0, 0], "2": [1, 0], "3": [1.6, 0.8], "1": [-1.4, -1.1]}},
+    {"smiles": "[CH3:6][CH2:5][O:1][H:7].[CH2:4]=[C:2]([CH3:8])[CH3:9].[Br-:3]", "label": "ethanol + 2-methylpropene + bromide"}
+  ],
+  "steps": [
+    {"title": "Concerted elimination", "pattern": "elim",
+     "arrows": [["lp:1", "atom:7"], ["bond:4-7", "bond:2-4"], ["bond:2-3", "atom:3"]],
+     "hint": "Three arrows: the base takes a β-H, that C–H pair becomes the new C=C π bond, and the C–Br pair leaves.",
+     "explain": "All three pairs move at once. The C–H bond pair swings in between the two carbons to become the π bond, while bromide leaves. A bulky, strong base and a crowded tertiary halide favour E2 over SN2.",
+     "wrong": [{"arrows": [["lp:1", "atom:2"]], "kind": "custom", "say": "Attack at the tertiary carbon would be SN2, which is blocked by three methyl groups. Ethoxide acts as a base: it goes for a β-hydrogen."},
+               {"arrows": [["bond:4-7", "atom:4"]], "kind": "custom", "say": "In E2 the C–H pair does not stay on carbon as a carbanion: it becomes the new C=C bond, so the arrow goes to the C–C bond."}],
+     "why": {"q": "Why must H and Br be antiperiplanar?", "options": ["The C–H σ orbital then lines up with the C–Br σ* orbital", "It keeps ethoxide away from bromide", "It makes the C–H bond weaker"], "answer": 0,
+       "explain": "The breaking C–H bond pushes its electrons into σ*(C–Br). Overlap is best when the two bonds are parallel and on opposite sides (180°)."}}
+  ],
+  "product": {"q": "tert-Butyl bromide + NaOEt, heat. Main product?", "options": [
+    {"smiles": "C=C(C)C", "ok": true, "name": "2-methylpropene"},
+    {"smiles": "CCOC(C)(C)C", "name": "tert-butyl ethyl ether", "say": "SN2 cannot reach a tertiary carbon, and a strong base with heat favours elimination."},
+    {"smiles": "CC(C)(C)O", "name": "tert-butanol", "say": "There is no water here and ethoxide is the base: elimination, not hydrolysis."}
+  ]}
+}

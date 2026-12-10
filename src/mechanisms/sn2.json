@@ -1,0 +1,125 @@
+{
+  "id": "sn2",
+  "title": "SN2 substitution",
+  "family": "Substitution",
+  "patterns": [
+    "nu_e",
+    "lg"
+  ],
+  "level": 1,
+  "summary": "Hydroxide replaces bromide in one step. It attacks from the back, so the stereocentre inverts: (S) → (R).",
+  "conditions": "NaOH, H₂O/acetone",
+  "conventions": "Both arrows are drawn in one step because bond making and bond breaking happen together.",
+  "refs": [
+    "Hughes, Ingold et al., J. Chem. Soc. 1935, 1525 (each SN2 substitution inverts the configuration)"
+  ],
+  "states": [
+    {
+      "smiles": "[OH-:1].[CH3:4][C@H:2]([Br:3])[CH2:5][CH3:6]",
+      "label": "hydroxide + (S)-2-bromobutane",
+      "pin": {
+        "2": [
+          0,
+          0
+        ],
+        "3": [
+          1,
+          0
+        ],
+        "1": [
+          -1.7,
+          0
+        ]
+      }
+    },
+    {
+      "smiles": "[OH:1][C@@H:2]([CH3:4])[CH2:5][CH3:6].[Br-:3]",
+      "label": "(R)-butan-2-ol + bromide"
+    }
+  ],
+  "steps": [
+    {
+      "title": "Backside attack",
+      "pattern": "nu_e",
+      "arrows": [
+        [
+          "lp:1",
+          "atom:2"
+        ],
+        [
+          "bond:2-3",
+          "atom:3"
+        ]
+      ],
+      "hint": "Find the electron source: which atom has a lone pair and a negative charge? Then find the δ+ carbon.",
+      "explain": "The O lone pair forms the new C–O bond while the C–Br bond pair leaves with bromine. One step, one transition state, and the three other groups flip like an umbrella.",
+      "wrong": [
+        {
+          "arrows": [
+            [
+              "atom:2",
+              "atom:1"
+            ]
+          ],
+          "kind": "backwards",
+          "say": "Arrows start where the electrons are. Carbon has no lone pair to give; the O lone pair of hydroxide goes to carbon."
+        },
+        {
+          "arrows": [
+            [
+              "lp:1",
+              "atom:3"
+            ]
+          ],
+          "kind": "wrong_target",
+          "say": "Bromine is not the electrophile: it is electron-rich (δ−). The δ+ carbon is the target."
+        },
+        {
+          "arrows": [
+            [
+              "bond:2-3",
+              "atom:2"
+            ]
+          ],
+          "kind": "lg_direction",
+          "say": "When C–Br breaks, both electrons go to the more electronegative bromine, which leaves as Br⁻."
+        }
+      ],
+      "why": {
+        "q": "Why does hydroxide attack from the side opposite bromine?",
+        "options": [
+          "The empty σ* orbital of C–Br has its big lobe on the side away from Br",
+          "Bromine's negative charge pushes hydroxide away",
+          "The front side is blocked by the hydrogen atom"
+        ],
+        "answer": 0,
+        "explain": "The nucleophile's lone pair fills σ*(C–Br). Its large lobe is behind carbon, opposite the leaving group, so attack and inversion go together."
+      }
+    }
+  ],
+  "product": {
+    "q": "(S)-2-Bromobutane + NaOH (SN2). Main substitution product?",
+    "options": [
+      {
+        "smiles": "C[C@@H](O)CC",
+        "ok": true,
+        "name": "(R)-butan-2-ol"
+      },
+      {
+        "smiles": "C[C@H](O)CC",
+        "name": "(S)-butan-2-ol",
+        "say": "That is retention. Backside attack inverts the stereocentre, so (S) gives (R) here."
+      },
+      {
+        "smiles": "CC(O)CC",
+        "name": "racemic butan-2-ol",
+        "say": "A racemate needs a flat carbocation (SN1). SN2 has no intermediate, so one enantiomer forms."
+      },
+      {
+        "smiles": "C/C=C/C",
+        "name": "(E)-but-2-ene",
+        "say": "That is the E2 by-product (hydroxide acting as a base), not the substitution product."
+      }
+    ]
+  }
+}

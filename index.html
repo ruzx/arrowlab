@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Arrow Lab · practise organic mechanisms</title>
+  <meta name="description" content="Practise organic chemistry mechanisms by drawing the curly arrows yourself, plus reagents and product prediction. Works offline.">
+  <meta name="theme-color" content="#1f6f5c">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./"><img src="icons/icon.svg" alt="" width="30" height="30"><b>Arrow Lab</b></a>
+    <span class="grow"></span>
+    <button id="btn-install" class="btn ghost" type="button" hidden>Install</button>
+    <button id="btn-settings" class="btn ghost" type="button" aria-label="Settings">⚙</button>
+  </header>
+  <main class="wrap">
+    <a class="start" href="play.html"><span class="play">▶</span><span><b>Start today’s practice</b><span id="start-sub" class="meta"></span></span></a>
+    <h2>Your map</h2>
+    <p class="meta">Mechanisms grouped by how the electrons move. Tap one to see it as a worked example; the dots fill as you practise over several days.</p>
+    <div id="map" class="map"></div>
+    <h2>Reagents</h2>
+    <div id="reagents" class="chips"></div>
+    <p class="foot meta"><a href="https://ruzx.github.io/mechanisms/">Animated mechanisms</a> · <a href="https://ruzx.github.io/">Main site</a></p>
+  </main>
+  <dialog id="settings">
+    <form method="dialog">
+      <h2>Settings</h2>
+      <label>Session length <select id="s-min"><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option></select></label>
+      <label>Starting point <select id="s-start"><option value="first">First-year: start with the basics</option><option value="adv">Advanced: everything unlocked</option></select></label>
+      <label>Theme <select id="s-theme"><option value="auto">Automatic</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+      <p class="meta">Practice mixes mechanisms, reagents and predictions. What you find hard comes back sooner. Progress stays in this browser.</p>
+      <p class="row"><button type="button" class="btn ghost" id="s-export">Download progress</button>
+        <label class="btn ghost">Load progress<input type="file" id="s-import" accept=".json" hidden></label>
+        <button type="button" class="btn ghost" id="s-reset">Reset</button></p>
+      <p class="row"><button class="btn primary">Close</button></p>
+    </form>
+  </dialog>
+  <script type="module" src="js/hub.js"></script>
+</body>
+</html>
