@@ -6,6 +6,7 @@
     "nu_e",
     "lg"
   ],
+  "path3d": "sn2",
   "level": 1,
   "summary": "Hydroxide replaces bromide in one step. It attacks from the back, so the stereocentre inverts: (S) → (R).",
   "conditions": "NaOH, H₂O/acetone",

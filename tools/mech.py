@@ -447,7 +447,7 @@ def build_one(path):
         sc["label"] = st.get("label", "")
         if st.get("conditions"): sc["conditions"] = st["conditions"]
         states.append(sc)
-    out = {k: src[k] for k in ("id", "title", "patterns", "level", "family", "summary", "conditions", "conventions", "refs", "named") if k in src}
+    out = {k: src[k] for k in ("id", "title", "patterns", "level", "family", "summary", "conditions", "conventions", "refs", "named", "path3d") if k in src}
     out["states"], out["steps"] = states, steps
     if src.get("product"):
         pr = src["product"]
@@ -506,6 +506,7 @@ def main(argv):
         build_reagents()
         cur = json.load(open(os.path.join(ROOT, "src", "curriculum.json"), encoding="utf-8"))
         json.dump(cur, open(os.path.join(OUT, "curriculum.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+        copy_paths()
         write_file_list()
 
 
@@ -527,6 +528,20 @@ def build_reagents():
         sys.exit("reagents.json:\n  " + "\n  ".join(bad))
     json.dump(R, open(os.path.join(OUT, "reagents.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print(f"wrote data/reagents.json ({len(R['reagents'])} reagents, {len(R.get('questions', []))} extra questions)")
+
+
+def copy_paths():
+    """src/paths/<id>.json (3D reaction paths from the video kit, already checked for wrong bond changes) -> data/paths."""
+    sd, od = os.path.join(ROOT, "src", "paths"), os.path.join(OUT, "paths")
+    if not os.path.isdir(sd):
+        return
+    os.makedirs(od, exist_ok=True)
+    for f in os.listdir(sd):
+        if f.endswith(".json"):
+            P = json.load(open(os.path.join(sd, f)))
+            n = int(P["xyz"].split("\n", 1)[0])
+            assert all(len(F) == n for F in P["frames"]), f"{f}: frame atom count"
+            json.dump(P, open(os.path.join(od, f), "w"), separators=(",", ":"))
 
 
 def write_file_list():

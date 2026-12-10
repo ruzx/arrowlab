@@ -19,7 +19,7 @@ export const STRINGS = {
     stepOf: 'Step {k} of {n}', worked: 'Worked example', yourTurn: 'Your turn',
     watch: 'Watch the arrows, then read why.',
     hint: 'Hint', hint2: 'Show the start', hint3: 'Show the arrow', given: 'Shown', moreArrows: 'Right. {n} more arrow(s) in this step.',
-    stepDone: 'Step complete.', mechDone: 'Mechanism complete',
+    stepDone: 'Step complete.', mechDone: 'Mechanism complete', see3d: 'See it in 3D', no3d: 'The 3D view could not load.', pathPos: 'Position along the reaction path', play: 'Play', pause: 'Pause', legend3d: 'Drag to rotate, pinch or scroll to zoom. Dashed bonds are half-made: blue forming, orange breaking. ‡ marks the top of the barrier. Computed with GFN2-xTB.',
     chargeQ: 'Where is the {sign} charge now? Tap the atom.', chargeRight: 'Yes: formal charge counts lone pairs and bonds.',
     chargeWrong: 'Count bonds and lone pairs: the charge is on the highlighted atom.',
     plus: 'positive', minus: 'negative',

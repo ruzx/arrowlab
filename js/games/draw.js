@@ -4,6 +4,7 @@ import { Scene } from '../chem/scene.js';
 import { fromTaps, check, diagnose, remaining, newCharges } from '../chem/arrows.js';
 import { el, button, shuffle, wait } from '../core/dom.js';
 import { t } from '../strings.js';
+import { view3d } from '../chem/view3d.js';
 
 export function runDraw(host, mech, { level = 0 } = {}) {
   return new Promise(async resolve => {
@@ -41,6 +42,7 @@ export function runDraw(host, mech, { level = 0 } = {}) {
     new Scene(stage, mech.states[n], {});
     stage.firstChild?.classList.add('fade-in');
     say.replaceChildren(el('p', null, mech.summary || ''), mech.states[n].label ? el('p', 'meta', mech.states[n].label) : null);
+    if (mech.path3d) view3d(say, mech.path3d);
     await next(t('continue'));
     res.correct = res.errors === 0 && res.given === 0 && res.hints <= 1;
     resolve(res);

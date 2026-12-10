@@ -1,7 +1,7 @@
 // Service worker: the whole site works offline (every page and data file is pre-cached).
 // Code & data: network first (always fresh when online). Media: cache first.
 // Bump VERSION after publishing changes.
-const VERSION = 'arrowlab-v1';
+const VERSION = 'arrowlab-v2';
 const fresh = (u) => fetch(new Request(u, { cache: 'reload' }));
 
 self.addEventListener('install', (e) => {

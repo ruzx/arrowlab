@@ -95,6 +95,10 @@ then run `python tools/mech.py check aldol` until it says ok.
 - **Layout:** `"pin": {"2": [0, 0], "3": [1, 0]}` puts those atoms there (bond length 1). Each molecule then stays where
   it was in the following structures. `"layout": "next"` draws the reactants where they sit in the product (good for
   Diels–Alder). `"move"` and `"rotate"` shift one molecule.
+- **3D (optional):** `"path3d": "sn2"` shows a "See it in 3D" panel after the mechanism, using
+  `src/paths/sn2.json`. These are the GFN2-xTB reaction paths from the mechanism-video kit (copy the `paths[0]` object of
+  a reaction page; the kit already rejects paths in which a bond forms or breaks that should not). The viewer library
+  (`js/vendor/3Dmol-min.js`) loads only when the panel is opened.
 
 **What the checker does:** for every step it moves the electron pairs as your arrows say, recomputes all formal charges
 and compares the result with the next structure. It also flags C, N and O with more than eight electrons. A

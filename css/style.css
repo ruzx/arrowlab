@@ -87,3 +87,9 @@ svg.mol{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;user-se
 .say .ok::before{content:'✓ ';font-weight:700}.say .bad::before{content:'↻ ';font-weight:700}
 .opt.is-bad{border-style:dashed}
 .arrow .shaft{stroke-width:2.4}
+.lab .chg{font-size:12px;font-weight:600}
+.v3d{margin-top:.8rem}
+.v3d-mol{position:relative;width:100%;height:min(60vw,320px);border-radius:12px;background:var(--card,rgba(127,127,127,.08));touch-action:none}
+.v3d-ctl{align-items:center;gap:.6rem;margin-top:.5rem}.v3d-ctl input{flex:1}
+.v3d-read{font-variant-numeric:tabular-nums}
+.small{font-size:.85em}

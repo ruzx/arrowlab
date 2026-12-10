@@ -131,16 +131,36 @@ export class Scene {
     }
   }
 
-  freeAngles(a, n, taken) {         // n directions around atom a, away from bonds, H labels and earlier picks
+  freeAngles(a, n, taken, prefer = -Math.PI / 2, spread = false) {
+    // n directions around atom a, as far as possible from its bonds, its H label and earlier picks.
+    // spread: place all n together, evenly, in the largest free arc (lone pairs look tidy and symmetric)
     const p = this.pos.get(a.i);
     const used = [...taken, ...this.nb.get(a.i).map(j => Math.atan2(this.pos.get(j)[1] - p[1], this.pos.get(j)[0] - p[0]))];
-    if (a._lab && a.h && !a.lab) { const h = this.hSide(a) > 0 ? 0 : Math.PI; used.push(h, h - 0.55, h + 0.55); }
+    if (spread && !used.length) {            // free ion: n pairs evenly spaced, rotated away from the charge
+      let bestOff = 0, bestS = -1;
+      for (let o = 0; o < 2 * Math.PI / n; o += Math.PI / 36) {
+        const angs = [...Array(n)].map((_, k) => prefer + o + k * 2 * Math.PI / n);
+        const s = taken.length ? Math.min(...angs.flatMap(x => taken.map(y => angDiff(x, y)))) : 0;
+        if (s > bestS + 1e-6) { bestS = s; bestOff = o; }
+      }
+      return [...Array(n)].map((_, k) => prefer + bestOff + k * 2 * Math.PI / n);
+    }
+    if (spread && used.length) {
+      const u = used.map(x => ((x % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)).sort((x, y) => x - y);
+      let gapStart = u[u.length - 1], gap = u[0] + 2 * Math.PI - gapStart;
+      for (let k = 1; k < u.length; k++) if (u[k] - u[k - 1] > gap) { gap = u[k] - u[k - 1]; gapStart = u[k - 1]; }
+      if (gap > 1.2 * n) {                    // enough room: share the largest gap equally
+        const out = [];
+        for (let k = 1; k <= n; k++) out.push(gapStart + gap * k / (n + 1));
+        return out;
+      }
+    }
     const out = [];
     for (let k = 0; k < n; k++) {
-      let best = -Math.PI / 2, score = -1;
+      let best = prefer, score = -1;
       for (let t = 0; t < 72; t++) {
-        const ang = -Math.PI / 2 + t * Math.PI / 36;
-        const s = used.length ? Math.min(...used.map(u => angDiff(u, ang))) : Math.PI - angDiff(ang, -Math.PI / 2) * 0.01;
+        const ang = prefer + t * Math.PI / 36;
+        const s = used.length ? Math.min(...used.map(x => angDiff(x, ang))) - 0.001 * angDiff(ang, prefer) : Math.PI - angDiff(ang, prefer);
         if (s > score + 1e-6) { score = s; best = ang; }
       }
       out.push(best); used.push(best);
@@ -149,89 +169,151 @@ export class Scene {
   }
 
   drawAtom(a) {
+    // ChemDraw-like: charge as a superscript after the label (OH⁻, Br⁻); lone pairs as tight pairs spread evenly
+    // through the free space around the atom; carbocation / carbanion charges as a small circled sign.
     const p = this.pos.get(a.i);
     const g = mk('g', { class: 'atom el-' + a.el, 'data-i': a.i }, this.gAtoms);
-    const taken = [];
     if (!a._lab) mk('circle', { cx: p[0], cy: p[1], r: 8, class: 'vx' }, g);
-    if (a._lab) {
-      let txt = a._lab, anchor = 'middle', dx = 0;
-      if (a.h && !a.lab && a.el !== 'C') {
-        const hs = 'H' + (SUB[a.h] ?? a.h);
-        if (this.nb.get(a.i).length === 0 && a.h >= 2) txt = hs + a._lab;
-        else if (this.hSide(a) > 0) { txt = a._lab + hs; anchor = 'start'; dx = -6; }
-        else { txt = hs + a._lab; anchor = 'end'; dx = 6; }
-      }
-      if (a.lab) { anchor = 'middle'; }
-      mk('circle', { cx: p[0], cy: p[1], r: 10, class: 'lab-bg' }, g);
-      const t = mk('text', { x: p[0] + dx, y: p[1] + 5.5, 'text-anchor': anchor, class: 'lab' }, g);
-      t.textContent = txt;
-    }
+    const taken = [];                       // directions already used around this atom (radians, screen)
     const showC = this.opts.showCharges && a.c;
-    let cAng = null;
-    if (showC) {
-      [cAng] = this.freeAngles(a, 1, [-Math.PI / 4 - 0.3]);
-      taken.push(cAng);
+    const sign = a.c > 0 ? '+' : '−', mag = Math.abs(a.c) > 1 ? String(Math.abs(a.c)) : '';
+    let supCharge = false;
+    if (a._lab) {
+      let main = a._lab, hs = '', hLeft = false;
+      if (a.h && !a.lab && a.el !== 'C') {
+        hs = 'H' + (SUB[a.h] ?? a.h);
+        hLeft = this.nb.get(a.i).length === 0 ? a.h >= 2 || this.hSide(a) < 0 : this.hSide(a) < 0;
+      }
+      const bondRight = this.nb.get(a.i).some(j => { const q = this.pos.get(j); const ang = Math.atan2(q[1] - p[1], q[0] - p[0]); return angDiff(ang, -0.35) < 0.9; });
+      supCharge = showC && (!bondRight || (hs && !hLeft));
+      mk('circle', { cx: p[0], cy: p[1], r: 10.5, class: 'lab-bg' }, g);
+      const t = mk('text', { y: p[1] + 6, class: 'lab' }, g);
+      const W = 10.2;                       // approx. width of one capital letter at 17 px
+      if (hs && hLeft) { t.setAttribute('x', p[0] + W / 2); t.setAttribute('text-anchor', 'end'); taken.push(Math.PI, Math.PI - 0.5, Math.PI + 0.5); }
+      else if (hs) { t.setAttribute('x', p[0] - W / 2); t.setAttribute('text-anchor', 'start'); taken.push(0, -0.5, 0.5); }
+      else { t.setAttribute('x', p[0]); t.setAttribute('text-anchor', 'middle'); }
+      if (hs && hLeft) { t.append(hs + main); }
+      else { t.append(main + hs); }
+      if (supCharge) {
+        const sp = mk('tspan', { class: 'chg', dy: -8, dx: 1 }, t); sp.textContent = mag + sign;
+        if (hs && hLeft) { t.setAttribute('text-anchor', 'end'); t.setAttribute('x', p[0] + W / 2 + 9); }
+        taken.push(-0.75, -0.35, 0);
+      }
     }
+    let cAng = null;
+    if (showC && !supCharge) { [cAng] = this.freeAngles(a, 1, taken, -Math.PI / 4); taken.push(cAng); }
     const lps = [];
     if (this.opts.showLp && a.lp) {
-      for (const ang of this.freeAngles(a, a.lp, taken)) {
-        const r = a._lab ? 15 : 9, c = add(p, [Math.cos(ang) * r, Math.sin(ang) * r]), t = mul(perp([Math.cos(ang), Math.sin(ang)]), 3.3);
-        mk('circle', { cx: c[0] + t[0], cy: c[1] + t[1], r: 2.1, class: 'lp' }, g);
-        mk('circle', { cx: c[0] - t[0], cy: c[1] - t[1], r: 2.1, class: 'lp' }, g);
+      for (const ang of this.freeAngles(a, a.lp, taken, -Math.PI / 2, true)) {
+        const hw = a._lab ? (a._lab.length > 1 && !a.lab ? 10.5 : a.lab ? 4.5 * a.lab.length : 5.5) : 0;
+        const u = [Math.cos(ang), Math.sin(ang)];
+        const c = a._lab ? add(p, [u[0] * (hw + 7.5), u[1] * 13]) : add(p, mul(u, 9)), t = mul(perp(u), 2.7);
+        mk('circle', { cx: c[0] + t[0], cy: c[1] + t[1], r: 1.95, class: 'lp' }, g);
+        mk('circle', { cx: c[0] - t[0], cy: c[1] - t[1], r: 1.95, class: 'lp' }, g);
         lps.push(c);
         if (this.opts.interactive) mk('circle', { cx: c[0], cy: c[1], r: 11, class: 'hit hit-lp', 'data-kind': 'lp', 'data-a': a.i }, this.gHit);
       }
     }
     this.lpPos.set(a.i, lps);
-    if (showC) {
-      const r = a._lab ? 20 : 13, c = add(p, [Math.cos(cAng) * r, Math.sin(cAng) * r]);
+    if (cAng != null) {
+      const r = a._lab ? 18 : 12, c = add(p, [Math.cos(cAng) * r, Math.sin(cAng) * r]);
       const cg = mk('g', { class: 'charge', 'data-i': a.i }, g);
-      mk('circle', { cx: c[0], cy: c[1], r: 6.4 }, cg);
-      mk('line', { x1: c[0] - 3.5, y1: c[1], x2: c[0] + 3.5, y2: c[1] }, cg);
-      if (a.c > 0) mk('line', { x1: c[0], y1: c[1] - 3.5, x2: c[0], y2: c[1] + 3.5 }, cg);
+      mk('circle', { cx: c[0], cy: c[1], r: 5.6 }, cg);
+      mk('line', { x1: c[0] - 3, y1: c[1], x2: c[0] + 3, y2: c[1] }, cg);
+      if (a.c > 0) mk('line', { x1: c[0], y1: c[1] - 3, x2: c[0], y2: c[1] + 3 }, cg);
     }
     if (this.opts.interactive) mk('circle', { cx: p[0], cy: p[1], r: 15, class: 'hit hit-atom', 'data-kind': 'atom', 'data-a': a.i }, this.gHit);
   }
 
-  // ---------- arrows
-  startPoint(ar, toward) {
-    if (ar.s[0] === 'lp') {
-      const lps = this.lpPos.get(ar.s[1]) || [];
-      if (!lps.length) return this.pos.get(ar.s[1]);
-      return lps.reduce((b, c) => (len(sub(c, toward)) < len(sub(b, toward)) ? c : b));
-    }
-    return mul(add(this.pos.get(ar.s[1]), this.pos.get(ar.s[2])), 0.5);
+  // ---------- arrows (circular arcs like ChemDraw, notched heads; bulge to the freer side)
+  obstacles() {
+    if (this._obs) return this._obs;
+    const o = [];
+    for (const a of this.data.atoms) o.push({ p: this.pos.get(a.i), r: a._lab ? 12 : 5 });
+    for (const lp of this.lpPos.values()) for (const c of lp) o.push({ p: c, r: 4 });
+    for (const b of this.data.bonds) { const P = this.pos.get(b.a), Q = this.pos.get(b.b); for (const t of [0.25, 0.5, 0.75]) o.push({ p: add(P, mul(sub(Q, P), t)), r: 3 }); }
+    return (this._obs = o);
   }
 
-  endPoint(ar) {
-    const d = ar.d;
-    if (d[0] === 'lp') {            // heterolysis: next to the atom, outside the bond
-      const c = this.pos.get(d[1]), other = ar.s[1] === d[1] ? ar.s[2] : ar.s[1];
-      const out = unit(sub(c, this.pos.get(other)));
-      return add(c, mul(add(out, mul(perp(out), 0.8)), 13));
+  arc(tail, head, deg, n = 40) {           // points of a circular arc from tail to head that bends by deg
+    const th = deg * Math.PI / 180, d = len(sub(head, tail));
+    const r = d / (2 * Math.sin(Math.abs(th) / 2));
+    const m = mul(add(tail, head), 0.5), u = unit(sub(head, tail)), nrm = [u[1], -u[0]];
+    const sg = deg > 0 ? 1 : -1, off = r * Math.cos(th / 2);
+    const c = sub(m, mul(nrm, sg * off));
+    const a0 = Math.atan2(tail[1] - c[1], tail[0] - c[0]), a1 = Math.atan2(head[1] - c[1], head[0] - c[0]);
+    let s1 = ((a1 - a0) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI), s2 = s1 - 2 * Math.PI;
+    const s = Math.abs(Math.abs(s1) - Math.abs(th)) <= Math.abs(Math.abs(s2) - Math.abs(th)) ? s1 : s2;
+    const pts = [];
+    for (let k = 0; k <= n; k++) pts.push([c[0] + r * Math.cos(a0 + s * k / n), c[1] + r * Math.sin(a0 + s * k / n)]);
+    pts[n] = head;
+    return pts;
+  }
+
+  clearance(pts, skip) {                   // how far the middle of an arc stays from atoms, lone pairs and bonds
+    let m = Infinity;
+    const obs = this.obstacles().filter(o => !skip.some(s => len(sub(o.p, s)) < 1));
+    for (let k = 6; k < pts.length - 6; k++) for (const o of obs) m = Math.min(m, len(sub(pts[k], o.p)) - o.r);
+    return m;
+  }
+
+  arrowPoints(ar) {
+    const d = ar.d, P = i => this.pos.get(i), lab = i => !!this.atoms.get(i)._lab;
+    const own = ar.s[0] === 'b' && d[0] === 'lp' && (d[1] === ar.s[1] || d[1] === ar.s[2]);
+    const best = cands => cands.reduce((b, c) => (c.score > b.score ? c : b));
+    if (own) {                             // bond pair onto one of its own atoms: a short loop over that atom
+      const at = d[1], other = ar.s[1] === at ? ar.s[2] : ar.s[1];
+      const A = P(at), B = P(other), mid = mul(add(A, B), 0.5), u = unit(sub(A, B));
+      return best([1, -1].map(sg => {
+        const n = mul([u[1], -u[0]], sg);
+        const tail = add(mid, mul(n, 3)), head = add(add(A, mul(n, lab(at) ? 15 : 8)), mul(u, 4));
+        const v = sub(head, tail), left = [v[1], -v[0]];
+        const pts = this.arc(tail, head, 150 * ((left[0] * n[0] + left[1] * n[1]) > 0 ? 1 : -1));
+        return { pts, score: this.clearance(pts, []) };
+      })).pts;
     }
-    const [x, y] = [d[1], d[2]];
-    const exists = this.data.bonds.some(b => (b.a === x && b.b === y) || (b.a === y && b.b === x));
-    const srcAtoms = ar.s[0] === 'lp' ? [ar.s[1]] : [ar.s[1], ar.s[2]];
-    if (exists && !(ar.s[0] === 'lp' && ar.to && ar.to[0] === 'atom')) return mul(add(this.pos.get(x), this.pos.get(y)), 0.5);
-    const tgt = srcAtoms.includes(x) ? y : x, from = tgt === x ? y : x;    // new bond: end just before the target atom
-    const T = this.pos.get(tgt), F = this.pos.get(from);
-    const off = this.atoms.get(tgt)._lab ? 17 : 11;
-    return add(T, mul(unit(sub(F, T)), Math.min(off, len(sub(F, T)) * 0.45)));
+    let tgt, rr, from;
+    if (d[0] === 'lp') { tgt = P(d[1]); rr = lab(d[1]) ? 14 : 6; }
+    else {
+      const src = ar.s[0] === 'lp' ? [ar.s[1]] : [ar.s[1], ar.s[2]];
+      const exists = this.data.bonds.some(b => (b.a === d[1] && b.b === d[2]) || (b.a === d[2] && b.b === d[1]));
+      const onlyAtom = ar.to && ar.to[0] === 'atom';
+      if (exists && !(ar.s[0] === 'lp' && onlyAtom)) { tgt = mul(add(P(d[1]), P(d[2])), 0.5); rr = 3; }
+      else { const t = src.includes(d[1]) ? d[2] : d[1]; tgt = P(t); rr = lab(t) ? 15 : 7; }
+    }
+    const cands = [];
+    for (const sg of [1, -1]) {
+      let tail;
+      if (ar.s[0] === 'lp') {
+        const lps = this.lpPos.get(ar.s[1]) || [];
+        const lp = lps.length ? lps.reduce((b, c) => (len(sub(c, tgt)) < len(sub(b, tgt)) ? c : b)) : P(ar.s[1]);
+        tail = add(lp, mul(unit(sub(lp, P(ar.s[1]))), 2.5));
+      } else {
+        const A = P(ar.s[1]), B = P(ar.s[2]), u = unit(sub(B, A));
+        tail = add(mul(add(A, B), 0.5), mul([u[1], -u[0]], sg * 3));
+      }
+      for (const deg of [70 * sg, 100 * sg]) {
+        let head = tgt;
+        for (let k = 0; k < 3; k++) {       // pull the head back from the target along the arc's end direction
+          const pts = this.arc(tail, head, deg, 30);
+          const dir = unit(sub(pts[pts.length - 1], pts[pts.length - 2]));
+          head = sub(tgt, mul(dir, rr));
+        }
+        const pts = this.arc(tail, head, deg);
+        cands.push({ pts, score: this.clearance(pts, [tgt]) - (Math.abs(deg) > 80 ? 4 : 0) });
+      }
+    }
+    return best(cands).pts;
   }
 
   arrow(ar, cls = 'arrow') {
-    const end = this.endPoint(ar), start = this.startPoint(ar, end);
-    const mid = mul(add(start, end), 0.5), v = sub(end, start), L = len(v);
-    let n = unit(perp(v));
-    if ((mid[0] - this.centre[0]) * n[0] + (mid[1] - this.centre[1]) * n[1] < 0) n = mul(n, -1);   // bulge away from the molecule
-    const ctrl = add(mid, mul(n, Math.max(18, L * 0.42)));
-    const c1 = add(start, mul(sub(ctrl, start), 0.9)), c2 = add(end, mul(sub(ctrl, end), 0.9));
+    const pts = this.arrowPoints(ar);
     const g = mk('g', { class: cls }, this.gArrows);
-    const tang = unit(sub(end, c2)), back = sub(end, mul(tang, 9)), w = mul(perp(tang), 4.6);
-    const shaftEnd = sub(end, mul(tang, 6));
-    const path = mk('path', { d: `M${start} C${c1} ${c2} ${shaftEnd}`, class: 'shaft' }, g);
-    mk('polygon', { points: [end, add(back, w), sub(back, w)].map(p => p.join(',')).join(' '), class: 'head' }, g);
+    const tip = pts[pts.length - 1], dir = unit(sub(tip, pts[pts.length - 3]));
+    const HL = 12, HW = 5.2, nrm = perp(dir), base = sub(tip, mul(dir, HL));
+    const shaft = pts.slice(0, -1).concat([sub(tip, mul(dir, HL * 0.6))]);
+    const path = mk('path', { d: 'M' + shaft.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' L'), class: 'shaft' }, g);
+    mk('polygon', { points: [tip, add(base, mul(nrm, HW)), sub(tip, mul(dir, HL * 0.72)), sub(base, mul(nrm, HW))].map(q => q.join(',')).join(' '), class: 'head' }, g);
     return { g, path };
   }
 
