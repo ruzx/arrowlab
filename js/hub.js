@@ -2,7 +2,7 @@
 import { loadData } from './core/data.js';
 import { buildItems } from './core/items.js';
 import * as srs from './core/srs.js';
-import { getSettings, saveSettings, applyTheme, exportAll, importAll, resetAll } from './core/storage.js';
+import { getSettings, saveSettings, applyTheme, exportAll, importAll, resetAll, store } from './core/storage.js';
 import { el, $ } from './core/dom.js';
 import { t } from './strings.js';
 import { registerSW, setupInstallButton } from './pwa.js';
@@ -13,6 +13,8 @@ const items = buildItems(D);
 const S = getSettings();
 $('#start-sub').textContent = t('startSub', { min: S.minutes });
 
+const best = store.get('best', {});                     // shown progress only goes up: a miss never removes a dot
+const shown = (id, lv) => { if (lv > (best[id] || 0)) { best[id] = lv; store.set('best', best); } return Math.max(lv, best[id] || 0); };
 const dots = lv => el('span', 'dots', ...[1, 2, 3, 4].map(k => el('i', k <= lv ? 'on' : null)));
 const map = $('#map');
 for (const p of D.curriculum.patterns) {
@@ -21,7 +23,7 @@ for (const p of D.curriculum.patterns) {
   const card = el('section', 'pat', el('h3', null, p.name, el('span', 'short', ' · ' + p.short)), el('p', 'meta', p.text));
   const list = el('div', 'mlist');
   for (const m of ms) {
-    const a = el('a', 'mrow', el('span', null, m.title), dots(srs.level(`m:${m.id}:draw`)));
+    const a = el('a', 'mrow', el('span', null, m.title), dots(shown(m.id, srs.level(`m:${m.id}:draw`))));
     a.href = `play.html?m=${m.id}`; list.append(a);
   }
   card.append(list); map.append(card);

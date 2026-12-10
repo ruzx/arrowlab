@@ -32,7 +32,7 @@ Paste this into a new chat, together with the original prompt (the "probable pro
 - 5 mechanisms: acid_base, sn2, sn1, e2, hbr_add. 28 reagents + 6 chemoselectivity questions.
 - `tools/mech.py` builds `data/` and checks the arrows electron by electron; `tools/gallery.html` shows every structure.
 - Tests: `node --test tests/*.test.mjs` (12 pass, run over every mechanism) and `python tests/e2e.py` (full sessions, no JS errors).
-- README (evidence, references checked) and AUTHORING.md (how to add content).
+- README (evidence, references checked) and the README section “Adding mechanisms and reagents” (how to add content).
 
 ## Decisions already made (keep them)
 
@@ -46,9 +46,21 @@ Paste this into a new chat, together with the original prompt (the "probable pro
 - Progress map by pattern with mastery dots; no streaks, no timers. All UI text in `js/strings.js`.
 - Conventions to state in the README and per mechanism: proton transfers drawn directly or through solvent; H⁺ vs H₃O⁺; Wittig via oxaphosphetane (no betaine); enolate as C⁻ or O⁻; Grignard as a C–Mg bond; the acylium ion; pKa of water 14 vs 15.7; hydroboration as a concerted 4-centre step.
 
+## Rules from the user (keep)
+
+- Only README files go to GitHub. Every other Markdown file is gitignored (`*.md`, `!README.md`, `!**/README.md`); this note stays local.
+- Repetition mechanics stay hidden: no due counts, no level names like "just missed"; shown progress only goes up. No penalty for mistakes; it should feel like a game.
+- Every page has the "Found a mistake?" button (`js/report.js`: e-mail draft, copy text or GitHub issue; no server).
+- Colour is never the only signal: right = blue + ✓, try again = orange + ↻ (colour-blind safe).
+
+## Direction (user's wish for later versions)
+
+Beautiful game graphics, accessible to most people (colour-blind, keyboard and other input tools, screen readers), voice acting (the
+mechanisms kit already has a TTS pipeline), tasks wrapped in real gameplay with no penalty for mistakes, good performance on phones.
+
 ## Remaining work (in order)
 
-1. Add the other 22 mechanisms from `src/curriculum.json` (one JSON file each, see AUTHORING.md). Check each one in tools/gallery.html.
+1. Add the other 22 mechanisms from `src/curriculum.json` (one JSON file each, see the README section “Adding mechanisms and reagents”). Check each one in tools/gallery.html.
 2. More reagents (aim ~60) and a name-reaction list (new item kind: add to js/core/items.js + js/games/index.js).
 3. Two more games: order the steps (states shuffled) and spot the mistake (a `wrong` arrow swapped into a worked example).
 4. pKa questions (data file + generated "can this base deprotonate that acid?" items).

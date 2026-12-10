@@ -34,6 +34,7 @@ while (k < queue.length) {
   bar.style.width = (100 * k / queue.length) + '%';
   const e = queue[k];
   window.__arrowlab = { entry: e, k };                         // for tests/e2e.py
+  window.reportContext = () => `${e.item.id}${document.querySelector('.task-head .meta')?.textContent ? ' · ' + document.querySelector('.task-head .meta').textContent : ''}`;
   const r = await play(host, e, D, fade.get(e.item.mech));
   record(e, r);
   if (!r.correct && !r.learn && !requeued.has(e.item.id)) {          // missed: practise again later in this session
@@ -45,7 +46,7 @@ while (k < queue.length) {
 }
 bar.style.width = '100%';
 host.replaceChildren(el('div', 'done-box', el('h2', null, t('sessionDone')),
-  total ? el('p', null, t('sessionStats', { right: firstRight, total })) : null,
+  total ? el('p', null, t('sessionStats', { total })) : null,
   el('p', 'meta', t('sessionDoneSub')), el('div', 'row', button(t('home'), 'btn primary', () => { location.href = './'; }))));
 
 function record(e, r) {

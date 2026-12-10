@@ -1,2 +1,7 @@
 __pycache__/
 node_modules/
+
+# Only README files go to GitHub; every other Markdown file stays on this computer (notes, handoffs, drafts)
+*.md
+!README.md
+!**/README.md

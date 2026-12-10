@@ -10,7 +10,7 @@ Needs RDKit (pip install rdkit). The website itself does not need RDKit or Pytho
 What the checker does for every step: it applies the curly arrows to the structures of that step (moving electron
 pairs: lone pair -> bond, bond -> lone pair, bond -> bond), recomputes every formal charge and compares the result with
 the next structure you wrote. It also flags carbon/nitrogen/oxygen with more than 8 electrons. So an arrow that is
-missing, backwards or pointing at the wrong atom shows up as a mismatch. See AUTHORING.md for the file format.
+missing, backwards or pointing at the wrong atom shows up as a mismatch. See the README section “Adding mechanisms and reagents” for the file format.
 """
 import json, os, sys, glob, math
 

@@ -25,6 +25,7 @@
 "js/hub.js",
 "js/play.js",
 "js/pwa.js",
+"js/report.js",
 "js/strings.js",
 "manifest.webmanifest",
 "play.html"

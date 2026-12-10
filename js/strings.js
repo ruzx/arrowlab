@@ -11,7 +11,7 @@ export const STRINGS = {
     reagents: 'Reagents', patterns: 'Your map', patternsSub: 'Mechanisms grouped by how the electrons move. Dots fill as you practise over several days.',
     settings: 'Settings', install: 'Install',
     sessionDone: 'Done for today', sessionDoneSub: 'Come back tomorrow: a little often beats a lot at once.',
-    sessionStats: '{right} of {total} right first time',
+    sessionStats: '{total} questions worked through. Nice.',
     nothing: 'Nothing to practise yet.',
     // drawing
     drawTask: 'Draw the arrow(s) for this step', drawTap1: 'Tap where the electrons start: a lone pair or a bond.',
@@ -21,12 +21,12 @@ export const STRINGS = {
     hint: 'Hint', hint2: 'Show the start', hint3: 'Show the arrow', given: 'Shown', moreArrows: 'Right. {n} more arrow(s) in this step.',
     stepDone: 'Step complete.', mechDone: 'Mechanism complete',
     chargeQ: 'Where is the {sign} charge now? Tap the atom.', chargeRight: 'Yes: formal charge counts lone pairs and bonds.',
-    chargeWrong: 'Not there. Count bonds and lone pairs: the charge is on the highlighted atom.',
+    chargeWrong: 'Count bonds and lone pairs: the charge is on the highlighted atom.',
     plus: 'positive', minus: 'negative',
     why: 'Explain it to yourself',
     // choice
     howSure: 'How sure are you?', sure: 'Sure', think: 'Think so', guess: 'Guessing',
-    right: 'Right', wrong: 'Not quite', overconfident: 'You were sure, so this one is worth a second look. It will come back soon.',
+    right: 'Right', wrong: 'Not this one', overconfident: 'A surprising one: these are the answers people remember best afterwards.',
     productQ: 'Predict the product', reagentFn: 'What does this reagent do?', reagentPick: 'Which reagent does this?',
     // feedback for wrong arrows
     feedback: {
