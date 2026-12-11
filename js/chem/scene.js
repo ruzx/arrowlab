@@ -131,6 +131,24 @@ export class Scene {
     }
   }
 
+  lpSlots(a, n, taken, supCharge) {
+    // Labelled atoms (O, N, Br…): lone pairs sit at top / bottom / left / right as in textbooks, never two on one side.
+    // Sides used by a bond or the H label are skipped; diagonals are the fallback (not the corner with the charge).
+    const p = this.pos.get(a.i);
+    const used = [...taken, ...this.nb.get(a.i).map(j => Math.atan2(this.pos.get(j)[1] - p[1], this.pos.get(j)[0] - p[0]))];
+    const clear = ang => (used.length ? Math.min(...used.map(x => angDiff(x, ang))) : Math.PI);
+    const pick = (cands, k) => cands.map((ang, o) => ({ ang, sc: clear(ang) - o * 1e-3 }))
+      .filter(c => c.sc > 0.6).sort((x, y) => y.sc - x.sc).slice(0, k).map(c => c.ang);
+    const out = pick([-Math.PI / 2, Math.PI / 2, 0, Math.PI], n);
+    if (out.length < n) {
+      const diag = [Math.PI / 4, 3 * Math.PI / 4, -3 * Math.PI / 4, -Math.PI / 4].filter(d => !(supCharge && d === -Math.PI / 4));
+      used.push(...out);
+      out.push(...pick(diag, n - out.length));
+    }
+    if (out.length < n) out.push(...this.freeAngles(a, n - out.length, [...used, ...out]));
+    return out;
+  }
+
   freeAngles(a, n, taken, prefer = -Math.PI / 2, spread = false) {
     // n directions around atom a, as far as possible from its bonds, its H label and earlier picks.
     // spread: place all n together, evenly, in the largest free arc (lone pairs look tidy and symmetric)
@@ -174,6 +192,7 @@ export class Scene {
     const p = this.pos.get(a.i);
     const g = mk('g', { class: 'atom el-' + a.el, 'data-i': a.i }, this.gAtoms);
     if (!a._lab) mk('circle', { cx: p[0], cy: p[1], r: 8, class: 'vx' }, g);
+    let hTaken = [];
     const taken = [];                       // directions already used around this atom (radians, screen)
     const showC = this.opts.showCharges && a.c;
     const sign = a.c > 0 ? '+' : '−', mag = Math.abs(a.c) > 1 ? String(Math.abs(a.c)) : '';
@@ -194,6 +213,7 @@ export class Scene {
       else { t.setAttribute('x', p[0]); t.setAttribute('text-anchor', 'middle'); }
       if (hs && hLeft) { t.append(hs + main); }
       else { t.append(main + hs); }
+      hTaken = taken.slice();
       if (supCharge) {
         const sp = mk('tspan', { class: 'chg', dy: -8, dx: 1 }, t); sp.textContent = mag + sign;
         if (hs && hLeft) { t.setAttribute('text-anchor', 'end'); t.setAttribute('x', p[0] + W / 2 + 9); }
@@ -204,10 +224,12 @@ export class Scene {
     if (showC && !supCharge) { [cAng] = this.freeAngles(a, 1, taken, -Math.PI / 4); taken.push(cAng); }
     const lps = [];
     if (this.opts.showLp && a.lp) {
-      for (const ang of this.freeAngles(a, a.lp, taken, -Math.PI / 2, true)) {
+      const angs = a._lab ? this.lpSlots(a, a.lp, cAng == null ? hTaken : [...hTaken, cAng], supCharge)
+                          : this.freeAngles(a, a.lp, taken, -Math.PI / 2, true);
+      for (const ang of angs) {
         const hw = a._lab ? (a._lab.length > 1 && !a.lab ? 10.5 : a.lab ? 4.5 * a.lab.length : 5.5) : 0;
         const u = [Math.cos(ang), Math.sin(ang)];
-        const c = a._lab ? add(p, [u[0] * (hw + 7.5), u[1] * 13]) : add(p, mul(u, 9)), t = mul(perp(u), 2.7);
+        const c = a._lab ? add(p, [u[0] * (hw + 7.5), u[1] * 14]) : add(p, mul(u, 9)), t = mul(perp(u), 3.1);
         mk('circle', { cx: c[0] + t[0], cy: c[1] + t[1], r: 1.95, class: 'lp' }, g);
         mk('circle', { cx: c[0] - t[0], cy: c[1] - t[1], r: 1.95, class: 'lp' }, g);
         lps.push(c);
