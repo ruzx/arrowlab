@@ -43,6 +43,10 @@ export function runDraw(host, mech, { level = 0 } = {}) {
     stage.firstChild?.classList.add('fade-in');
     say.replaceChildren(el('p', null, mech.summary || ''), mech.states[n].label ? el('p', 'meta', mech.states[n].label) : null);
     if (mech.path3d) view3d(say, mech.path3d);
+    if (mech.video) {                       // the same reaction animated on Arrow by Arrow (same site, /mechanisms/)
+      const v = el('a', 'textlink', '▶ ' + t('watchVideo')); v.href = '../mechanisms/' + mech.video + '/';
+      say.append(el('p', null, v));
+    }
     await next(t('continue'));
     res.correct = res.errors === 0 && res.given === 0 && res.hints <= 1;
     resolve(res);

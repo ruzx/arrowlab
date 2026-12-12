@@ -447,7 +447,7 @@ def build_one(path):
         sc["label"] = st.get("label", "")
         if st.get("conditions"): sc["conditions"] = st["conditions"]
         states.append(sc)
-    out = {k: src[k] for k in ("id", "title", "patterns", "level", "family", "summary", "conditions", "conventions", "refs", "named", "path3d") if k in src}
+    out = {k: src[k] for k in ("id", "title", "patterns", "level", "family", "summary", "conditions", "conventions", "refs", "named", "path3d", "video") if k in src}
     out["states"], out["steps"] = states, steps
     if src.get("product"):
         pr = src["product"]
