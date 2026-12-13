@@ -301,13 +301,30 @@ def layout(src, mols):
                     for k in fr: new[k] = f(xy[k])
             if new:
                 right = max(v[0] for v in new.values()) + 1.5
-                for fr in fragments(at, bo):              # a molecule that just arrived: to the right of the rest
+                nb = graph(mols[i + 1], "layout", {})[1] if i + 1 < n else {}
+                for fr in fragments(at, bo):              # a molecule that just arrived: next to the atom it will bond to, else to the right
                     if not any(k in new for k in fr):
+                        link = next(((a, b) for (a, b) in nb for a, b in ((a, b), (b, a)) if a in fr and b in new and b not in fr), None)
+                        if link:
+                            a, b = link
+                            host = next(f for f in fragments(at, bo) if b in f)
+                            cx = sum(new[k][0] for k in host) / len(host); cy = sum(new[k][1] for k in host) / len(host)
+                            vx, vy = new[b][0] - cx, new[b][1] - cy; d = math.hypot(vx, vy) or 1
+                            tx, ty = new[b][0] + vx / d * 1.8, new[b][1] + vy / d * 1.8      # where the arriving atom goes
+                            mx = sum(xy[k][0] for k in fr) / len(fr); my = sum(xy[k][1] for k in fr) / len(fr)
+                            ux, uy = xy[a][0] - mx, xy[a][1] - my; e = math.hypot(ux, uy)
+                            t = math.atan2(-vy, -vx) - math.atan2(uy, ux) if e > 1e-6 else 0   # turn it so atom a faces the host
+                            c, s_ = math.cos(t), math.sin(t)
+                            for k in fr:
+                                px, py = xy[k][0] - xy[a][0], xy[k][1] - xy[a][1]
+                                new[k] = [tx + px * c - py * s_, ty + px * s_ + py * c]
+                            continue
                         x0 = min(xy[k][0] for k in fr)
                         for k in fr: new[k] = [xy[k][0] - x0 + right, xy[k][1]]
                         right = max(new[k][0] for k in fr) + 1.5
                 xy = new
         xy = pin(src["states"][i], mols[i], xy)
+        xy = separate(src["states"][i], mols[i], xy)
         final[i] = xy
     for i in range(n - 1, -1, -1):                     # "layout": "next" = draw atoms where they will be in the next structure
         if src["states"][i].get("layout") == "next":
@@ -351,6 +368,77 @@ def pin(st, m, xy):
         else:
             f = kabsch([xy[k] for k in ks], [P[str(k)] for k in ks])
             for a in fr: xy[a] = f(xy[a])
+    return xy
+
+
+def _seg_dist(p, a, b):
+    """distance from point p to segment a-b, and the closest point on it"""
+    ax, ay = a; bx, by = b; px, py = p
+    dx, dy = bx - ax, by - ay
+    L = dx * dx + dy * dy
+    t = 0 if L == 0 else max(0, min(1, ((px - ax) * dx + (py - ay) * dy) / L))
+    c = [ax + t * dx, ay + t * dy]
+    return math.hypot(px - c[0], py - c[1]), c
+
+
+def _gap(A, B, xy, bonds):
+    """closest approach between two molecules: atom-atom, and atom to the other molecule's bond lines"""
+    best, pair = 99, None
+    for a in A:
+        for b in B:
+            d = math.hypot(xy[a][0] - xy[b][0], xy[a][1] - xy[b][1])
+            if d < best: best, pair = d, (a, b)
+    for X, Y in ((A, B), (B, A)):
+        for (p, q) in bonds:
+            if p in Y and q in Y:
+                for a in X:
+                    d, c = _seg_dist(xy[a], xy[p], xy[q])
+                    d += 0.35                                        # a label on a bond line is nearly as bad as on an atom
+                    if d < best:
+                        best, pair = d, (a, ("pt", c)) if X is A else (("pt", c), a)
+    return best, pair
+
+
+def separate(st, m, xy, need=1.15, want=1.4):
+    """Molecules that RDKit or the alignment put on top of each other are pushed apart (a pinned molecule stays put;
+    otherwise the smaller one moves). Atoms closer than `need` (bond length 1) count as overlapping; reacting
+    partners that you pinned close on purpose are left alone: a molecule with two or more pinned atoms is never moved."""
+    atoms, bonds = graph(m, "separate", {})
+    frs = sorted(fragments(atoms, bonds), key=len)
+    pinned = {int(k) for k in (st.get("pin") or {})}
+    xy = {k: list(v) for k, v in xy.items()}
+    for _ in range(300):
+        moved = False
+        for i in range(len(frs)):
+            for j in range(i + 1, len(frs)):
+                A, B = frs[i], frs[j]
+                d, pair = _gap(A, B, xy, bonds)
+                if d >= need:
+                    continue
+                fa, fb = len(A & pinned) > 1, len(B & pinned) > 1      # two pinned atoms fix a molecule; one only places it
+                if fa and fb:
+                    continue
+                mover, other = (B, A) if fa else (A, B)
+                pa = lambda e: e[1] if isinstance(e, tuple) else xy[e]
+                u, v = (pair[0], pair[1]) if mover is A else (pair[1], pair[0])
+                vx, vy = pa(u)[0] - pa(v)[0], pa(u)[1] - pa(v)[1]
+                n = math.hypot(vx, vy)
+                if n < 0.05:                                   # exactly on top: push away from the other molecule's centre
+                    cx = sum(xy[k][0] for k in other) / len(other); cy = sum(xy[k][1] for k in other) / len(other)
+                    mx = sum(xy[k][0] for k in mover) / len(mover); my = sum(xy[k][1] for k in mover) / len(mover)
+                    vx, vy = mx - cx, my - cy; n = math.hypot(vx, vy) or 1; 
+                    if n == 1 and vx == vy == 0: vx, n = 1, 1
+                cx = sum(xy[k][0] for k in other) / len(other); cy = sum(xy[k][1] for k in other) / len(other)
+                mx = sum(xy[k][0] for k in mover) / len(mover); my = sum(xy[k][1] for k in mover) / len(mover)
+                wx, wy = mx - cx, my - cy; w = math.hypot(wx, wy) or 1
+                vx, vy = vx / n + 0.7 * wx / w, vy / n + 0.7 * wy / w      # away from the contact and from the other molecule
+                n = math.hypot(vx, vy) or 1
+                step = (want - d) * 0.6 + 0.05
+                for k in mover:
+                    xy[k][0] += vx / n * step; xy[k][1] += vy / n * step
+                moved = True
+        if not moved:
+            break
     return xy
 
 
@@ -504,6 +592,7 @@ def main(argv):
                   ensure_ascii=False, separators=(",", ":"))
         print(f"wrote data/mechanisms.json ({len(built)} mechanisms)")
         build_reagents()
+        build_pka()
         cur = json.load(open(os.path.join(ROOT, "src", "curriculum.json"), encoding="utf-8"))
         json.dump(cur, open(os.path.join(OUT, "curriculum.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
         copy_paths()
@@ -524,10 +613,36 @@ def build_reagents():
         if not (0 <= q.get("answer", -1) < len(q.get("options", []))): bad.append(f"question {q.get('id')}: answer index out of range")
         if q["id"] in ids: bad.append(f"question id {q['id']} used twice")
         ids.add(q["id"])
+    mech_ids = {os.path.splitext(f)[0] for f in os.listdir(SRC) if f.endswith(".json")}
+    for nm in R.get("names", []):
+        for k in ("id", "name", "does", "level"):
+            if not nm.get(k): bad.append(f"name reaction {nm.get('id', '?')}: missing {k}")
+        if nm.get("mech") and nm["mech"] not in mech_ids: bad.append(f"name reaction {nm['id']}: no mechanism {nm['mech']}")
+        if "n:" + nm["id"] in ids: bad.append(f"name reaction id {nm['id']} used twice")
+        ids.add("n:" + nm["id"])
     if bad:
         sys.exit("reagents.json:\n  " + "\n  ".join(bad))
     json.dump(R, open(os.path.join(OUT, "reagents.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-    print(f"wrote data/reagents.json ({len(R['reagents'])} reagents, {len(R.get('questions', []))} extra questions)")
+    print(f"wrote data/reagents.json ({len(R['reagents'])} reagents, {len(R.get('questions', []))} extra questions, {len(R.get('names', []))} name reactions)")
+
+
+def build_pka():
+    """src/pka.json -> data/pka.json (acids with approximate pKa; the "can this base deprotonate that acid?" items are made in the browser)."""
+    f = os.path.join(ROOT, "src", "pka.json")
+    if not os.path.exists(f):
+        return
+    P = json.load(open(f, encoding="utf-8"))
+    ids, bad = set(), []
+    for a in P["acids"]:
+        for k in ("id", "acid", "base", "level"):
+            if a.get(k) in (None, ""): bad.append(f"pka.json {a.get('id', '?')}: missing {k}")
+        if not isinstance(a.get("pka"), (int, float)): bad.append(f"pka.json {a.get('id')}: pka must be a number")
+        if a["id"] in ids: bad.append(f"pka.json id {a['id']} used twice")
+        ids.add(a["id"])
+    if bad:
+        sys.exit("\n".join(bad))
+    json.dump(P, open(os.path.join(OUT, "pka.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    print(f"wrote data/pka.json ({len(P['acids'])} acids)")
 
 
 def copy_paths():

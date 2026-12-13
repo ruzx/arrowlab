@@ -4,6 +4,10 @@
 //   m:<id>:prod   predict the product (if the mechanism has a product question)
 //   r:<id>:fn     reagent -> what it does          r:<id>:pick  what it does -> reagent
 //   q:<id>        extra reagent / chemoselectivity question
+//   m:<id>:order  put the structures of a mechanism in order (after the mechanism was drawn once)
+//   m:<id>:spot   spot the mistake: a typical wrong arrow is swapped into the worked example (needs authored "wrong" arrows)
+//   n:<id>:fn     name reaction -> what it does   n:<id>:pick  what it does -> name reaction
+//   k:<id>:val    roughly what is the pKa of ...   k:<id>:base  can this base deprotonate that acid?
 const B0 = lvl => (lvl - 2) * 0.8;              // starting item difficulty from the authored level (1–3)
 
 export function buildItems(D) {
@@ -12,6 +16,8 @@ export function buildItems(D) {
     const base = { mech: m.id, patterns: m.patterns, order, b0: B0(m.level || 1) };
     items.push({ ...base, id: `m:${m.id}:draw`, kind: 'draw', secs: 25 + 25 * m.steps.length, b0: B0(m.level || 1) + 0.3 * (m.steps.length - 1) });
     if (m.product) items.push({ ...base, id: `m:${m.id}:prod`, kind: 'product', secs: 25, needs: `m:${m.id}:draw` });
+    if (m.states.length >= 3) items.push({ ...base, id: `m:${m.id}:order`, kind: 'order', secs: 30, needs: `m:${m.id}:draw`, b0: base.b0 + 0.2 });
+    if (spotCases(m).length) items.push({ ...base, id: `m:${m.id}:spot`, kind: 'spot', secs: 35, needs: `m:${m.id}:draw`, b0: base.b0 + 0.4 });
   });
   const R = D.reagents;
   R.reagents.forEach((r, k) => {
@@ -21,5 +27,30 @@ export function buildItems(D) {
   });
   (R.questions || []).forEach((q, k) => items.push({ id: `q:${q.id}`, kind: 'question', q, cat: q.cat, patterns: ['reagent:' + q.cat], order: 500 + k, secs: 25, b0: B0(q.level || 2),
     needsAll: R.reagents.filter(r => r.cat === q.cat && (r.level || 1) <= (q.level || 2)).map(r => `r:${r.id}:fn`) }));   // after its reagents were met
+  (R.names || []).forEach((n, k) => {
+    const base = { name: n.id, cat: 'names', patterns: ['names'], order: 300 + (n.level || 1) * 100 + k, b0: B0(n.level || 1) };
+    items.push({ ...base, id: `n:${n.id}:fn`, kind: 'nameFn', secs: 18 });
+    items.push({ ...base, id: `n:${n.id}:pick`, kind: 'namePick', secs: 18, needs: `n:${n.id}:fn`, b0: base.b0 + 0.3 });
+  });
+  ((D.pka && D.pka.acids) || []).forEach((a, k) => {
+    const base = { acid: a.id, cat: 'pka', patterns: ['pka'], order: 200 + (a.level || 1) * 100 + k, b0: B0(a.level || 1) };
+    items.push({ ...base, id: `k:${a.id}:val`, kind: 'pkaValue', secs: 15 });
+    items.push({ ...base, id: `k:${a.id}:base`, kind: 'pkaBase', secs: 20, needs: `k:${a.id}:val`, b0: base.b0 + 0.3 });
+  });
   return items;
+}
+
+/** wrong arrows that can be shown in a worked example: [{step, arrows (the shown set), say}] */
+export function spotCases(m) {
+  const out = [];
+  m.steps.forEach((st, i) => (st.wrong || []).forEach(w => {
+    if (w.arrows.length !== 1) return;
+    const bad = w.arrows[0];
+    const s = m.states[i].atoms.find(a => a.i === bad.s[1]);
+    if (bad.s[0] === 'lp' && !(s && s.lp)) return;           // an arrow from H⁺ cannot be drawn from a lone pair
+    const k = Math.max(0, st.arrows.findIndex(a => a.s[0] === bad.s[0] && a.s[1] === bad.s[1] && a.s[2] === bad.s[2]));
+    const shown = st.arrows.map((a, j) => (j === k ? bad : a));
+    out.push({ step: i, arrows: shown, bad, say: w.say });
+  }));
+  return out;
 }

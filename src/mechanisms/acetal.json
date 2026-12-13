@@ -1,0 +1,220 @@
+{
+  "id": "acetal",
+  "title": "Acetal formation",
+  "family": "Carbonyl addition",
+  "patterns": [
+    "proton",
+    "nu_co",
+    "lg",
+    "nu_e"
+  ],
+  "level": 2,
+  "summary": "Acid activates C=O, methanol adds, and after proton shuffles water leaves; a second methanol traps the oxocarbenium ion.",
+  "conditions": "MeOH (excess), H⁺ (cat.), remove water",
+  "conventions": "The acid is protonated methanol (MeOH₂⁺) and methanol is the base, so every proton transfer is drawn with two arrows. All steps are reversible: excess water hydrolyses the acetal back.",
+  "refs": [
+    "Clayden, Greeves & Warren, Organic Chemistry, 2nd ed., OUP 2012, ch. 11"
+  ],
+  "states": [
+    {
+      "smiles": "[CH3:3][CH:1]=[O:2].[CH3:11][O:10][H:12].[CH3:21][O:20][H:22].[CH3:31][O+:30]([H:32])[H:33]",
+      "label": "acetaldehyde + methanol + acid",
+      "pin": {
+        "1": [
+          0,
+          0
+        ],
+        "2": [
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "smiles": "[CH3:3][CH:1]=[O+:2][H:32].[CH3:11][O:10][H:12].[CH3:21][O:20][H:22].[CH3:31][O:30][H:33]",
+      "label": "protonated aldehyde"
+    },
+    {
+      "smiles": "[CH3:3][CH:1]([O:2][H:32])[O+:10]([CH3:11])[H:12].[CH3:21][O:20][H:22].[CH3:31][O:30][H:33]",
+      "label": "methanol added"
+    },
+    {
+      "smiles": "[CH3:3][CH:1]([O:2][H:32])[O:10][CH3:11].[CH3:21][O:20][H:22].[CH3:31][O+:30]([H:33])[H:12]",
+      "label": "hemiacetal"
+    },
+    {
+      "smiles": "[CH3:3][CH:1]([O+:2]([H:32])[H:33])[O:10][CH3:11].[CH3:21][O:20][H:22].[CH3:31][O:30][H:12]",
+      "label": "protonated hemiacetal"
+    },
+    {
+      "smiles": "[CH3:3][CH:1]=[O+:10][CH3:11].[H:32][O:2][H:33].[CH3:21][O:20][H:22].[CH3:31][O:30][H:12]",
+      "label": "oxocarbenium ion + water"
+    },
+    {
+      "smiles": "[CH3:3][CH:1]([O:10][CH3:11])[O+:20]([CH3:21])[H:22].[H:32][O:2][H:33].[CH3:31][O:30][H:12]",
+      "label": "second methanol added"
+    },
+    {
+      "smiles": "[CH3:3][CH:1]([O:10][CH3:11])[O:20][CH3:21].[H:32][O:2][H:33].[CH3:31][O+:30]([H:12])[H:22]",
+      "label": "acetal (1,1-dimethoxyethane)"
+    }
+  ],
+  "steps": [
+    {
+      "title": "Protonate the C=O",
+      "pattern": "proton",
+      "arrows": [
+        [
+          "lp:2",
+          "atom:32"
+        ],
+        [
+          "bond:30-32",
+          "atom:30"
+        ]
+      ],
+      "hint": "Methanol is a weak nucleophile. Make the carbonyl more electrophilic first.",
+      "explain": "The carbonyl oxygen takes H⁺; the C=O⁺–H is now strongly electrophilic at carbon.",
+      "why": {
+        "q": "Why is acid needed at all?",
+        "options": [
+          "Methanol is a weak nucleophile; protonated C=O is a much better electrophile",
+          "Acid makes methanol more nucleophilic",
+          "Acid removes the water"
+        ],
+        "answer": 0,
+        "explain": "Protonation puts a full + on the carbonyl, so even a neutral alcohol can add."
+      }
+    },
+    {
+      "title": "Methanol adds",
+      "pattern": "nu_co",
+      "arrows": [
+        [
+          "lp:10",
+          "atom:1"
+        ],
+        [
+          "bond:1-2",
+          "atom:2"
+        ]
+      ],
+      "hint": "A methanol lone pair attacks the activated carbon.",
+      "explain": "Methanol's oxygen bonds to the carbonyl carbon; the π pair goes to oxygen, which becomes neutral OH."
+    },
+    {
+      "title": "Lose a proton: hemiacetal",
+      "pattern": "proton",
+      "arrows": [
+        [
+          "lp:30",
+          "atom:12"
+        ],
+        [
+          "bond:10-12",
+          "atom:10"
+        ]
+      ],
+      "hint": "The new O⁺–H is acidic; the solvent takes the proton.",
+      "explain": "Methanol removes H⁺ from the oxonium ion, giving the neutral hemiacetal.",
+      "charge": true
+    },
+    {
+      "title": "Protonate the OH",
+      "pattern": "proton",
+      "arrows": [
+        [
+          "lp:2",
+          "atom:33"
+        ],
+        [
+          "bond:30-33",
+          "atom:30"
+        ]
+      ],
+      "hint": "To leave, OH must first become OH₂⁺.",
+      "explain": "The OH oxygen takes H⁺, turning it into a water leaving group."
+    },
+    {
+      "title": "Water leaves",
+      "pattern": "lg",
+      "arrows": [
+        [
+          "lp:10",
+          "bond:1-10"
+        ],
+        [
+          "bond:1-2",
+          "atom:2"
+        ]
+      ],
+      "hint": "A lone pair on the OMe oxygen helps push the water out.",
+      "explain": "The OMe lone pair forms a C=O⁺ π bond while water leaves with the C–O pair: an oxocarbenium ion, stabilised by oxygen.",
+      "wrong": [
+        {
+          "arrows": [
+            [
+              "bond:1-10",
+              "atom:10"
+            ]
+          ],
+          "kind": "custom",
+          "say": "Methoxide would leave as a strong base. The protonated OH (water) is the leaving group."
+        }
+      ]
+    },
+    {
+      "title": "Second methanol adds",
+      "pattern": "nu_e",
+      "arrows": [
+        [
+          "lp:20",
+          "atom:1"
+        ],
+        [
+          "bond:1-10",
+          "atom:10"
+        ]
+      ],
+      "hint": "The oxocarbenium carbon is the electrophile.",
+      "explain": "A second methanol bonds to carbon and the C=O⁺ π pair returns to the OMe oxygen."
+    },
+    {
+      "title": "Lose a proton: acetal",
+      "pattern": "proton",
+      "arrows": [
+        [
+          "lp:30",
+          "atom:22"
+        ],
+        [
+          "bond:20-22",
+          "atom:20"
+        ]
+      ],
+      "hint": "Last proton transfer to the solvent.",
+      "explain": "Methanol removes H⁺ and the acetal forms; the acid catalyst is regenerated.",
+      "charge": true
+    }
+  ],
+  "product": {
+    "q": "Acetaldehyde in methanol with catalytic acid (water removed). Product?",
+    "options": [
+      {
+        "smiles": "CC(OC)OC",
+        "name": "1,1-dimethoxyethane (acetal)",
+        "ok": true
+      },
+      {
+        "smiles": "CC(O)OC",
+        "name": "hemiacetal",
+        "say": "The hemiacetal forms on the way, but with excess methanol and water removed it goes on to the acetal."
+      },
+      {
+        "smiles": "CCOC",
+        "name": "methyl ethyl ether",
+        "say": "The carbon keeps two oxygens: no C–O bond is reduced away."
+      }
+    ]
+  }
+}

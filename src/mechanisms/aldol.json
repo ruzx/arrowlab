@@ -1,0 +1,218 @@
+{
+  "id": "aldol",
+  "title": "Aldol condensation",
+  "family": "Enolate chemistry",
+  "patterns": [
+    "proton",
+    "nu_co",
+    "elim"
+  ],
+  "video": "aldol",
+  "level": 2,
+  "summary": "Hydroxide makes an enolate, which adds to a second aldehyde; protonation gives the aldol, and E1cB loses water to the enal.",
+  "conditions": "NaOH (cat.), H₂O, heat",
+  "conventions": "The enolate is drawn as O⁻ with C=C; it reacts through carbon. Dehydration is E1cB: deprotonation, then hydroxide leaves.",
+  "refs": [
+    "Wurtz, Bull. Soc. Chim. Fr. 1872, 17, 436",
+    "Clayden, Greeves & Warren, Organic Chemistry, 2nd ed., OUP 2012, ch. 26"
+  ],
+  "states": [
+    {
+      "smiles": "[O:2]=[CH:1][CH:3]([H:4])[H:5].[O:12]=[CH:11][CH3:13].[OH-:20]",
+      "label": "two acetaldehydes + hydroxide",
+      "pin": {
+        "1": [
+          0,
+          0
+        ],
+        "3": [
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "smiles": "[O-:2][CH:1]=[CH:3][H:5].[O:12]=[CH:11][CH3:13].[H:4][OH:20]",
+      "label": "enolate"
+    },
+    {
+      "smiles": "[O:2]=[CH:1][CH:3]([H:5])[CH:11]([CH3:13])[O-:12].[H:4][OH:20]",
+      "label": "alkoxide"
+    },
+    {
+      "smiles": "[O:2]=[CH:1][CH:3]([H:5])[CH:11]([CH3:13])[O:12][H:4].[OH-:20]",
+      "label": "aldol (3-hydroxybutanal)"
+    },
+    {
+      "smiles": "[O-:2][CH:1]=[CH:3][CH:11]([CH3:13])[O:12][H:4].[H:5][OH:20]",
+      "label": "enolate of the aldol"
+    },
+    {
+      "smiles": "[O:2]=[CH:1][CH:3]=[CH:11][CH3:13].[H:4][O-:12].[H:5][OH:20]",
+      "label": "but-2-enal + hydroxide"
+    }
+  ],
+  "steps": [
+    {
+      "title": "Make the enolate",
+      "pattern": "proton",
+      "arrows": [
+        [
+          "lp:20",
+          "atom:4"
+        ],
+        [
+          "bond:3-4",
+          "bond:1-3"
+        ],
+        [
+          "bond:1-2",
+          "atom:2"
+        ]
+      ],
+      "hint": "Hydroxide removes an α-hydrogen. Where can that C–H pair go?",
+      "explain": "Hydroxide takes an α-proton; the C–H pair becomes a C=C and the C=O π pair moves onto oxygen. The enolate is stabilised by delocalisation.",
+      "wrong": [
+        {
+          "arrows": [
+            [
+              "lp:20",
+              "atom:1"
+            ]
+          ],
+          "kind": "custom",
+          "say": "Hydroxide can add to C=O (that is just hydrate formation, reversible). The productive step is removing the acidic α-H."
+        }
+      ],
+      "why": {
+        "q": "Why is the α-hydrogen acidic (pKa ≈ 17)?",
+        "options": [
+          "The anion is delocalised onto the carbonyl oxygen",
+          "Carbon is more electronegative than hydrogen",
+          "The aldehyde H is next to it"
+        ],
+        "answer": 0,
+        "explain": "The negative charge is shared between carbon and oxygen (enolate resonance)."
+      }
+    },
+    {
+      "title": "Enolate attacks C=O",
+      "pattern": "nu_co",
+      "arrows": [
+        [
+          "lp:2",
+          "bond:1-2"
+        ],
+        [
+          "bond:1-3>3",
+          "atom:11"
+        ],
+        [
+          "bond:11-12",
+          "atom:12"
+        ]
+      ],
+      "hint": "The enolate reacts through carbon. Push from the O⁻ lone pair through the C=C to the other carbonyl carbon.",
+      "explain": "The O⁻ lone pair re-forms C=O, the C=C π pair forms the new C–C bond to the second aldehyde, and its C=O π pair goes to oxygen.",
+      "wrong": [
+        {
+          "arrows": [
+            [
+              "lp:2",
+              "atom:11"
+            ]
+          ],
+          "kind": "custom",
+          "say": "Enolates react with carbonyls through carbon (the C–C bond is the point of the aldol). O-attack would give an unstable hemiacetal anion."
+        }
+      ]
+    },
+    {
+      "title": "Protonate the alkoxide",
+      "pattern": "proton",
+      "arrows": [
+        [
+          "lp:12",
+          "atom:4"
+        ],
+        [
+          "bond:4-20",
+          "atom:20"
+        ]
+      ],
+      "hint": "Water gives back its proton.",
+      "explain": "The alkoxide takes H⁺ from water: the aldol forms and hydroxide is regenerated.",
+      "charge": true
+    },
+    {
+      "title": "Enolate again",
+      "pattern": "proton",
+      "arrows": [
+        [
+          "lp:20",
+          "atom:5"
+        ],
+        [
+          "bond:3-5",
+          "bond:1-3"
+        ],
+        [
+          "bond:1-2",
+          "atom:2"
+        ]
+      ],
+      "hint": "With heat the aldol dehydrates. First, remove the remaining α-H.",
+      "explain": "Hydroxide removes the α-H next to the aldehyde again, giving an enolate."
+    },
+    {
+      "title": "Hydroxide leaves (E1cB)",
+      "pattern": "elim",
+      "arrows": [
+        [
+          "lp:2",
+          "bond:1-2"
+        ],
+        [
+          "bond:1-3",
+          "bond:3-11"
+        ],
+        [
+          "bond:11-12",
+          "atom:12"
+        ]
+      ],
+      "hint": "Push from O⁻ through C=C; which group on the β-carbon leaves?",
+      "explain": "The O⁻ lone pair re-forms C=O, the C=C moves to C3–C11 and hydroxide leaves from the β-carbon: E1cB. Conjugation makes the enal stable.",
+      "why": {
+        "q": "Hydroxide is a poor leaving group. Why can it leave here?",
+        "options": [
+          "It leaves from an enolate (a carbanion), and the product is conjugated",
+          "Heat turns it into water first",
+          "Hydroxide is a good leaving group in water"
+        ],
+        "answer": 0,
+        "explain": "In E1cB the leaving group departs from an anion; the conjugated C=C–C=O product makes the step downhill."
+      }
+    }
+  ],
+  "product": {
+    "q": "Acetaldehyde with dilute NaOH, heated. Product?",
+    "options": [
+      {
+        "smiles": "CC=CC=O",
+        "name": "but-2-enal (crotonaldehyde)",
+        "ok": true
+      },
+      {
+        "smiles": "CC(O)CC=O",
+        "name": "3-hydroxybutanal (aldol)",
+        "say": "That is the aldol addition product; heating eliminates water to the conjugated enal."
+      },
+      {
+        "smiles": "CCCCO",
+        "name": "butan-1-ol",
+        "say": "No reducing agent is present: the C=O and C=C stay."
+      }
+    ]
+  }
+}

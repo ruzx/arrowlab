@@ -1,0 +1,199 @@
+{
+  "id": "ester_acid",
+  "title": "Ester hydrolysis with acid",
+  "family": "Acyl substitution",
+  "patterns": [
+    "proton",
+    "nu_co",
+    "lg"
+  ],
+  "level": 2,
+  "summary": "The exact reverse of Fischer esterification: protonate, add water, shuffle protons, lose methanol, lose H⁺.",
+  "conditions": "H₂O (excess), H₂SO₄ (cat.), heat",
+  "conventions": "H₃O⁺ is the acid and water the base; every step is reversible (principle of microscopic reversibility).",
+  "refs": [
+    "Clayden, Greeves & Warren, Organic Chemistry, 2nd ed., OUP 2012, ch. 10"
+  ],
+  "states": [
+    {
+      "smiles": "[CH3:4][C:1](=[O:2])[O:5][CH3:6].[H:11][O:10][H:12].[H:21][O+:20]([H:22])[H:23]",
+      "label": "methyl acetate + water + H₃O⁺",
+      "pin": {
+        "1": [
+          0,
+          0
+        ],
+        "2": [
+          0,
+          -1
+        ]
+      }
+    },
+    {
+      "smiles": "[CH3:4][C:1](=[O+:2][H:21])[O:5][CH3:6].[H:11][O:10][H:12].[H:22][O:20][H:23]",
+      "label": "protonated ester"
+    },
+    {
+      "smiles": "[CH3:4][C:1]([O:2][H:21])([O:5][CH3:6])[O+:10]([H:11])[H:12].[H:22][O:20][H:23]",
+      "label": "water added"
+    },
+    {
+      "smiles": "[CH3:4][C:1]([O:2][H:21])([O:5][CH3:6])[O:10][H:11].[H:22][O+:20]([H:23])[H:12]",
+      "label": "tetrahedral intermediate"
+    },
+    {
+      "smiles": "[CH3:4][C:1]([O:2][H:21])([O+:5]([CH3:6])[H:23])[O:10][H:11].[H:22][O:20][H:12]",
+      "label": "OMe protonated"
+    },
+    {
+      "smiles": "[CH3:4][C:1](=[O+:2][H:21])[O:10][H:11].[CH3:6][O:5][H:23].[H:22][O:20][H:12]",
+      "label": "protonated acid + methanol"
+    },
+    {
+      "smiles": "[CH3:4][C:1](=[O:2])[O:10][H:11].[CH3:6][O:5][H:23].[H:22][O+:20]([H:12])[H:21]",
+      "label": "acetic acid + methanol"
+    }
+  ],
+  "steps": [
+    {
+      "title": "Protonate the C=O",
+      "pattern": "proton",
+      "arrows": [
+        [
+          "lp:2",
+          "atom:21"
+        ],
+        [
+          "bond:20-21",
+          "atom:20"
+        ]
+      ],
+      "hint": "Water is a weak nucleophile: activate the ester first.",
+      "explain": "The carbonyl oxygen takes H⁺ from H₃O⁺."
+    },
+    {
+      "title": "Water adds",
+      "pattern": "nu_co",
+      "arrows": [
+        [
+          "lp:10",
+          "atom:1"
+        ],
+        [
+          "bond:1-2",
+          "atom:2"
+        ]
+      ],
+      "hint": "Water's lone pair attacks the activated carbon.",
+      "explain": "Water bonds to carbon; the π pair moves onto the protonated oxygen."
+    },
+    {
+      "title": "Lose H⁺",
+      "pattern": "proton",
+      "arrows": [
+        [
+          "lp:20",
+          "atom:12"
+        ],
+        [
+          "bond:10-12",
+          "atom:10"
+        ]
+      ],
+      "hint": "A water molecule takes the proton from the new O⁺.",
+      "explain": "Deprotonation gives the neutral tetrahedral intermediate.",
+      "charge": true
+    },
+    {
+      "title": "Protonate the OMe",
+      "pattern": "proton",
+      "arrows": [
+        [
+          "lp:5",
+          "atom:23"
+        ],
+        [
+          "bond:20-23",
+          "atom:20"
+        ]
+      ],
+      "hint": "Which oxygen must be protonated so that methanol can leave?",
+      "explain": "The OMe oxygen takes H⁺ and becomes a methanol leaving group.",
+      "wrong": [
+        {
+          "arrows": [
+            [
+              "lp:10",
+              "atom:23"
+            ]
+          ],
+          "kind": "custom",
+          "say": "Protonating the new OH and losing water just goes backwards. To hydrolyse, OMe must leave."
+        }
+      ]
+    },
+    {
+      "title": "Methanol leaves",
+      "pattern": "lg",
+      "arrows": [
+        [
+          "lp:2",
+          "bond:1-2"
+        ],
+        [
+          "bond:1-5",
+          "atom:5"
+        ]
+      ],
+      "hint": "An OH lone pair re-forms C=O.",
+      "explain": "The C=O⁺–H re-forms and methanol leaves."
+    },
+    {
+      "title": "Lose the last H⁺",
+      "pattern": "proton",
+      "arrows": [
+        [
+          "lp:20",
+          "atom:21"
+        ],
+        [
+          "bond:2-21",
+          "atom:2"
+        ]
+      ],
+      "hint": "Give the proton back to water.",
+      "explain": "Water removes H⁺: acetic acid forms and H₃O⁺ is regenerated.",
+      "why": {
+        "q": "Fischer esterification and this hydrolysis use the same steps. What decides the direction?",
+        "options": [
+          "The amounts of water and alcohol (the equilibrium position)",
+          "The acid catalyst",
+          "The temperature only"
+        ],
+        "answer": 0,
+        "explain": "Same mechanism, run backwards (microscopic reversibility). Excess water favours hydrolysis; excess alcohol favours the ester."
+      },
+      "charge": true
+    }
+  ],
+  "product": {
+    "q": "Methyl acetate in dilute aqueous acid, heat. Products?",
+    "options": [
+      {
+        "smiles": "CC(=O)O.CO",
+        "name": "acetic acid + methanol",
+        "ok": true
+      },
+      {
+        "smiles": "CC(=O)[O-].CO",
+        "name": "acetate + methanol",
+        "say": "That is the basic (saponification) result. In acid the free carboxylic acid forms."
+      },
+      {
+        "smiles": "CC=O.CO",
+        "name": "acetaldehyde + methanol",
+        "say": "Hydrolysis does not change the oxidation level: the acyl carbon stays a carboxylic acid."
+      }
+    ]
+  }
+}

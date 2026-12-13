@@ -1,0 +1,167 @@
+{
+  "id": "hydroboration",
+  "title": "Hydroboration–oxidation",
+  "family": "Addition",
+  "patterns": [
+    "pi_e",
+    "nu_e",
+    "shift"
+  ],
+  "level": 2,
+  "summary": "B–H adds across C=C in one step (B to the less hindered carbon); then HOO⁻ adds to boron and the alkyl group shifts from B to O.",
+  "conditions": "1. BH₃·THF  2. H₂O₂, NaOH",
+  "conventions": "Hydroboration is drawn as one concerted four-centre step. Only one of the three B–H bonds is used; the final hydrolysis of the borate ester to the alcohol is not drawn.",
+  "refs": [
+    "Brown & Subba Rao, J. Am. Chem. Soc. 1956, 78, 5694"
+  ],
+  "states": [
+    {
+      "smiles": "[CH2:1]=[CH:2][CH3:3].[H:5][BH2:4]",
+      "label": "propene + BH₃",
+      "pin": {
+        "1": [
+          0,
+          0
+        ],
+        "2": [
+          1,
+          0
+        ],
+        "3": [
+          1.5,
+          0.87
+        ],
+        "4": [
+          0,
+          -1.2
+        ],
+        "5": [
+          1,
+          -1.2
+        ]
+      }
+    },
+    {
+      "smiles": "[H:5][CH:2]([CH3:3])[CH2:1][BH2:4].[O-:6][OH:7]",
+      "label": "alkylborane + hydroperoxide"
+    },
+    {
+      "smiles": "[H:5][CH:2]([CH3:3])[CH2:1][BH2-:4][O:6][OH:7]",
+      "label": "borate (B⁻)"
+    },
+    {
+      "smiles": "[H:5][CH:2]([CH3:3])[CH2:1][O:6][BH2:4].[OH-:7]",
+      "label": "borate ester + hydroxide"
+    }
+  ],
+  "steps": [
+    {
+      "title": "B–H adds across C=C",
+      "pattern": "pi_e",
+      "arrows": [
+        [
+          "bond:1-2>1",
+          "atom:4"
+        ],
+        [
+          "bond:4-5>5",
+          "atom:2"
+        ]
+      ],
+      "hint": "Boron has an empty orbital. The π bond attacks B; at the same time the B–H pair goes to the other carbon.",
+      "explain": "The π electrons bond C1 to boron while the B–H pair delivers H to C2, all in one four-centre step. Boron goes to the less hindered end, and no carbocation forms, so there are no rearrangements.",
+      "wrong": [
+        {
+          "arrows": [
+            [
+              "bond:1-2>2",
+              "atom:4"
+            ]
+          ],
+          "kind": "custom",
+          "say": "Boron goes to the less substituted carbon (C1): less crowded, and the partial + builds up on the more substituted C2."
+        },
+        {
+          "arrows": [
+            [
+              "atom:5",
+              "atom:2"
+            ]
+          ],
+          "kind": "from_h",
+          "say": "H is not a proton here: it moves with the B–H bond pair (as hydride). Start the arrow at the B–H bond."
+        }
+      ],
+      "why": {
+        "q": "Why does boron end up on the CH₂ end?",
+        "options": [
+          "Less steric hindrance there, and the δ+ develops on the more substituted carbon",
+          "Boron is attracted to hydrogen-rich carbons",
+          "The CH₂ end is more electronegative"
+        ],
+        "answer": 0,
+        "explain": "Steric and electronic effects agree: anti-Markovnikov regiochemistry."
+      }
+    },
+    {
+      "title": "Hydroperoxide adds to boron",
+      "pattern": "nu_e",
+      "arrows": [
+        [
+          "lp:6",
+          "atom:4"
+        ]
+      ],
+      "hint": "Boron still has an empty p orbital. Which atom has a lone pair to give?",
+      "explain": "HOO⁻ (from H₂O₂ + NaOH) gives a lone pair to boron, which becomes tetrahedral and negative."
+    },
+    {
+      "title": "Alkyl shift from B to O",
+      "pattern": "shift",
+      "arrows": [
+        [
+          "bond:1-4>1",
+          "atom:6"
+        ],
+        [
+          "bond:6-7",
+          "atom:7"
+        ]
+      ],
+      "hint": "A group on boron moves to the neighbouring oxygen with its bonding pair; hydroxide leaves.",
+      "explain": "The C–B bond pair moves to O6 while the weak O–O bond breaks and hydroxide leaves. Carbon keeps its configuration. Hydrolysis then gives the alcohol.",
+      "wrong": [
+        {
+          "arrows": [
+            [
+              "bond:6-7",
+              "atom:6"
+            ]
+          ],
+          "kind": "lg_direction",
+          "say": "The O–O pair leaves with the outer oxygen as hydroxide; O6 receives the alkyl group instead."
+        }
+      ]
+    }
+  ],
+  "product": {
+    "q": "Propene, then BH₃·THF, then H₂O₂/NaOH. Product?",
+    "options": [
+      {
+        "smiles": "CCCO",
+        "name": "propan-1-ol",
+        "ok": true
+      },
+      {
+        "smiles": "CC(O)C",
+        "name": "propan-2-ol",
+        "say": "That is the Markovnikov alcohol (acid-catalysed hydration). Boron, and so OH, goes to the less hindered carbon."
+      },
+      {
+        "smiles": "CCC=O",
+        "name": "propanal",
+        "say": "H₂O₂/NaOH replaces C–B by C–OH; it does not oxidise further."
+      }
+    ]
+  }
+}

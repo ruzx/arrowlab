@@ -1,4 +1,4 @@
-// Runs a session (play.html), one mechanism (?m=sn2) or one reagent group (?r=reduce).
+// Runs a session (play.html), one mechanism (?m=sn2) or one group (?r=reduce, ?r=names, ?r=pka).
 import { loadData } from './core/data.js';
 import { buildItems } from './core/items.js';
 import { buildSession, fade } from './core/session.js';
@@ -19,10 +19,10 @@ let queue;
 if (q.get('m')) {
   const id = q.get('m');
   queue = [{ item: byId.get(`m:${id}:draw`), mode: 'learn' }, { item: byId.get(`m:${id}:draw`), mode: 'practice', level: Math.max(1, fade.get(id)) }];
-  if (byId.get(`m:${id}:prod`)) queue.push({ item: byId.get(`m:${id}:prod`), mode: 'practice' });
+  for (const k of ['prod', 'order', 'spot']) if (byId.get(`m:${id}:${k}`)) queue.push({ item: byId.get(`m:${id}:${k}`), mode: 'practice' });
 } else if (q.get('r')) {
   const cat = q.get('r');
-  queue = shuffle(items.filter(i => i.cat === cat && (i.kind !== 'reagentPick' || srs.seen(i.needs)))).slice(0, 10).map(item => ({ item, mode: 'practice' }));
+  queue = shuffle(items.filter(i => i.cat === cat && (!i.needs || srs.seen(i.needs)))).slice(0, 10).map(item => ({ item, mode: 'practice' }));
 } else queue = buildSession(items, getSettings());
 queue = queue.filter(e => e.item);
 

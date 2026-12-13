@@ -1,0 +1,172 @@
+{
+  "id": "eas_nitration",
+  "title": "Nitration of benzene",
+  "family": "Aromatic substitution",
+  "patterns": [
+    "proton",
+    "lg",
+    "pi_e"
+  ],
+  "video": "eas_nitration",
+  "level": 2,
+  "summary": "Sulfuric acid turns nitric acid into the nitronium ion; benzene attacks it, and loss of H⁺ restores the aromatic ring.",
+  "conditions": "conc. HNO₃, conc. H₂SO₄",
+  "conventions": "H₂SO₄ protonates HNO₃ directly; HSO₄⁻ is the base that removes the ring H. The arenium ion is drawn with one resonance form.",
+  "refs": [
+    "Ingold et al., Nature 1946, 158, 448",
+    "Olah, Acc. Chem. Res. 1971, 4, 240"
+  ],
+  "states": [
+    {
+      "smiles": "[H:22][O:21][N+:20](=[O:23])[O-:24].[H:31][O:30][S:32](=[O:33])(=[O:34])[O:35][H:36]",
+      "label": "nitric acid + sulfuric acid",
+      "pin": {
+        "20": [
+          0,
+          0
+        ],
+        "21": [
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "smiles": "[H:22][O+:21]([H:31])[N+:20](=[O:23])[O-:24].[O-:30][S:32](=[O:33])(=[O:34])[O:35][H:36]",
+      "label": "protonated nitric acid"
+    },
+    {
+      "smiles": "[O:24]=[N+:20]=[O:23].[H:22][O:21][H:31].[O-:30][S:32](=[O:33])(=[O:34])[O:35][H:36].[H:7][C:1]1=[CH:2][CH:3]=[CH:4][CH:5]=[CH:6]1",
+      "label": "nitronium ion + benzene"
+    },
+    {
+      "smiles": "[H:7][C:1]1([N+:20](=[O:24])[O-:23])[CH+:2][CH:3]=[CH:4][CH:5]=[CH:6]1.[O-:30][S:32](=[O:33])(=[O:34])[O:35][H:36]",
+      "label": "arenium ion (σ-complex)"
+    },
+    {
+      "smiles": "[O-:23][N+:20](=[O:24])[C:1]1=[CH:2][CH:3]=[CH:4][CH:5]=[CH:6]1.[H:7][O:30][S:32](=[O:33])(=[O:34])[O:35][H:36]",
+      "label": "nitrobenzene"
+    }
+  ],
+  "steps": [
+    {
+      "title": "Protonate nitric acid",
+      "pattern": "proton",
+      "arrows": [
+        [
+          "lp:21",
+          "atom:31"
+        ],
+        [
+          "bond:30-31",
+          "atom:30"
+        ]
+      ],
+      "hint": "The stronger acid (H₂SO₄) protonates the OH of HNO₃.",
+      "explain": "The OH oxygen of nitric acid takes H⁺ from sulfuric acid, making water a leaving group.",
+      "why": {
+        "q": "Why is H₂SO₄ needed?",
+        "options": [
+          "It protonates HNO₃ so that water can leave and NO₂⁺ forms",
+          "It dissolves the benzene",
+          "It is the electrophile"
+        ],
+        "answer": 0,
+        "explain": "Sulfuric acid is the stronger acid; it generates the real electrophile, the nitronium ion."
+      }
+    },
+    {
+      "title": "Water leaves: NO₂⁺",
+      "pattern": "lg",
+      "arrows": [
+        [
+          "lp:24",
+          "bond:20-24"
+        ],
+        [
+          "bond:20-21",
+          "atom:21"
+        ]
+      ],
+      "hint": "An O⁻ lone pair pushes as water leaves from nitrogen.",
+      "explain": "The O⁻ lone pair forms a second N=O bond while the N–O bond pair leaves with water: the linear nitronium ion O=N⁺=O."
+    },
+    {
+      "title": "Benzene attacks NO₂⁺",
+      "pattern": "pi_e",
+      "arrows": [
+        [
+          "bond:1-2>1",
+          "atom:20"
+        ],
+        [
+          "bond:20-23",
+          "atom:23"
+        ]
+      ],
+      "hint": "A ring π bond is the nucleophile. Nitrogen can only take the pair if an N=O π pair moves onto oxygen.",
+      "explain": "A π bond of benzene bonds C1 to nitrogen, an N=O π pair goes onto oxygen, and the ring is left as a cation (arenium ion). Aromaticity is lost: the slow step.",
+      "wrong": [
+        {
+          "arrows": [
+            [
+              "bond:1-2>1",
+              "atom:23"
+            ]
+          ],
+          "kind": "custom",
+          "say": "The electrophile is nitrogen (N⁺), not oxygen."
+        }
+      ]
+    },
+    {
+      "title": "Lose H⁺: aromatic again",
+      "pattern": "proton",
+      "arrows": [
+        [
+          "lp:30",
+          "atom:7"
+        ],
+        [
+          "bond:1-7",
+          "bond:1-2"
+        ]
+      ],
+      "hint": "A base removes the H on the sp³ carbon; where does the C–H pair go?",
+      "explain": "HSO₄⁻ takes the ring proton and the C–H pair re-forms the π bond. Aromaticity is restored.",
+      "wrong": [
+        {
+          "arrows": [
+            [
+              "lp:30",
+              "atom:2"
+            ]
+          ],
+          "kind": "custom",
+          "say": "Adding a nucleophile to the cation would destroy aromaticity for good. Arenes lose H⁺ instead (substitution, not addition)."
+        }
+      ],
+      "charge": true
+    }
+  ],
+  "product": {
+    "q": "Benzene + conc. HNO₃ / H₂SO₄. Product?",
+    "options": [
+      {
+        "smiles": "[O-][N+](=O)C1=CC=CC=C1",
+        "name": "nitrobenzene",
+        "ok": true
+      },
+      {
+        "smiles": "OC1=CC=CC=C1",
+        "name": "phenol",
+        "say": "The electrophile is NO₂⁺, not OH⁺."
+      },
+      {
+        "smiles": "[O-][N+](=O)C1C=CC=CC1O",
+        "name": "addition product",
+        "say": "Loss of H⁺ restores aromaticity; arenes substitute, they do not add."
+      }
+    ]
+  }
+}

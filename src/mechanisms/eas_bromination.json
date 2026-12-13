@@ -1,0 +1,142 @@
+{
+  "id": "eas_bromination",
+  "title": "Bromination of benzene",
+  "family": "Aromatic substitution",
+  "patterns": [
+    "nu_e",
+    "pi_e",
+    "proton"
+  ],
+  "level": 2,
+  "summary": "FeBr₃ activates Br₂; benzene attacks the outer Br; FeBr₄⁻ takes the proton and FeBr₃ is regenerated.",
+  "conditions": "Br₂, FeBr₃ (cat.)",
+  "conventions": "The Br₂·FeBr₃ complex is drawn as Br–Br⁺–Fe⁻. The base is a Br of FeBr₄⁻, which forms HBr.",
+  "refs": [
+    "Clayden, Greeves & Warren, Organic Chemistry, 2nd ed., OUP 2012, ch. 21"
+  ],
+  "states": [
+    {
+      "smiles": "[Br:20][Br:21].[Fe:30]([Br:31])([Br:32])[Br:33]",
+      "label": "Br₂ + FeBr₃",
+      "pin": {
+        "20": [
+          -1,
+          0
+        ],
+        "21": [
+          0,
+          0
+        ],
+        "30": [
+          2.4,
+          0
+        ],
+        "31": [
+          3.4,
+          0
+        ]
+      }
+    },
+    {
+      "smiles": "[Br:20][Br+:21][Fe-:30]([Br:31])([Br:32])[Br:33].[H:7][C:1]1=[CH:2][CH:3]=[CH:4][CH:5]=[CH:6]1",
+      "label": "activated bromine + benzene"
+    },
+    {
+      "smiles": "[H:7][C:1]1([Br:20])[CH+:2][CH:3]=[CH:4][CH:5]=[CH:6]1.[Br:21][Fe-:30]([Br:31])([Br:32])[Br:33]",
+      "label": "arenium ion + FeBr₄⁻"
+    },
+    {
+      "smiles": "[Br:20][C:1]1=[CH:2][CH:3]=[CH:4][CH:5]=[CH:6]1.[H:7][Br:21].[Fe:30]([Br:31])([Br:32])[Br:33]",
+      "label": "bromobenzene + HBr"
+    }
+  ],
+  "steps": [
+    {
+      "title": "Lewis acid activates Br₂",
+      "pattern": "nu_e",
+      "arrows": [
+        [
+          "lp:21",
+          "atom:30"
+        ]
+      ],
+      "hint": "FeBr₃ has an empty orbital. Which atom gives it a lone pair?",
+      "explain": "A bromine lone pair bonds to iron. The Br–Br bond is now strongly polarised: the outer Br is electrophilic.",
+      "why": {
+        "q": "Why does benzene need FeBr₃ when alkenes react with Br₂ alone?",
+        "options": [
+          "Benzene is a weaker nucleophile; attack costs its aromaticity",
+          "Benzene has no π electrons",
+          "FeBr₃ protects the ring"
+        ],
+        "answer": 0,
+        "explain": "Aromatic stabilisation makes benzene far less reactive, so the electrophile must be made stronger."
+      }
+    },
+    {
+      "title": "Benzene attacks Br",
+      "pattern": "pi_e",
+      "arrows": [
+        [
+          "bond:1-2>1",
+          "atom:20"
+        ],
+        [
+          "bond:20-21",
+          "atom:21"
+        ]
+      ],
+      "hint": "A ring π bond attacks the outer bromine; the Br–Br pair goes to the Br on iron.",
+      "explain": "C1 bonds to bromine, the Br–Br pair stays on the iron-bound Br, and an arenium ion forms.",
+      "wrong": [
+        {
+          "arrows": [
+            [
+              "bond:1-2>1",
+              "atom:21"
+            ]
+          ],
+          "kind": "custom",
+          "say": "The positive Br⁺ is tied to iron; the outer Br (Br20) is the one transferred, with Br–Br breaking towards the Br⁺."
+        }
+      ]
+    },
+    {
+      "title": "Lose H⁺, regenerate FeBr₃",
+      "pattern": "proton",
+      "arrows": [
+        [
+          "bond:21-30>21",
+          "atom:7"
+        ],
+        [
+          "bond:1-7",
+          "bond:1-2"
+        ]
+      ],
+      "hint": "The Br–Fe bond pair forms H–Br; the ring C–H pair restores the π bond.",
+      "explain": "FeBr₄⁻ delivers bromide to the ring proton (giving HBr and FeBr₃ back), and the C–H pair re-forms the aromatic π system.",
+      "charge": true
+    }
+  ],
+  "product": {
+    "q": "Benzene + Br₂ with FeBr₃. Product?",
+    "options": [
+      {
+        "smiles": "BrC1=CC=CC=C1",
+        "name": "bromobenzene",
+        "ok": true
+      },
+      {
+        "smiles": "BrC1C=CC=CC1Br",
+        "name": "dibromo addition product",
+        "say": "Addition would destroy aromaticity; the arenium ion loses H⁺ instead."
+      },
+      {
+        "smiles": "BrC1=CC=C(Br)C=C1",
+        "name": "1,4-dibromobenzene",
+        "say": "Bromine deactivates the ring; with one equivalent the monobromide is the product."
+      }
+    ]
+  }
+}

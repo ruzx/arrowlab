@@ -22,6 +22,8 @@ function interleave(list) {
   return out;
 }
 
+const INTRO = { reagentFn: 3, nameFn: 2, pkaValue: 2 };       // new facts per session, by kind
+
 export function buildSession(items, settings, now = Date.now()) {
   const budget = settings.minutes * 60;
   const ready = i => (!i.needs || srs.seen(i.needs)) && (!i.needsAll || i.needsAll.every(srs.seen));
@@ -41,16 +43,18 @@ export function buildSession(items, settings, now = Date.now()) {
     take(block, { item: i, mode: 'learn' });
     take(block, { item: i, mode: 'practice', level: 1 });
   }
-  // new reagents, a few at a time, easiest first
-  const newR = items.filter(i => i.kind === 'reagentFn' && !srs.seen(i.id)).sort((a, b) => a.order - b.order).slice(0, 4);
-  for (const i of newR) if (used < budget) take(block, { item: i, mode: 'practice' });
+  // new reagents, name reactions and pKa facts, a few at a time, easiest first
+  for (const [kind, n] of Object.entries(INTRO)) {
+    const fresh2 = items.filter(i => i.kind === kind && !srs.seen(i.id)).sort((a, b) => a.order - b.order).slice(0, n);
+    for (const i of fresh2) if (used < budget) take(block, { item: i, mode: 'practice' });
+  }
 
   const inQueue = new Set([...reviews, ...block].map(e => e.item.id));
   const weak = items.filter(i => !inQueue.has(i.id) && ready(i) && srs.seen(i.id) && ((srs.card(i.id).lapses || 0) + (srs.card(i.id).oc || 0)) > 0)
     .sort((a, b) => srs.R(a.id, now) - srs.R(b.id, now));
   for (const i of weak) { if (used > budget) break; take(reviews, { item: i, mode: 'practice' }); inQueue.add(i.id); }
   // unlocked but not yet tried (product questions after the mechanism, reagent → name after name → reagent)
-  for (const i of items.filter(i => !inQueue.has(i.id) && !srs.seen(i.id) && i.kind !== 'draw' && i.kind !== 'reagentFn' && ready(i))) {
+  for (const i of items.filter(i => !inQueue.has(i.id) && !srs.seen(i.id) && i.kind !== 'draw' && !(i.kind in INTRO) && ready(i))) {
     if (used > budget) break; take(reviews, { item: i, mode: 'practice' }); inQueue.add(i.id);
   }
   // spare time: the least recently secure items

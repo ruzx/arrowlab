@@ -50,7 +50,7 @@ export class Scene {
     const xs = d.atoms.map(a => a.x * S), ys = d.atoms.map(a => a.y * S);
     const pad = this.opts.compact ? 26 : 44;
     const box = [Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) - Math.min(...xs) + 2 * pad, Math.max(...ys) - Math.min(...ys) + 2 * pad];
-    this.svg = mk('svg', { viewBox: box.join(' '), class: 'mol' + (this.opts.interactive ? ' interactive' : ''), role: 'img' });
+    this.svg = mk('svg', { viewBox: box.join(' '), class: 'mol' + (this.opts.interactive ? ' interactive' : ''), role: this.opts.interactive ? 'group' : 'img' });
     this.svg.style.aspectRatio = `${box[2]} / ${box[3]}`;
     if (this.opts.compact) { this.svg.style.width = box[2] + 'px'; this.svg.style.maxWidth = '100%'; this.svg.style.height = 'auto'; }
     this.gBonds = mk('g', { class: 'bonds' }, this.svg);
@@ -127,7 +127,7 @@ export class Scene {
       }
     }
     if (this.opts.interactive) {
-      mk('line', { x1: p[0], y1: p[1], x2: q[0], y2: q[1], class: 'hit hit-bond', 'data-kind': 'bond', 'data-a': b.a, 'data-b': b.b }, this.gHit);
+      mk('line', { x1: p[0], y1: p[1], x2: q[0], y2: q[1], class: 'hit hit-bond', 'data-kind': 'bond', 'data-a': b.a, 'data-b': b.b, tabindex: 0, role: 'button', 'aria-label': this.name('bond', b) }, this.gHit);
     }
   }
 
@@ -233,7 +233,7 @@ export class Scene {
         mk('circle', { cx: c[0] + t[0], cy: c[1] + t[1], r: 1.95, class: 'lp' }, g);
         mk('circle', { cx: c[0] - t[0], cy: c[1] - t[1], r: 1.95, class: 'lp' }, g);
         lps.push(c);
-        if (this.opts.interactive) mk('circle', { cx: c[0], cy: c[1], r: 11, class: 'hit hit-lp', 'data-kind': 'lp', 'data-a': a.i }, this.gHit);
+        if (this.opts.interactive) mk('circle', { cx: c[0], cy: c[1], r: 11, class: 'hit hit-lp', 'data-kind': 'lp', 'data-a': a.i, tabindex: 0, role: 'button', 'aria-label': this.name('lp', a) }, this.gHit);
       }
     }
     this.lpPos.set(a.i, lps);
@@ -244,7 +244,7 @@ export class Scene {
       mk('line', { x1: c[0] - 3, y1: c[1], x2: c[0] + 3, y2: c[1] }, cg);
       if (a.c > 0) mk('line', { x1: c[0], y1: c[1] - 3, x2: c[0], y2: c[1] + 3 }, cg);
     }
-    if (this.opts.interactive) mk('circle', { cx: p[0], cy: p[1], r: 15, class: 'hit hit-atom', 'data-kind': 'atom', 'data-a': a.i }, this.gHit);
+    if (this.opts.interactive) mk('circle', { cx: p[0], cy: p[1], r: 15, class: 'hit hit-atom', 'data-kind': 'atom', 'data-a': a.i, tabindex: 0, role: 'button', 'aria-label': this.name('atom', a) }, this.gHit);
   }
 
   // ---------- arrows (circular arcs like ChemDraw, notched heads; bulge to the freer side)
@@ -348,13 +348,25 @@ export class Scene {
     this.svg.querySelectorAll(sel).forEach(e => e.classList.add('sel'));
   }
 
+  name(kind, x) {                   // spoken name of a tap target, for screen readers and keyboard play
+    const at = i => { const a = this.atoms.get(i); const c = a.c ? (a.c > 0 ? ' plus' : ' minus') : ''; return (a.lab || a.el) + ' ' + i + c; };
+    if (kind === 'bond') return `${['', 'single', 'double', 'triple'][x.o] || ''} bond ${at(x.a)} to ${at(x.b)}`;
+    if (kind === 'lp') return `lone pair on ${at(x.i)}`;
+    return `atom ${at(x.i)}`;
+  }
+
   onTap(fn) {
-    this.svg.addEventListener('click', e => {
+    const fire = e => {
       const h = e.target.closest('[data-kind]');
       if (!h) return;
       const t = { t: h.dataset.kind, a: +h.dataset.a };
       if (h.dataset.b) t.b = +h.dataset.b;
       fn(t, e);
+    };
+    this.svg.addEventListener('click', fire);
+    this.svg.addEventListener('keydown', e => {          // keyboard play: Tab to a lone pair, bond or atom, Enter or Space to tap it
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault(); fire(e);
     });
   }
 }

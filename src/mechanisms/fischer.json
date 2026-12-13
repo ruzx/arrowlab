@@ -1,0 +1,199 @@
+{
+  "id": "fischer",
+  "title": "Fischer esterification",
+  "family": "Acyl substitution",
+  "patterns": [
+    "proton",
+    "nu_co",
+    "lg"
+  ],
+  "level": 2,
+  "summary": "Acid activates the C=O, methanol adds, protons shuffle so water can leave, and the protonated ester loses H⁺.",
+  "conditions": "MeOH (excess), H₂SO₄ (cat.), heat",
+  "conventions": "MeOH₂⁺ is the acid and methanol the base. Every step is reversible; excess methanol drives the equilibrium.",
+  "refs": [
+    "Fischer & Speier, Ber. Dtsch. Chem. Ges. 1895, 28, 3252"
+  ],
+  "states": [
+    {
+      "smiles": "[CH3:4][C:1](=[O:2])[O:5][H:6].[CH3:11][O:10][H:12].[CH3:31][O+:30]([H:32])[H:33]",
+      "label": "acetic acid + methanol + acid",
+      "pin": {
+        "1": [
+          0,
+          0
+        ],
+        "2": [
+          0,
+          -1
+        ]
+      }
+    },
+    {
+      "smiles": "[CH3:4][C:1](=[O+:2][H:32])[O:5][H:6].[CH3:11][O:10][H:12].[CH3:31][O:30][H:33]",
+      "label": "protonated acid"
+    },
+    {
+      "smiles": "[CH3:4][C:1]([O:2][H:32])([O:5][H:6])[O+:10]([CH3:11])[H:12].[CH3:31][O:30][H:33]",
+      "label": "methanol added"
+    },
+    {
+      "smiles": "[CH3:4][C:1]([O:2][H:32])([O:5][H:6])[O:10][CH3:11].[CH3:31][O+:30]([H:33])[H:12]",
+      "label": "tetrahedral intermediate"
+    },
+    {
+      "smiles": "[CH3:4][C:1]([O:2][H:32])([O+:5]([H:6])[H:33])[O:10][CH3:11].[CH3:31][O:30][H:12]",
+      "label": "OH protonated"
+    },
+    {
+      "smiles": "[CH3:4][C:1](=[O+:2][H:32])[O:10][CH3:11].[H:6][O:5][H:33].[CH3:31][O:30][H:12]",
+      "label": "protonated ester + water"
+    },
+    {
+      "smiles": "[CH3:4][C:1](=[O:2])[O:10][CH3:11].[H:6][O:5][H:33].[CH3:31][O+:30]([H:12])[H:32]",
+      "label": "methyl acetate"
+    }
+  ],
+  "steps": [
+    {
+      "title": "Protonate the C=O",
+      "pattern": "proton",
+      "arrows": [
+        [
+          "lp:2",
+          "atom:32"
+        ],
+        [
+          "bond:30-32",
+          "atom:30"
+        ]
+      ],
+      "hint": "Activate the carbonyl for a weak nucleophile.",
+      "explain": "The carbonyl oxygen takes H⁺; the carbon becomes much more electrophilic."
+    },
+    {
+      "title": "Methanol adds",
+      "pattern": "nu_co",
+      "arrows": [
+        [
+          "lp:10",
+          "atom:1"
+        ],
+        [
+          "bond:1-2",
+          "atom:2"
+        ]
+      ],
+      "hint": "Methanol's lone pair attacks the activated carbon.",
+      "explain": "Methanol bonds to carbon and the π pair goes to the protonated oxygen."
+    },
+    {
+      "title": "Lose H⁺ from the new OMe",
+      "pattern": "proton",
+      "arrows": [
+        [
+          "lp:30",
+          "atom:12"
+        ],
+        [
+          "bond:10-12",
+          "atom:10"
+        ]
+      ],
+      "hint": "The solvent removes the proton from the O⁺.",
+      "explain": "Methanol takes H⁺ from the oxonium ion: a neutral tetrahedral intermediate.",
+      "charge": true
+    },
+    {
+      "title": "Protonate an OH",
+      "pattern": "proton",
+      "arrows": [
+        [
+          "lp:5",
+          "atom:33"
+        ],
+        [
+          "bond:30-33",
+          "atom:30"
+        ]
+      ],
+      "hint": "Make one OH into a leaving group.",
+      "explain": "An OH takes H⁺ and becomes OH₂⁺, ready to leave as water."
+    },
+    {
+      "title": "Water leaves",
+      "pattern": "lg",
+      "arrows": [
+        [
+          "lp:2",
+          "bond:1-2"
+        ],
+        [
+          "bond:1-5",
+          "atom:5"
+        ]
+      ],
+      "hint": "The other OH lone pair pushes out water.",
+      "explain": "An OH lone pair re-forms the C=O (protonated) and water leaves.",
+      "wrong": [
+        {
+          "arrows": [
+            [
+              "bond:1-10",
+              "atom:10"
+            ]
+          ],
+          "kind": "custom",
+          "say": "Losing methanol just goes back to the acid. The protonated OH, water, leaves on the way forward."
+        }
+      ],
+      "why": {
+        "q": "How can you push this equilibrium to the ester?",
+        "options": [
+          "Use methanol as solvent and/or remove the water",
+          "Add more acid catalyst",
+          "Add NaOH"
+        ],
+        "answer": 0,
+        "explain": "Le Chatelier: excess alcohol or removing water (Dean–Stark) shifts the equilibrium. The catalyst only speeds both directions."
+      }
+    },
+    {
+      "title": "Lose the last H⁺",
+      "pattern": "proton",
+      "arrows": [
+        [
+          "lp:30",
+          "atom:32"
+        ],
+        [
+          "bond:2-32",
+          "atom:2"
+        ]
+      ],
+      "hint": "Deprotonate the C=O⁺–H.",
+      "explain": "Methanol removes H⁺ to give the ester and regenerate the acid catalyst.",
+      "charge": true
+    }
+  ],
+  "product": {
+    "q": "Acetic acid in methanol with a little H₂SO₄, heat. Product?",
+    "options": [
+      {
+        "smiles": "CC(=O)OC",
+        "name": "methyl acetate",
+        "ok": true
+      },
+      {
+        "smiles": "COC",
+        "name": "dimethyl ether",
+        "say": "Under these conditions methanol attacks the carboxylic acid carbonyl, not another methanol."
+      },
+      {
+        "smiles": "CC(OC)(OC)O",
+        "name": "orthoester-type adduct",
+        "say": "The tetrahedral intermediate loses water and re-forms C=O."
+      }
+    ]
+  }
+}

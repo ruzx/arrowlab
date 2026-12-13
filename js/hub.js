@@ -17,8 +17,11 @@ const best = store.get('best', {});                     // shown progress only g
 const shown = (id, lv) => { if (lv > (best[id] || 0)) { best[id] = lv; store.set('best', best); } return Math.max(lv, best[id] || 0); };
 const dots = lv => el('span', 'dots', ...[1, 2, 3, 4].map(k => el('i', k <= lv ? 'on' : null)));
 const map = $('#map');
+// each mechanism appears once, under its most distinctive pattern (the one fewest mechanisms share)
+const freq = {}; D.mechs.forEach(m => m.patterns.forEach(p => { freq[p] = (freq[p] || 0) + 1; }));
+const home = m => [...m.patterns].sort((a, b) => freq[a] - freq[b])[0];
 for (const p of D.curriculum.patterns) {
-  const ms = D.mechs.filter(m => m.patterns.includes(p.id));
+  const ms = D.mechs.filter(m => home(m) === p.id);
   if (!ms.length) continue;
   const card = el('section', 'pat', el('h3', null, p.name, el('span', 'short', ' · ' + p.short)), el('p', 'meta', p.text));
   const list = el('div', 'mlist');
@@ -31,6 +34,13 @@ for (const p of D.curriculum.patterns) {
 const rbox = $('#reagents');
 for (const [cat, name] of Object.entries(D.reagents.categories)) {
   const its = items.filter(i => i.cat === cat && i.kind === 'reagentFn');
+  if (!its.length) continue;
+  const known = its.filter(i => srs.level(i.id) >= 2).length;
+  const a = el('a', 'chip', name, el('span', 'meta', ` ${known}/${its.length}`));
+  a.href = `play.html?r=${cat}`; rbox.append(a);
+}
+for (const [cat, kind, name] of [['names', 'nameFn', t('namesGroup')], ['pka', 'pkaValue', t('pkaGroup')]]) {
+  const its = items.filter(i => i.kind === kind);
   if (!its.length) continue;
   const known = its.filter(i => srs.level(i.id) >= 2).length;
   const a = el('a', 'chip', name, el('span', 'meta', ` ${known}/${its.length}`));

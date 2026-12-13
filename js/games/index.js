@@ -1,6 +1,9 @@
 // Item kind -> how to show it. To add a game type: write games/<name>.js and add a case here and in core/items.js.
 import { runDraw } from './draw.js';
 import { runChoice } from './choice.js';
+import { runOrder } from './order.js';
+import { runSpot } from './spot.js';
+import { spotCases } from '../core/items.js';
 import { optionCount } from '../core/elo.js';
 import { shuffle } from '../core/dom.js';
 import { t } from '../strings.js';
@@ -22,7 +25,38 @@ export async function play(host, entry, D, fadeLevel) {
     return runChoice(host, { kicker: t('productQ'), prompt: P.q, pic: m.states[0], cond: m.conditions,
       options: pickOptions(opts.find(o => o.ok), opts.filter(o => !o.ok), Math.max(2, n)) });
   }
+  if (it.kind === 'order') return runOrder(host, D.byId.get(it.mech));
+  if (it.kind === 'spot') {
+    const m = D.byId.get(it.mech), cases = spotCases(m);
+    return runSpot(host, m, cases[Math.floor(Math.random() * cases.length)]);
+  }
   const R = D.reagents;
+  if (it.kind === 'nameFn' || it.kind === 'namePick') {
+    const N = R.names, nr = N.find(x => x.id === it.name);
+    const n = optionCount(it, 4);
+    const pool = shuffle(N.filter(x => x.id !== nr.id)).slice(0, n - 1);
+    const more = nr.mech ? t('nameMech') : '';
+    if (it.kind === 'nameFn')
+      return runChoice(host, { kicker: t('nameFn'), big: nr.name, prompt: '', options: [{ text: nr.does, ok: true }, ...pool.map(x => ({ text: x.does, say: `That is the ${x.name}.` }))], explain: more, link: nr.mech && `play.html?m=${nr.mech}` });
+    return runChoice(host, { kicker: t('namePick'), prompt: nr.does, options: [{ text: nr.name, ok: true }, ...pool.map(x => ({ text: x.name, say: `${x.name}: ${x.does}.` }))], explain: more, link: nr.mech && `play.html?m=${nr.mech}` });
+  }
+  if (it.kind === 'pkaValue' || it.kind === 'pkaBase') {
+    const A = D.pka.acids, a = A.find(x => x.id === it.acid);
+    const fmt = v => '≈ ' + String(v).replace('-', '−');
+    if (it.kind === 'pkaValue') {
+      const n = optionCount(it, 4), picks = [];
+      for (const x of shuffle(A)) if (picks.length < n - 1 && [a, ...picks].every(y => Math.abs(y.pka - x.pka) >= 4)) picks.push(x);
+      return runChoice(host, { kicker: t('pkaValue'), big: a.acid, prompt: t('pkaValueQ'),
+        options: [{ text: fmt(a.pka), ok: true }, ...picks.map(x => ({ text: fmt(x.pka), say: t('pkaThatIs', { acid: x.acid }) }))],
+        explain: t('pkaExplain', { acid: a.acid, pka: fmt(a.pka), base: a.base }) });
+    }
+    const bases = A.filter(x => x.isBase && x.id !== a.id && Math.abs(x.pka - a.pka) >= 3);
+    const b = bases[Math.floor(Math.random() * bases.length)];
+    const yes = b.pka > a.pka;
+    return runChoice(host, { kicker: t('pkaBase'), prompt: t('pkaBaseQ', { base: b.base, acid: a.acid }),
+      options: [{ text: t('pkaYes'), ok: yes }, { text: t('pkaNo'), ok: !yes }],
+      explain: t(yes ? 'pkaBaseYes' : 'pkaBaseNo', { acid: a.acid, pa: fmt(a.pka), cacid: b.acid, pb: fmt(b.pka), base: b.base }) });
+  }
   if (it.kind === 'reagentFn' || it.kind === 'reagentPick') {
     const r = R.reagents.find(x => x.id === it.reagent);
     const same = R.reagents.filter(x => x.id !== r.id && x.cat === r.cat), other = R.reagents.filter(x => x.id !== r.id && x.cat !== r.cat);

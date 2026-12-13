@@ -28,6 +28,17 @@ export const STRINGS = {
     howSure: 'How sure are you?', sure: 'Sure', think: 'Think so', guess: 'Guessing',
     right: 'Right', wrong: 'Not this one', overconfident: 'A surprising one: these are the answers people remember best afterwards.',
     productQ: 'Predict the product', reagentFn: 'What does this reagent do?', reagentPick: 'Which reagent does this?',
+    nameFn: 'What does this name reaction do?', namePick: 'Which name reaction is this?', nameMech: 'You can draw this one yourself.', openMech: 'Open the mechanism ↗',
+    pkaValue: 'Acidity', pkaValueQ: 'Roughly what is its pKa?', pkaThatIs: 'That is about the pKa of {acid}.',
+    pkaExplain: '{acid}: pKa {pka}; its conjugate base is {base}. Lower pKa = stronger acid.',
+    pkaBase: 'Can this base do it?', pkaBaseQ: 'Does {base} deprotonate {acid} (essentially completely)?',
+    pkaYes: 'Yes, the equilibrium lies on the product side', pkaNo: 'No, hardly at all',
+    pkaBaseYes: '{acid} (pKa {pa}) is a much stronger acid than {cacid} (pKa {pb}), the conjugate acid of {base}. Proton transfer goes towards the weaker acid, so yes.',
+    pkaBaseNo: '{acid} (pKa {pa}) is a weaker acid than {cacid} (pKa {pb}), the conjugate acid of {base}. The equilibrium favours the weaker acid, so very little is deprotonated.',
+    orderQ: 'Put the structures in order', orderHelp: 'Tap them in the order they appear in the mechanism. Tap again to take one back.', orderReset: 'Start again',
+    orderRight: 'Right order.', orderWrong: 'Here is the right order:',
+    spotQ: 'Spot the mistake', spotHelp: 'One step of this worked example has a wrong arrow. Which step?', spotRight: 'Found it.', spotWrong: 'The mistake is in step {k}.',
+    namesGroup: 'Name reactions', pkaGroup: 'pKa',
     // feedback for wrong arrows
     feedback: {
       noElectrons: 'Arrows start where the electrons are: a lone pair or a bond. This atom has no lone pair to give (an H⁺ or a cation never starts an arrow).',

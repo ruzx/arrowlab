@@ -1,0 +1,168 @@
+{
+  "id": "saponification",
+  "title": "Ester hydrolysis with base (saponification)",
+  "family": "Acyl substitution",
+  "patterns": [
+    "nu_co",
+    "collapse",
+    "proton"
+  ],
+  "video": "ester_hydrolysis",
+  "level": 1,
+  "summary": "Hydroxide adds to C=O, the tetrahedral intermediate expels methoxide, and the acid is deprotonated irreversibly.",
+  "conditions": "NaOH, H₂O, heat",
+  "conventions": "Addition–elimination via a tetrahedral intermediate (not SN2 at the methyl group).",
+  "refs": [
+    "Polanyi & Szabo, Trans. Faraday Soc. 1934, 30, 508 (¹⁸O labelling)",
+    "Clayden, Greeves & Warren, Organic Chemistry, 2nd ed., OUP 2012, ch. 10"
+  ],
+  "states": [
+    {
+      "smiles": "[CH3:4][C:1](=[O:2])[O:5][CH3:6].[H:8][O-:7]",
+      "label": "methyl acetate + hydroxide",
+      "pin": {
+        "1": [
+          0,
+          0
+        ],
+        "2": [
+          0.5,
+          -0.87
+        ],
+        "4": [
+          -1,
+          0
+        ],
+        "5": [
+          0.5,
+          0.87
+        ],
+        "7": [
+          -0.8,
+          -1.35
+        ],
+        "8": [
+          -1.3,
+          -2.2
+        ]
+      }
+    },
+    {
+      "smiles": "[CH3:4][C:1]([O-:2])([O:5][CH3:6])[O:7][H:8]",
+      "label": "tetrahedral intermediate"
+    },
+    {
+      "smiles": "[CH3:4][C:1](=[O:2])[O:7][H:8].[CH3:6][O-:5]",
+      "label": "acetic acid + methoxide"
+    },
+    {
+      "smiles": "[CH3:4][C:1](=[O:2])[O-:7].[CH3:6][O:5][H:8]",
+      "label": "acetate + methanol"
+    }
+  ],
+  "steps": [
+    {
+      "title": "Hydroxide adds",
+      "pattern": "nu_co",
+      "arrows": [
+        [
+          "lp:7",
+          "atom:1"
+        ],
+        [
+          "bond:1-2",
+          "atom:2"
+        ]
+      ],
+      "hint": "Nucleophile to the carbonyl carbon.",
+      "explain": "Hydroxide bonds to the carbonyl carbon and the π pair goes to oxygen: a tetrahedral intermediate.",
+      "wrong": [
+        {
+          "arrows": [
+            [
+              "lp:7",
+              "atom:6"
+            ]
+          ],
+          "kind": "custom",
+          "say": "SN2 at the methyl group is possible in principle, but ¹⁸O labelling shows the acyl C–O bond breaks: attack is at C=O."
+        }
+      ]
+    },
+    {
+      "title": "Methoxide leaves",
+      "pattern": "collapse",
+      "arrows": [
+        [
+          "lp:2",
+          "bond:1-2"
+        ],
+        [
+          "bond:1-5",
+          "atom:5"
+        ]
+      ],
+      "hint": "The O⁻ lone pair re-forms C=O; which group leaves?",
+      "explain": "The C=O bond re-forms and pushes out methoxide.",
+      "wrong": [
+        {
+          "arrows": [
+            [
+              "bond:1-7",
+              "atom:7"
+            ]
+          ],
+          "kind": "custom",
+          "say": "Losing hydroxide just goes back to the ester. Forward, methoxide leaves."
+        }
+      ]
+    },
+    {
+      "title": "Proton transfer",
+      "pattern": "proton",
+      "arrows": [
+        [
+          "lp:5",
+          "atom:8"
+        ],
+        [
+          "bond:7-8",
+          "atom:7"
+        ]
+      ],
+      "hint": "A strong base and an acid are now in the same flask.",
+      "explain": "Methoxide takes the acidic O–H proton. Carboxylate is far too weak a nucleophile to come back: this makes the reaction irreversible.",
+      "why": {
+        "q": "Why is basic hydrolysis irreversible, unlike acid hydrolysis?",
+        "options": [
+          "The carboxylic acid is deprotonated to a carboxylate that no longer reacts with methanol",
+          "Methoxide evaporates",
+          "Hydroxide is a catalyst"
+        ],
+        "answer": 0,
+        "explain": "Acid pKa ≈ 5 vs methanol ≈ 16: the proton transfer is downhill by ~11 pKa units, and carboxylate is unreactive."
+      },
+      "charge": true
+    }
+  ],
+  "product": {
+    "q": "Methyl acetate + NaOH(aq), heat. Organic products (before acid work-up)?",
+    "options": [
+      {
+        "smiles": "CC(=O)[O-].CO",
+        "name": "acetate + methanol",
+        "ok": true
+      },
+      {
+        "smiles": "CC(=O)O.C[O-]",
+        "name": "acetic acid + methoxide",
+        "say": "These meet in the last step: the acid is far more acidic than methanol, so the proton moves."
+      },
+      {
+        "smiles": "COC.CC(=O)O",
+        "name": "dimethyl ether + acetic acid",
+        "say": "Hydroxide attacks the carbonyl carbon; no ether forms."
+      }
+    ]
+  }
+}

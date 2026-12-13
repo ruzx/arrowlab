@@ -1,0 +1,126 @@
+{
+  "id": "epoxide_base",
+  "title": "Epoxide opening under basic conditions",
+  "family": "Substitution",
+  "patterns": [
+    "nu_e",
+    "lg",
+    "proton"
+  ],
+  "level": 2,
+  "summary": "A strong nucleophile opens the strained ring by SN2 at the less hindered carbon; the alkoxide is then protonated.",
+  "conditions": "NaOMe, MeOH",
+  "conventions": "The ring C–O bond is the leaving group; ring strain makes alkoxide a good enough leaving group here.",
+  "refs": [
+    "Clayden, Greeves & Warren, Organic Chemistry, 2nd ed., OUP 2012, ch. 15"
+  ],
+  "states": [
+    {
+      "smiles": "[CH3:10][O-:1].[CH3:5][CH:3]1[CH2:2][O:4]1.[CH3:11][O:12][H:13]",
+      "label": "methoxide + propylene oxide",
+      "pin": {
+        "1": [
+          -1.2,
+          0
+        ],
+        "2": [
+          0,
+          0
+        ],
+        "4": [
+          0.8,
+          0.6
+        ]
+      }
+    },
+    {
+      "smiles": "[CH3:10][O:1][CH2:2][CH:3]([CH3:5])[O-:4].[CH3:11][O:12][H:13]",
+      "label": "alkoxide"
+    },
+    {
+      "smiles": "[CH3:10][O:1][CH2:2][CH:3]([CH3:5])[O:4][H:13].[CH3:11][O-:12]",
+      "label": "1-methoxypropan-2-ol"
+    }
+  ],
+  "steps": [
+    {
+      "title": "Methoxide opens the ring",
+      "pattern": "nu_e",
+      "arrows": [
+        [
+          "lp:1",
+          "atom:2"
+        ],
+        [
+          "bond:2-4",
+          "atom:4"
+        ]
+      ],
+      "hint": "SN2 on a strained ring: which carbon is less hindered?",
+      "explain": "Methoxide attacks the CH₂ carbon from the back; the ring C–O pair goes onto oxygen. Releasing ~110 kJ/mol of ring strain pays for the poor leaving group.",
+      "wrong": [
+        {
+          "arrows": [
+            [
+              "lp:1",
+              "atom:3"
+            ],
+            [
+              "bond:3-4",
+              "atom:4"
+            ]
+          ],
+          "kind": "custom",
+          "say": "Under basic conditions attack is SN2, so the less hindered CH₂ wins. Attack at the more substituted carbon is the acid-catalysed pattern."
+        }
+      ],
+      "why": {
+        "q": "Why does an alkoxide leave here, when it normally never does?",
+        "options": [
+          "Opening releases the ring strain of the three-membered ring",
+          "Methoxide is a weak nucleophile",
+          "The ring oxygen is positively charged"
+        ],
+        "answer": 0,
+        "explain": "Epoxides have ~110 kJ/mol of strain; that makes the C–O bond easy to break even though RO⁻ is a poor leaving group."
+      }
+    },
+    {
+      "title": "Protonation",
+      "pattern": "proton",
+      "arrows": [
+        [
+          "lp:4",
+          "atom:13"
+        ],
+        [
+          "bond:12-13",
+          "atom:12"
+        ]
+      ],
+      "hint": "The alkoxide is a strong base; the solvent is an acid.",
+      "explain": "The alkoxide takes H⁺ from methanol, giving the alcohol and regenerating methoxide.",
+      "charge": true
+    }
+  ],
+  "product": {
+    "q": "Propylene oxide + NaOMe in MeOH. Product?",
+    "options": [
+      {
+        "smiles": "COCC(C)O",
+        "name": "1-methoxypropan-2-ol",
+        "ok": true
+      },
+      {
+        "smiles": "CC(CO)OC",
+        "name": "2-methoxypropan-1-ol",
+        "say": "Methoxide at the more substituted carbon happens under acidic conditions. With base it is SN2 at the less hindered CH₂."
+      },
+      {
+        "smiles": "CC(O)CO",
+        "name": "propane-1,2-diol",
+        "say": "Water/hydroxide would give the diol; here the nucleophile is methoxide."
+      }
+    ]
+  }
+}

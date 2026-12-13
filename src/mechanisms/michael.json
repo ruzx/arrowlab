@@ -1,0 +1,145 @@
+{
+  "id": "michael",
+  "title": "Michael (conjugate) addition",
+  "family": "Enolate chemistry",
+  "patterns": [
+    "proton",
+    "conj"
+  ],
+  "level": 3,
+  "summary": "A stabilised carbanion adds to the β-carbon of an enone; the enolate formed is protonated on carbon.",
+  "conditions": "MeNO₂, NaOMe (cat.), MeOH",
+  "conventions": "The nitronate is drawn with the charge on carbon (C⁻) so that the C–C forming arrow starts at a lone pair. Methyl vinyl ketone is the acceptor.",
+  "refs": [
+    "Michael, J. Prakt. Chem. 1887, 36, 113"
+  ],
+  "states": [
+    {
+      "smiles": "[H:31][CH2:30][N+:32](=[O:33])[O-:34].[CH3:41][O-:40].[CH2:3]=[CH:4][C:1](=[O:2])[CH3:5]",
+      "label": "nitromethane + methoxide + MVK",
+      "pin": {
+        "3": [
+          0,
+          0
+        ],
+        "4": [
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "smiles": "[CH2-:30][N+:32](=[O:33])[O-:34].[CH3:41][O:40][H:31].[CH2:3]=[CH:4][C:1](=[O:2])[CH3:5]",
+      "label": "nitronate carbanion"
+    },
+    {
+      "smiles": "[O:33]=[N+:32]([O-:34])[CH2:30][CH2:3][CH:4]=[C:1]([O-:2])[CH3:5].[CH3:41][O:40][H:31]",
+      "label": "enolate after 1,4-addition"
+    },
+    {
+      "smiles": "[O:33]=[N+:32]([O-:34])[CH2:30][CH2:3][CH:4]([H:31])[C:1](=[O:2])[CH3:5].[CH3:41][O-:40]",
+      "label": "5-nitropentan-2-one"
+    }
+  ],
+  "steps": [
+    {
+      "title": "Deprotonate nitromethane",
+      "pattern": "proton",
+      "arrows": [
+        [
+          "lp:40",
+          "atom:31"
+        ],
+        [
+          "bond:30-31",
+          "atom:30"
+        ]
+      ],
+      "hint": "C–H next to NO₂ is acidic (pKa ≈ 10).",
+      "explain": "Methoxide removes a proton from the carbon next to the nitro group; the carbanion is stabilised by NO₂."
+    },
+    {
+      "title": "Conjugate addition",
+      "pattern": "conj",
+      "arrows": [
+        [
+          "lp:30",
+          "atom:3"
+        ],
+        [
+          "bond:3-4",
+          "bond:1-4"
+        ],
+        [
+          "bond:1-2",
+          "atom:2"
+        ]
+      ],
+      "hint": "Attack the end of the C=C–C=O system, then push the electrons through to oxygen.",
+      "explain": "The carbanion bonds to the β-carbon; the C=C pair moves to C–C(O) and the C=O pair goes to oxygen: an enolate.",
+      "wrong": [
+        {
+          "arrows": [
+            [
+              "lp:30",
+              "atom:1"
+            ]
+          ],
+          "kind": "custom",
+          "say": "That is 1,2-addition to C=O. Soft, stabilised carbanions add 1,4 (to the β-carbon)."
+        }
+      ],
+      "why": {
+        "q": "Why does the nitronate add 1,4 rather than 1,2?",
+        "options": [
+          "It is a soft, stabilised nucleophile and 1,4-addition gives the more stable product",
+          "The carbonyl carbon is not electrophilic",
+          "1,2-Addition is impossible for ketones"
+        ],
+        "answer": 0,
+        "explain": "Stabilised (soft) nucleophiles add reversibly; the thermodynamically favoured 1,4-adduct keeps the strong C=O bond."
+      }
+    },
+    {
+      "title": "Protonate on carbon",
+      "pattern": "proton",
+      "arrows": [
+        [
+          "lp:2",
+          "bond:1-2"
+        ],
+        [
+          "bond:1-4>4",
+          "atom:31"
+        ],
+        [
+          "bond:31-40",
+          "atom:40"
+        ]
+      ],
+      "hint": "The enolate takes H⁺ from methanol; carbon protonation gives back the ketone.",
+      "explain": "The O⁻ lone pair re-forms C=O, the C=C pair bonds the α-carbon to H, and methoxide is regenerated.",
+      "charge": true
+    }
+  ],
+  "product": {
+    "q": "Nitromethane + methyl vinyl ketone with catalytic NaOMe. Product?",
+    "options": [
+      {
+        "smiles": "CC(=O)CCC[N+](=O)[O-]",
+        "name": "5-nitropentan-2-one",
+        "ok": true
+      },
+      {
+        "smiles": "C=CC(C)(O)C[N+](=O)[O-]",
+        "name": "1,2-adduct",
+        "say": "1,2-Addition is typical of hard nucleophiles (RLi, RMgX). A stabilised anion adds 1,4."
+      },
+      {
+        "smiles": "CC(=O)C=CC[N+](=O)[O-]",
+        "name": "substitution product",
+        "say": "Nothing leaves: conjugate addition adds H and the nucleophile across the C=C."
+      }
+    ]
+  }
+}

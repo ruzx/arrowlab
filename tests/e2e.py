@@ -1,6 +1,6 @@
 """Plays a whole session in a headless browser (phone size) and checks there are no JavaScript errors.
    python -m http.server 8790   (in the repo folder), then:  python tests/e2e.py [http://localhost:8790/]"""
-import json, re, sys, random
+import json, os, re, sys, random
 from playwright.sync_api import sync_playwright
 U = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8790/"
 D = {m["id"]: m for m in json.load(open("data/mechanisms.json", encoding="utf-8"))["mechanisms"]}
@@ -13,7 +13,7 @@ def taps(ar):
 
 def run(url, shots=False):
     with sync_playwright() as p:
-        b = p.chromium.launch(); pg = b.new_page(viewport={"width": 390, "height": 844})
+        b = p.chromium.launch(executable_path=os.environ.get("CHROME") or None); pg = b.new_page(viewport={"width": 390, "height": 844})
         errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.goto(url); pg.wait_for_timeout(1200)
         seen, n = set(), 0
@@ -32,6 +32,10 @@ def run(url, shots=False):
                 pg.wait_for_timeout(600); continue
             if pg.locator(".say .q").count() and pg.locator("svg.mol.interactive").count():   # charge question
                 pg.locator("svg.mol.interactive .hit-atom").first.dispatch_event("click"); continue
+            if pg.locator(".conf:not([hidden]) .btn").count():                      # answer chosen: say how sure
+                pg.locator(".conf:not([hidden]) .btn").first.click(); continue
+            if pg.locator(".order .opt:not([disabled]):not(.picked)").count():      # order the steps: tap every card once
+                pg.locator(".order .opt:not([disabled]):not(.picked)").first.click(); continue
             opts = pg.locator(".opt:not([disabled])")
             if opts.count():
                 opts.nth(random.randrange(opts.count())).click()
@@ -45,7 +49,7 @@ def run(url, shots=False):
 
 if __name__ == "__main__":
     ok = True
-    for path in ["play.html", "play.html?m=sn1", "play.html?r=reduce"]:
+    for path in ["play.html", "play.html?m=sn1", "play.html?m=aldol", "play.html?r=reduce", "play.html?r=names", "play.html?r=pka"]:
         done, n, errs = run(U + path, shots=(path == "play.html"))
         print(f"{path}: {'finished' if done else 'DID NOT FINISH'} after {n} items, JS errors: {errs or 'none'}")
         ok &= done and not errs

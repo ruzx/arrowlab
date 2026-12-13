@@ -17,7 +17,7 @@ export function runChoice(host, spec) {
     const opts = shuffle(spec.options);
     let pick = null;
     const conf = el('div', 'row conf');
-    const fb = el('div', 'say');
+    const fb = el('div', 'say'); fb.setAttribute('aria-live', 'polite');
     opts.forEach(o => {
       const b = button('', 'opt', () => {
         if (b.disabled) return;
@@ -43,6 +43,7 @@ export function runChoice(host, spec) {
       const parts = [el('b', null, ok ? t('right') + '. ' : t('wrong') + '. ')];
       if (!ok && pick.say) parts.push(pick.say + ' ');
       if (spec.explain) parts.push(spec.explain);
+      if (spec.link) { const a = el('a', 'textlink', ' ' + t('openMech')); a.href = spec.link; a.target = '_blank'; parts.push(a); }
       fb.replaceChildren(el('p', ok ? 'ok' : 'bad', ...parts));
       const over = !ok && c === 3;
       if (over) fb.append(el('p', 'meta', t('overconfident')));

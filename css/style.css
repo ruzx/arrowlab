@@ -1,6 +1,7 @@
 :root{--bg:#f7f6f2;--card:#fff;--ink:#1c2321;--ink2:#56605c;--line:#dedbd2;--acc:#1f6f5c;--acc2:#e8f2ee;--ok:#1f5fae;--okbg:#e6effa;--bad:#a8550b;--badbg:#fdf1e4;--arrow:#c0392b;--sel:#ffd166;--mol:#1c2321;--lp:#2b59c3}
 [data-theme=dark]{--bg:#141817;--card:#1d2321;--ink:#e9ecea;--ink2:#a3aca8;--line:#333b38;--acc:#5cc2a4;--acc2:#20302b;--ok:#8fb8ff;--okbg:#1a2638;--bad:#ffb36b;--badbg:#36281a;--arrow:#ff7b6b;--sel:#8a6d1f;--mol:#e9ecea;--lp:#8fb0ff}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 a{color:var(--acc)}
@@ -93,3 +94,16 @@ svg.mol{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;user-se
 .v3d-ctl{align-items:center;gap:.6rem;margin-top:.5rem}.v3d-ctl input{flex:1}
 .v3d-read{font-variant-numeric:tabular-nums}
 .small{font-size:.85em}
+/* order the steps, spot the mistake */
+.order .opt{position:relative}
+.ordnum{position:absolute;top:6px;left:8px;min-width:26px;height:26px;border-radius:13px;background:var(--acc);color:#fff;font-weight:700;display:grid;place-items:center;font-size:15px}
+.ordnum:empty{display:none}
+[data-theme=dark] .ordnum{color:#0f1a16}
+.order-key{margin:6px 0 10px;padding-left:22px}.order-key li{margin:2px 0}
+.spot .opt{display:flex;flex-direction:column;gap:4px;padding:8px}
+.spotmol svg{width:100%;max-height:32vh;height:auto}
+.textlink{font-weight:600}
+/* keyboard play: the focused tap target is outlined like a hover */
+.hit:focus{outline:none}
+.interactive .hit-lp:focus-visible,.interactive .hit-atom:focus-visible{fill:rgba(255,209,102,.55);stroke:var(--acc);stroke-width:2}
+.interactive .hit-bond:focus-visible{stroke:rgba(255,209,102,.7)}

@@ -1,0 +1,133 @@
+{
+  "id": "cyanohydrin",
+  "title": "Cyanohydrin formation",
+  "family": "Carbonyl addition",
+  "patterns": [
+    "nu_co",
+    "proton"
+  ],
+  "level": 1,
+  "summary": "Cyanide adds to the carbonyl carbon; the alkoxide takes H⁺ from HCN and regenerates cyanide.",
+  "conditions": "HCN, KCN (cat.)",
+  "conventions": "Cyanide is drawn with its lone pair on carbon; it attacks through carbon.",
+  "refs": [
+    "Lapworth, J. Chem. Soc., Trans. 1903, 83, 995"
+  ],
+  "states": [
+    {
+      "smiles": "[N:6]#[C-:5].[CH3:3][C:1](=[O:2])[CH3:4].[H:7][C:8]#[N:9]",
+      "label": "cyanide + acetone + HCN",
+      "pin": {
+        "1": [
+          0,
+          0
+        ],
+        "2": [
+          0.5,
+          -0.87
+        ],
+        "4": [
+          -1,
+          0
+        ],
+        "3": [
+          0.5,
+          0.87
+        ],
+        "5": [
+          -0.8,
+          -1.35
+        ],
+        "6": [
+          -1.3,
+          -2.2
+        ]
+      }
+    },
+    {
+      "smiles": "[N:6]#[C:5][C:1]([CH3:3])([CH3:4])[O-:2].[H:7][C:8]#[N:9]",
+      "label": "alkoxide"
+    },
+    {
+      "smiles": "[N:6]#[C:5][C:1]([CH3:3])([CH3:4])[O:2][H:7].[C-:8]#[N:9]",
+      "label": "cyanohydrin + cyanide"
+    }
+  ],
+  "steps": [
+    {
+      "title": "Cyanide adds to C=O",
+      "pattern": "nu_co",
+      "arrows": [
+        [
+          "lp:5",
+          "atom:1"
+        ],
+        [
+          "bond:1-2",
+          "atom:2"
+        ]
+      ],
+      "hint": "Nucleophile to the δ+ carbonyl carbon; where do the π electrons go?",
+      "explain": "The cyanide carbon lone pair bonds to the carbonyl carbon and the C=O π pair moves onto oxygen: a tetrahedral alkoxide.",
+      "wrong": [
+        {
+          "arrows": [
+            [
+              "lp:5",
+              "atom:2"
+            ]
+          ],
+          "kind": "custom",
+          "say": "Oxygen is the δ− end of C=O. Nucleophiles attack the δ+ carbon."
+        }
+      ],
+      "why": {
+        "q": "Why is only a catalytic amount of KCN needed?",
+        "options": [
+          "Cyanide is regenerated when the alkoxide takes H⁺ from HCN",
+          "KCN is a Lewis acid",
+          "Cyanide is not consumed because it is a spectator"
+        ],
+        "answer": 0,
+        "explain": "Step 2 gives back CN⁻, which attacks the next ketone. HCN itself is a poor nucleophile."
+      }
+    },
+    {
+      "title": "Alkoxide takes H⁺ from HCN",
+      "pattern": "proton",
+      "arrows": [
+        [
+          "lp:2",
+          "atom:7"
+        ],
+        [
+          "bond:7-8",
+          "atom:8"
+        ]
+      ],
+      "hint": "The alkoxide is basic; HCN (pKa ≈ 9) is the acid.",
+      "explain": "The alkoxide is protonated by HCN, giving the cyanohydrin and a new cyanide ion.",
+      "charge": true
+    }
+  ],
+  "product": {
+    "q": "Acetone + HCN with a little KCN. Product?",
+    "options": [
+      {
+        "smiles": "CC(C)(O)C#N",
+        "name": "acetone cyanohydrin",
+        "ok": true
+      },
+      {
+        "smiles": "CC(C)OC#N",
+        "name": "an O–CN compound",
+        "say": "The new bond is C–C: cyanide carbon to the carbonyl carbon, not to oxygen."
+      },
+      {
+        "smiles": "CC(=O)CC#N",
+        "name": "α-substitution",
+        "say": "Cyanide adds to the C=O carbon; it does not replace an α-hydrogen."
+      }
+    ]
+  }
+}

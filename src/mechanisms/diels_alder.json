@@ -1,0 +1,91 @@
+{
+  "id": "diels_alder",
+  "title": "Diels–Alder reaction",
+  "family": "Pericyclic",
+  "patterns": [
+    "peri"
+  ],
+  "named": "Diels–Alder",
+  "level": 2,
+  "summary": "A diene and a dienophile form two new σ bonds at once through a cyclic six-electron transition state.",
+  "conditions": "heat (or room temperature for reactive partners)",
+  "conventions": "Three arrows drawn round the ring in one direction (either direction is correct). The diene must be s-cis.",
+  "refs": [
+    "Diels & Alder, Justus Liebigs Ann. Chem. 1928, 460, 98"
+  ],
+  "states": [
+    {
+      "smiles": "[CH2:1]=[CH:2][CH:3]=[CH2:4].[CH2:5]=[CH:6][CH:7]=[O:8]",
+      "label": "butadiene + acrolein",
+      "layout": "next"
+    },
+    {
+      "smiles": "[CH2:1]1[CH:2]=[CH:3][CH2:4][CH2:5][CH:6]1[CH:7]=[O:8]",
+      "label": "cyclohex-3-ene-1-carbaldehyde"
+    }
+  ],
+  "steps": [
+    {
+      "title": "Cyclic electron flow",
+      "pattern": "peri",
+      "arrows": [
+        [
+          "bond:5-6>6",
+          "atom:1"
+        ],
+        [
+          "bond:1-2",
+          "bond:2-3"
+        ],
+        [
+          "bond:3-4>4",
+          "atom:5"
+        ]
+      ],
+      "hint": "Three arrows, all going the same way round the ring: π → new σ, π → new π, π → new σ.",
+      "explain": "Six electrons move in a ring: the dienophile π bond and the two diene π bonds become two new σ bonds and one new π bond (C2=C3). No charges appear.",
+      "wrong": [
+        {
+          "arrows": [
+            [
+              "bond:1-2",
+              "atom:2"
+            ]
+          ],
+          "kind": "custom",
+          "say": "No charges appear in a Diels–Alder: the C1=C2 π pair shifts into the C2–C3 bond, the middle of the diene."
+        }
+      ],
+      "why": {
+        "q": "Why must the diene be s-cis?",
+        "options": [
+          "Both ends must reach the dienophile at the same time",
+          "s-trans dienes are not conjugated",
+          "s-cis is always more stable"
+        ],
+        "answer": 0,
+        "explain": "In the s-trans form C1 and C4 point away from each other; only the s-cis conformer can bond to both dienophile carbons."
+      }
+    }
+  ],
+  "product": {
+    "q": "Buta-1,3-diene + acrolein, heated. Product?",
+    "options": [
+      {
+        "smiles": "O=CC1CC=CCC1",
+        "name": "cyclohex-3-ene-1-carbaldehyde",
+        "ok": true
+      },
+      {
+        "smiles": "O=CC1C=CCCC1",
+        "name": "cyclohex-2-ene-1-carbaldehyde",
+        "say": "The new π bond is between the middle carbons of the diene, away from the CHO-bearing carbon."
+      },
+      {
+        "smiles": "O=CC1CCC1C=C",
+        "name": "vinylcyclobutane",
+        "say": "A thermal [2+2] is forbidden; the diene uses both ends ([4+2])."
+      }
+    ]
+  }
+}

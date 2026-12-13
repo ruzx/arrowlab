@@ -1,0 +1,180 @@
+{
+  "id": "e1",
+  "title": "E1 elimination: dehydrating tert-butanol",
+  "family": "Elimination",
+  "patterns": [
+    "proton",
+    "lg",
+    "elim"
+  ],
+  "video": "e1",
+  "level": 1,
+  "summary": "Acid turns OH into a good leaving group; water leaves to give a carbocation, and a β-hydrogen is lost to make the alkene.",
+  "conditions": "conc. H₂SO₄ (cat.), heat",
+  "conventions": "H₃O⁺ stands for the acid and water for the base. The β-H is shown taken by water, not by HSO₄⁻.",
+  "refs": [
+    "Hughes & Ingold, J. Chem. Soc. 1935, 244",
+    "Clayden, Greeves & Warren, Organic Chemistry, 2nd ed., OUP 2012, ch. 17"
+  ],
+  "states": [
+    {
+      "smiles": "[H:7][CH2:4][C:2]([CH3:5])([CH3:6])[O:3][H:8].[H:9][OH2+:10]",
+      "label": "tert-butanol + acid",
+      "pin": {
+        "2": [
+          0,
+          0
+        ],
+        "3": [
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "smiles": "[H:7][CH2:4][C:2]([CH3:5])([CH3:6])[O+:3]([H:8])[H:9].[OH2:10]",
+      "label": "protonated alcohol"
+    },
+    {
+      "smiles": "[H:7][CH2:4][C+:2]([CH3:5])[CH3:6].[H:8][O:3][H:9].[OH2:10]",
+      "label": "carbocation + water"
+    },
+    {
+      "smiles": "[CH2:4]=[C:2]([CH3:5])[CH3:6].[H:8][O:3][H:9].[H:7][OH2+:10]",
+      "label": "2-methylpropene + H₃O⁺"
+    }
+  ],
+  "steps": [
+    {
+      "title": "Protonate the OH",
+      "pattern": "proton",
+      "arrows": [
+        [
+          "lp:3",
+          "atom:9"
+        ],
+        [
+          "bond:9-10",
+          "atom:10"
+        ]
+      ],
+      "hint": "OH⁻ is a terrible leaving group. What can the acid do to the oxygen first?",
+      "explain": "An oxygen lone pair takes H⁺ from H₃O⁺. The OH becomes OH₂⁺, and water is an excellent leaving group.",
+      "wrong": [
+        {
+          "arrows": [
+            [
+              "atom:9",
+              "atom:3"
+            ]
+          ],
+          "kind": "from_h",
+          "say": "H⁺ has no electrons: start at the oxygen lone pair and point at H."
+        },
+        {
+          "arrows": [
+            [
+              "bond:2-3",
+              "atom:3"
+            ]
+          ],
+          "kind": "too_early",
+          "say": "Hydroxide would have to leave: far too basic. Protonate first so water can leave."
+        }
+      ],
+      "why": {
+        "q": "Why must the OH be protonated first?",
+        "options": [
+          "Water is a much weaker base, so a much better leaving group, than hydroxide",
+          "Protonation makes the carbon more crowded",
+          "H₂SO₄ is needed to dissolve the alcohol"
+        ],
+        "answer": 0,
+        "explain": "Good leaving groups are weak bases. H₂O (conjugate acid pKa ≈ −1.7) leaves easily; HO⁻ (pKa of water ≈ 14–15.7) does not."
+      }
+    },
+    {
+      "title": "Water leaves",
+      "pattern": "lg",
+      "arrows": [
+        [
+          "bond:2-3",
+          "atom:3"
+        ]
+      ],
+      "hint": "Which bond breaks on its own, and where do its electrons go?",
+      "explain": "The C–O bond breaks and both electrons go to oxygen. Water leaves and a tertiary carbocation remains: the slow step.",
+      "wrong": [
+        {
+          "arrows": [
+            [
+              "bond:2-3",
+              "atom:2"
+            ]
+          ],
+          "kind": "lg_direction",
+          "say": "The pair goes to the positive oxygen, which becomes neutral water. Carbon is left with an empty p orbital."
+        }
+      ]
+    },
+    {
+      "title": "Lose a β-hydrogen",
+      "pattern": "elim",
+      "arrows": [
+        [
+          "lp:10",
+          "atom:7"
+        ],
+        [
+          "bond:4-7",
+          "bond:2-4"
+        ]
+      ],
+      "hint": "A water molecule acts as a base. Which C–H bond is next to the cation, and where can its electrons go?",
+      "explain": "Water takes a proton from a carbon next to the cation; that C–H pair becomes the new π bond. The product is 2-methylpropene.",
+      "wrong": [
+        {
+          "arrows": [
+            [
+              "lp:10",
+              "atom:2"
+            ]
+          ],
+          "kind": "custom",
+          "say": "Water adding to the cation gives back the alcohol (SN1). With heat and a non-nucleophilic acid, elimination wins."
+        },
+        {
+          "arrows": [
+            [
+              "bond:4-7",
+              "atom:4"
+            ]
+          ],
+          "kind": "custom",
+          "say": "The C–H pair does not stay on carbon here: it moves into the C–C bond towards the cation and makes the π bond."
+        }
+      ],
+      "charge": true
+    }
+  ],
+  "product": {
+    "q": "tert-Butanol heated with a little conc. H₂SO₄. Main organic product?",
+    "options": [
+      {
+        "smiles": "CC(C)=C",
+        "name": "2-methylpropene",
+        "ok": true
+      },
+      {
+        "smiles": "CC(C)(C)OS(=O)(=O)O",
+        "name": "tert-butyl hydrogen sulfate",
+        "say": "HSO₄⁻ is a very poor nucleophile; under heat the cation loses H⁺ instead."
+      },
+      {
+        "smiles": "CC=CC",
+        "name": "but-2-ene",
+        "say": "Count carbons: the skeleton does not rearrange; the π bond forms next to the old cation carbon."
+      }
+    ]
+  }
+}

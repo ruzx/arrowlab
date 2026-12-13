@@ -1,0 +1,203 @@
+{
+  "id": "imine",
+  "title": "Imine formation",
+  "family": "Carbonyl addition",
+  "patterns": [
+    "nu_co",
+    "proton",
+    "lg"
+  ],
+  "level": 2,
+  "summary": "The amine adds to C=O, protons shuffle, and the nitrogen lone pair pushes out water to give an iminium ion, which loses H⁺.",
+  "conditions": "MeNH₂, pH ≈ 4–5",
+  "conventions": "The O⁻ / N⁺–H proton transfer is drawn directly (in water it goes via the solvent). H₃O⁺ stands for the acid catalyst.",
+  "refs": [
+    "Jencks, J. Am. Chem. Soc. 1959, 81, 475"
+  ],
+  "states": [
+    {
+      "smiles": "[CH3:3][C:1](=[O:2])[CH3:4].[CH3:6][N:5]([H:7])[H:8].[H:10][OH2+:9]",
+      "label": "acetone + methylamine + acid",
+      "pin": {
+        "1": [
+          0,
+          0
+        ],
+        "2": [
+          0.5,
+          -0.87
+        ],
+        "4": [
+          -1,
+          0
+        ],
+        "3": [
+          0.5,
+          0.87
+        ],
+        "5": [
+          -0.92,
+          -1.55
+        ],
+        "6": [
+          -1.43,
+          -2.41
+        ],
+        "8": [
+          -0.15,
+          -2.01
+        ],
+        "7": [
+          -1.69,
+          -1.09
+        ]
+      }
+    },
+    {
+      "smiles": "[CH3:3][C:1]([CH3:4])([O-:2])[N+:5]([CH3:6])([H:7])[H:8].[H:10][OH2+:9]",
+      "label": "zwitterion"
+    },
+    {
+      "smiles": "[CH3:3][C:1]([CH3:4])([O:2][H:8])[N:5]([CH3:6])[H:7].[H:10][OH2+:9]",
+      "label": "carbinolamine"
+    },
+    {
+      "smiles": "[CH3:3][C:1]([CH3:4])([O+:2]([H:8])[H:10])[N:5]([CH3:6])[H:7].[OH2:9]",
+      "label": "protonated carbinolamine"
+    },
+    {
+      "smiles": "[CH3:3][C:1]([CH3:4])=[N+:5]([CH3:6])[H:7].[H:8][O:2][H:10].[OH2:9]",
+      "label": "iminium ion + water"
+    },
+    {
+      "smiles": "[CH3:3][C:1]([CH3:4])=[N:5][CH3:6].[H:8][O:2][H:10].[H:7][OH2+:9]",
+      "label": "imine"
+    }
+  ],
+  "steps": [
+    {
+      "title": "Amine adds to C=O",
+      "pattern": "nu_co",
+      "arrows": [
+        [
+          "lp:5",
+          "atom:1"
+        ],
+        [
+          "bond:1-2",
+          "atom:2"
+        ]
+      ],
+      "hint": "The nitrogen lone pair is the nucleophile.",
+      "explain": "Nitrogen bonds to the carbonyl carbon and the π pair goes to oxygen: N⁺ and O⁻ in the same molecule."
+    },
+    {
+      "title": "Proton transfer N → O",
+      "pattern": "proton",
+      "arrows": [
+        [
+          "lp:2",
+          "atom:8"
+        ],
+        [
+          "bond:5-8",
+          "atom:5"
+        ]
+      ],
+      "hint": "O⁻ is basic and N⁺–H is acidic.",
+      "explain": "The proton moves from N to O, giving the neutral carbinolamine.",
+      "charge": true
+    },
+    {
+      "title": "Protonate the OH",
+      "pattern": "proton",
+      "arrows": [
+        [
+          "lp:2",
+          "atom:10"
+        ],
+        [
+          "bond:9-10",
+          "atom:9"
+        ]
+      ],
+      "hint": "Turn OH into a leaving group.",
+      "explain": "H₃O⁺ protonates the OH, so water can leave."
+    },
+    {
+      "title": "Water leaves",
+      "pattern": "lg",
+      "arrows": [
+        [
+          "lp:5",
+          "bond:1-5"
+        ],
+        [
+          "bond:1-2",
+          "atom:2"
+        ]
+      ],
+      "hint": "The nitrogen lone pair pushes the water out.",
+      "explain": "The N lone pair forms the C=N π bond as water leaves: an iminium ion.",
+      "wrong": [
+        {
+          "arrows": [
+            [
+              "bond:1-5",
+              "atom:5"
+            ]
+          ],
+          "kind": "custom",
+          "say": "The amine is the group being kept. Water (on the protonated O) is the leaving group."
+        }
+      ],
+      "why": {
+        "q": "Why does imine formation go fastest at about pH 4–5?",
+        "options": [
+          "Acid is needed to protonate OH, but too much acid protonates the amine nucleophile",
+          "The imine is unstable above pH 5",
+          "Water only leaves at pH 4–5"
+        ],
+        "answer": 0,
+        "explain": "At low pH the amine is all RNH₃⁺ (no lone pair); at high pH the OH is never protonated. The compromise is mildly acidic."
+      }
+    },
+    {
+      "title": "Lose H⁺ from N",
+      "pattern": "proton",
+      "arrows": [
+        [
+          "lp:9",
+          "atom:7"
+        ],
+        [
+          "bond:5-7",
+          "atom:5"
+        ]
+      ],
+      "hint": "The iminium N–H is acidic.",
+      "explain": "Water removes the N–H proton and the neutral imine forms.",
+      "charge": true
+    }
+  ],
+  "product": {
+    "q": "Acetone + methylamine, mildly acidic. Product?",
+    "options": [
+      {
+        "smiles": "CC(C)=NC",
+        "name": "N-methyl imine",
+        "ok": true
+      },
+      {
+        "smiles": "CC(C)NC",
+        "name": "secondary amine",
+        "say": "That needs a reducing agent too (reductive amination, e.g. NaBH₃CN)."
+      },
+      {
+        "smiles": "CC(=O)NC",
+        "name": "amide",
+        "say": "No leaving group on acetone's carbon: an amide only forms from acid derivatives."
+      }
+    ]
+  }
+}

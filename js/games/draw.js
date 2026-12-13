@@ -17,7 +17,7 @@ export function runDraw(host, mech, { level = 0 } = {}) {
     const meta = el('p', 'meta');
     head.append(title, meta);
     const stage = el('div', 'stage-mol');
-    const say = el('div', 'say', '');
+    const say = el('div', 'say', ''); say.setAttribute('aria-live', 'polite');
     const tools = el('div', 'row tools');
     host.append(head, stage, say, tools);
 

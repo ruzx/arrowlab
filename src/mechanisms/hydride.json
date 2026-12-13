@@ -1,0 +1,144 @@
+{
+  "id": "hydride",
+  "title": "NaBH₄ reduction of a ketone",
+  "family": "Carbonyl addition",
+  "patterns": [
+    "nu_co",
+    "proton"
+  ],
+  "video": "nabh4",
+  "level": 1,
+  "summary": "A B–H bond delivers hydride to the carbonyl carbon; the alkoxide then takes H⁺ from the solvent.",
+  "conditions": "NaBH₄, MeOH",
+  "conventions": "Hydride moves with the B–H bond pair, so the arrow starts at the B–H bond. The alkoxide is shown free (in reality it binds boron); Na⁺ is left out.",
+  "refs": [
+    "Chaikin & Brown, J. Am. Chem. Soc. 1949, 71, 122"
+  ],
+  "states": [
+    {
+      "smiles": "[H:5][BH3-:4].[CH3:3][C:1](=[O:2])[CH2:6][CH3:10].[CH3:7][O:8][H:9]",
+      "label": "borohydride + butanone",
+      "pin": {
+        "1": [
+          0,
+          0
+        ],
+        "2": [
+          0.5,
+          -0.87
+        ],
+        "3": [
+          -1,
+          0
+        ],
+        "6": [
+          0.5,
+          0.87
+        ],
+        "5": [
+          -0.8,
+          -1.35
+        ],
+        "4": [
+          -1.3,
+          -2.2
+        ]
+      }
+    },
+    {
+      "smiles": "[BH3:4].[H:5][C:1]([CH3:3])([CH2:6][CH3:10])[O-:2].[CH3:7][O:8][H:9]",
+      "label": "alkoxide + BH₃"
+    },
+    {
+      "smiles": "[BH3:4].[H:5][C:1]([CH3:3])([CH2:6][CH3:10])[O:2][H:9].[CH3:7][O-:8]",
+      "label": "butan-2-ol"
+    }
+  ],
+  "steps": [
+    {
+      "title": "Hydride adds to C=O",
+      "pattern": "nu_co",
+      "arrows": [
+        [
+          "bond:4-5",
+          "atom:1"
+        ],
+        [
+          "bond:1-2",
+          "atom:2"
+        ]
+      ],
+      "hint": "The electrons come from a B–H bond. They go to the carbonyl carbon; the π pair moves to oxygen.",
+      "explain": "The B–H bond pair forms the new C–H bond (hydride transfer) and the C=O π pair goes to oxygen.",
+      "wrong": [
+        {
+          "arrows": [
+            [
+              "atom:5",
+              "atom:1"
+            ]
+          ],
+          "kind": "from_h",
+          "say": "Start at the B–H bond: the bonding pair is what moves, carrying H with it."
+        },
+        {
+          "arrows": [
+            [
+              "bond:4-5>5",
+              "atom:2"
+            ]
+          ],
+          "kind": "custom",
+          "say": "Hydride goes to the δ+ carbonyl carbon, not to the δ− oxygen."
+        }
+      ]
+    },
+    {
+      "title": "Protonation by methanol",
+      "pattern": "proton",
+      "arrows": [
+        [
+          "lp:2",
+          "atom:9"
+        ],
+        [
+          "bond:8-9",
+          "atom:8"
+        ]
+      ],
+      "hint": "The alkoxide is a strong base; the solvent supplies H⁺.",
+      "explain": "The alkoxide takes a proton from methanol, giving butan-2-ol.",
+      "why": {
+        "q": "Why does NaBH₄ not reduce an ester under these conditions?",
+        "options": [
+          "Ester C=O is less electrophilic (the OR lone pair donates into it)",
+          "Esters have no C=O bond",
+          "Methanol protects the ester"
+        ],
+        "answer": 0,
+        "explain": "Resonance from the OR oxygen makes the ester carbonyl much less δ+; NaBH₄ is too mild. LiAlH₄ reduces esters."
+      },
+      "charge": true
+    }
+  ],
+  "product": {
+    "q": "Butanone + NaBH₄ in methanol. Product?",
+    "options": [
+      {
+        "smiles": "CCC(C)O",
+        "name": "butan-2-ol",
+        "ok": true
+      },
+      {
+        "smiles": "CCCC",
+        "name": "butane",
+        "say": "NaBH₄ stops at the alcohol; removing oxygen completely needs Wolff–Kishner or Clemmensen."
+      },
+      {
+        "smiles": "CCC(C)OC",
+        "name": "2-methoxybutane",
+        "say": "Methanol only supplies a proton; it does not bond to carbon."
+      }
+    ]
+  }
+}

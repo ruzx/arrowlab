@@ -1,0 +1,170 @@
+{
+  "id": "claisen",
+  "title": "Claisen condensation",
+  "family": "Enolate chemistry",
+  "patterns": [
+    "proton",
+    "nu_co",
+    "collapse"
+  ],
+  "level": 3,
+  "summary": "An ester enolate adds to a second ester, methoxide is expelled, and deprotonation of the β-keto ester drives the reaction.",
+  "conditions": "NaOMe, MeOH, then H₃O⁺",
+  "conventions": "Methyl esters with methoxide (matching alkoxide, so no transesterification mix-up). The final enolate is protonated in the acidic work-up (not drawn).",
+  "refs": [
+    "Claisen, Ber. Dtsch. Chem. Ges. 1887, 20, 655"
+  ],
+  "states": [
+    {
+      "smiles": "[CH3:9][O:8][C:1](=[O:2])[CH:3]([H:4])[H:5].[CH3:16][O:15][C:11](=[O:12])[CH3:13].[CH3:21][O-:20]",
+      "label": "2 methyl acetate + methoxide",
+      "pin": {
+        "1": [
+          0,
+          0
+        ],
+        "3": [
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "smiles": "[CH3:9][O:8][C:1]([O-:2])=[CH:3][H:5].[CH3:16][O:15][C:11](=[O:12])[CH3:13].[CH3:21][O:20][H:4]",
+      "label": "ester enolate"
+    },
+    {
+      "smiles": "[CH3:9][O:8][C:1](=[O:2])[CH:3]([H:5])[C:11]([O-:12])([O:15][CH3:16])[CH3:13].[CH3:21][O:20][H:4]",
+      "label": "tetrahedral intermediate"
+    },
+    {
+      "smiles": "[CH3:9][O:8][C:1](=[O:2])[CH:3]([H:5])[C:11](=[O:12])[CH3:13].[CH3:16][O-:15].[CH3:21][O:20][H:4]",
+      "label": "β-keto ester + methoxide"
+    },
+    {
+      "smiles": "[CH3:9][O:8][C:1](=[O:2])[CH:3]=[C:11]([O-:12])[CH3:13].[CH3:16][O:15][H:5].[CH3:21][O:20][H:4]",
+      "label": "stabilised enolate"
+    }
+  ],
+  "steps": [
+    {
+      "title": "Make the ester enolate",
+      "pattern": "proton",
+      "arrows": [
+        [
+          "lp:20",
+          "atom:4"
+        ],
+        [
+          "bond:3-4",
+          "bond:1-3"
+        ],
+        [
+          "bond:1-2",
+          "atom:2"
+        ]
+      ],
+      "hint": "Methoxide removes an α-H of one ester.",
+      "explain": "Methoxide takes an α-proton; the electrons spread over C=C–O⁻. Only a little enolate forms (pKa ≈ 25 vs 16)."
+    },
+    {
+      "title": "Enolate adds to the second ester",
+      "pattern": "nu_co",
+      "arrows": [
+        [
+          "lp:2",
+          "bond:1-2"
+        ],
+        [
+          "bond:1-3>3",
+          "atom:11"
+        ],
+        [
+          "bond:11-12",
+          "atom:12"
+        ]
+      ],
+      "hint": "Push from O⁻ through C=C to the other ester's C=O carbon.",
+      "explain": "The enolate carbon bonds to the second ester's carbonyl carbon: a tetrahedral intermediate."
+    },
+    {
+      "title": "Methoxide leaves",
+      "pattern": "collapse",
+      "arrows": [
+        [
+          "lp:12",
+          "bond:11-12"
+        ],
+        [
+          "bond:11-15",
+          "atom:15"
+        ]
+      ],
+      "hint": "Unlike an aldehyde, this tetrahedral intermediate has a leaving group.",
+      "explain": "C=O re-forms and methoxide leaves: a β-keto ester.",
+      "wrong": [
+        {
+          "arrows": [
+            [
+              "lp:12",
+              "atom:4"
+            ]
+          ],
+          "kind": "custom",
+          "say": "Protonating the alkoxide would stop at an aldol-type product, but an ester-derived intermediate expels its OMe instead."
+        }
+      ]
+    },
+    {
+      "title": "Deprotonate the β-keto ester",
+      "pattern": "proton",
+      "arrows": [
+        [
+          "lp:15",
+          "atom:5"
+        ],
+        [
+          "bond:3-5",
+          "bond:3-11"
+        ],
+        [
+          "bond:11-12",
+          "atom:12"
+        ]
+      ],
+      "hint": "The CH between two C=O groups is very acidic (pKa ≈ 11).",
+      "explain": "Methoxide removes the doubly activated proton. This downhill step pulls all the earlier equilibria over.",
+      "why": {
+        "q": "Why does the Claisen need a full equivalent of base?",
+        "options": [
+          "The product is deprotonated, which drives the unfavourable equilibria",
+          "Base is destroyed by the ester",
+          "Two enolates are needed per product"
+        ],
+        "answer": 0,
+        "explain": "Without the final deprotonation (pKa 11 vs 16) the overall reaction is uphill. A full equivalent of base is consumed; acid work-up gives the neutral β-keto ester."
+      },
+      "charge": true
+    }
+  ],
+  "product": {
+    "q": "Methyl acetate + NaOMe (1 equiv.), then dilute acid. Product?",
+    "options": [
+      {
+        "smiles": "CC(=O)CC(=O)OC",
+        "name": "methyl acetoacetate",
+        "ok": true
+      },
+      {
+        "smiles": "CC(O)(OC)CC(=O)OC",
+        "name": "tetrahedral adduct",
+        "say": "The intermediate expels methoxide and re-forms C=O."
+      },
+      {
+        "smiles": "CC=CC(=O)OC",
+        "name": "methyl crotonate",
+        "say": "That would be an aldol-type condensation with loss of water; esters lose alkoxide instead."
+      }
+    ]
+  }
+}

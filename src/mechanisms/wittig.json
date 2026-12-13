@@ -1,0 +1,144 @@
+{
+  "id": "wittig",
+  "title": "Wittig reaction",
+  "family": "Name reaction",
+  "patterns": [
+    "proton",
+    "nu_co",
+    "peri"
+  ],
+  "named": "Wittig",
+  "level": 3,
+  "summary": "A phosphonium ylide adds to C=O to form an oxaphosphetane, which falls apart to the alkene and Ph₃P=O.",
+  "conditions": "1. Ph₃P⁺CH₃ Br⁻, BuLi, THF  2. cyclohexanone",
+  "conventions": "Drawn via the oxaphosphetane in one [2+2] step, without a betaine. The ylide is drawn as P⁺–C⁻; BuLi as a butyl carbanion.",
+  "refs": [
+    "Wittig & Schöllkopf, Chem. Ber. 1954, 87, 1318",
+    "Vedejs & Peterson, Top. Stereochem. 1994, 21, 1"
+  ],
+  "groups": {
+    "91": "Ph",
+    "92": "Ph",
+    "93": "Ph"
+  },
+  "states": [
+    {
+      "smiles": "[*:91][P+:10]([*:92])([*:93])[CH2:20][H:21].[CH3:33][CH2:32][CH2:31][CH2-:30]",
+      "label": "phosphonium salt + BuLi",
+      "pin": {
+        "10": [
+          0,
+          0
+        ],
+        "20": [
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "smiles": "[*:91][P+:10]([*:92])([*:93])[CH2-:20].[O:2]=[C:1]1[CH2:3][CH2:4][CH2:5][CH2:6][CH2:7]1",
+      "label": "ylide + cyclohexanone"
+    },
+    {
+      "smiles": "[*:91][P:10]1([*:92])([*:93])[CH2:20][C:1]2([O:2]1)[CH2:3][CH2:4][CH2:5][CH2:6][CH2:7]2",
+      "label": "oxaphosphetane"
+    },
+    {
+      "smiles": "[*:91][P:10]([*:92])([*:93])=[O:2].[CH2:20]=[C:1]1[CH2:3][CH2:4][CH2:5][CH2:6][CH2:7]1",
+      "label": "methylenecyclohexane + Ph₃P=O"
+    }
+  ],
+  "steps": [
+    {
+      "title": "Make the ylide",
+      "pattern": "proton",
+      "arrows": [
+        [
+          "lp:30",
+          "atom:21"
+        ],
+        [
+          "bond:20-21",
+          "atom:20"
+        ]
+      ],
+      "hint": "BuLi is a very strong base. Which C–H is acidic?",
+      "explain": "Butyl anion removes a proton from the carbon next to P⁺; the carbanion is stabilised by the neighbouring positive phosphorus: an ylide."
+    },
+    {
+      "title": "[2+2]: oxaphosphetane",
+      "pattern": "nu_co",
+      "arrows": [
+        [
+          "lp:20",
+          "atom:1"
+        ],
+        [
+          "bond:1-2>2",
+          "atom:10"
+        ]
+      ],
+      "hint": "The ylide carbon attacks C=O; the oxygen bonds to phosphorus.",
+      "explain": "The ylide carbon bonds to the carbonyl carbon while the C=O π pair forms an O–P bond: a four-membered oxaphosphetane.",
+      "wrong": [
+        {
+          "arrows": [
+            [
+              "lp:20",
+              "atom:2"
+            ]
+          ],
+          "kind": "custom",
+          "say": "The nucleophilic carbon attacks the δ+ carbonyl carbon; oxygen ends up on phosphorus."
+        }
+      ]
+    },
+    {
+      "title": "Ring breaks: alkene + P=O",
+      "pattern": "peri",
+      "arrows": [
+        [
+          "bond:10-20",
+          "bond:1-20"
+        ],
+        [
+          "bond:1-2",
+          "bond:2-10"
+        ]
+      ],
+      "hint": "Two bonds break and two π bonds form, all at once around the ring.",
+      "explain": "The P–C pair becomes the new C=C π bond and the C–O pair becomes the P=O π bond. The very strong P=O bond drives the reaction.",
+      "why": {
+        "q": "What is the driving force of the Wittig reaction?",
+        "options": [
+          "Formation of the very strong P=O bond",
+          "Loss of a gas",
+          "Formation of an aromatic ring"
+        ],
+        "answer": 0,
+        "explain": "P=O (≈ 575 kJ/mol) is one of the strongest double bonds; Ph₃P=O is the by-product of every Wittig."
+      }
+    }
+  ],
+  "product": {
+    "q": "Cyclohexanone + Ph₃P=CH₂. Organic product (besides Ph₃P=O)?",
+    "options": [
+      {
+        "smiles": "C=C1CCCCC1",
+        "name": "methylenecyclohexane",
+        "ok": true
+      },
+      {
+        "smiles": "CC1=CCCCC1",
+        "name": "1-methylcyclohexene",
+        "say": "The C=C forms exactly where the C=O was: no isomerisation to the more substituted alkene."
+      },
+      {
+        "smiles": "OC1(C)CCCCC1",
+        "name": "1-methylcyclohexanol",
+        "say": "That is the Grignard result. The ylide replaces O by CH₂."
+      }
+    ]
+  }
+}

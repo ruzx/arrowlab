@@ -1,0 +1,174 @@
+{
+  "id": "amide",
+  "title": "Amide from an acid chloride",
+  "family": "Acyl substitution",
+  "patterns": [
+    "nu_co",
+    "collapse",
+    "proton"
+  ],
+  "level": 1,
+  "summary": "The amine adds to C=O, chloride is expelled, and a second amine removes the N–H proton.",
+  "conditions": "MeNH₂ (2 equiv.), CH₂Cl₂",
+  "conventions": "A second equivalent of amine acts as the base (often Et₃N or pyridine is used instead).",
+  "refs": [
+    "Schotten, Ber. Dtsch. Chem. Ges. 1884, 17, 2544"
+  ],
+  "states": [
+    {
+      "smiles": "[CH3:4][C:1](=[O:2])[Cl:5].[CH3:7][N:6]([H:8])[H:9].[CH3:11][NH2:10]",
+      "label": "acetyl chloride + 2 MeNH₂",
+      "pin": {
+        "1": [
+          0,
+          0
+        ],
+        "2": [
+          0.5,
+          -0.87
+        ],
+        "4": [
+          -1,
+          0
+        ],
+        "5": [
+          0.5,
+          0.87
+        ],
+        "6": [
+          -0.92,
+          -1.55
+        ],
+        "7": [
+          -1.43,
+          -2.41
+        ],
+        "9": [
+          -0.15,
+          -2.01
+        ],
+        "8": [
+          -1.69,
+          -1.09
+        ]
+      }
+    },
+    {
+      "smiles": "[CH3:4][C:1]([O-:2])([Cl:5])[N+:6]([CH3:7])([H:8])[H:9].[CH3:11][NH2:10]",
+      "label": "tetrahedral intermediate"
+    },
+    {
+      "smiles": "[CH3:4][C:1](=[O:2])[N+:6]([CH3:7])([H:8])[H:9].[Cl-:5].[CH3:11][NH2:10]",
+      "label": "protonated amide + chloride"
+    },
+    {
+      "smiles": "[CH3:4][C:1](=[O:2])[N:6]([CH3:7])[H:8].[Cl-:5].[CH3:11][NH2+:10][H:9]",
+      "label": "N-methylacetamide + MeNH₃⁺Cl⁻"
+    }
+  ],
+  "steps": [
+    {
+      "title": "Amine adds to C=O",
+      "pattern": "nu_co",
+      "arrows": [
+        [
+          "lp:6",
+          "atom:1"
+        ],
+        [
+          "bond:1-2",
+          "atom:2"
+        ]
+      ],
+      "hint": "The amine nitrogen is the nucleophile.",
+      "explain": "The N lone pair bonds to the carbonyl carbon; the π pair goes to oxygen.",
+      "wrong": [
+        {
+          "arrows": [
+            [
+              "bond:1-5",
+              "atom:5"
+            ]
+          ],
+          "kind": "custom",
+          "say": "Chloride cannot leave in the same step: at a C=O the π bond opens first to a tetrahedral intermediate."
+        }
+      ]
+    },
+    {
+      "title": "Chloride leaves",
+      "pattern": "collapse",
+      "arrows": [
+        [
+          "lp:2",
+          "bond:1-2"
+        ],
+        [
+          "bond:1-5",
+          "atom:5"
+        ]
+      ],
+      "hint": "The O⁻ lone pair re-forms C=O. Which group is the best leaving group?",
+      "explain": "C=O re-forms and chloride, the weakest base attached, leaves.",
+      "wrong": [
+        {
+          "arrows": [
+            [
+              "bond:1-6",
+              "atom:6"
+            ]
+          ],
+          "kind": "custom",
+          "say": "The amine could leave too (that is just the reverse), but chloride is a far better leaving group (HCl pKa ≈ −7)."
+        }
+      ],
+      "why": {
+        "q": "Why are acid chlorides the most reactive acyl derivatives?",
+        "options": [
+          "Cl⁻ is an excellent leaving group and Cl donates little into C=O",
+          "Chlorine is very electronegative, so it is a strong π donor",
+          "The C–Cl bond is unusually strong"
+        ],
+        "answer": 0,
+        "explain": "Reactivity order: acid chloride > anhydride > ester > amide, following leaving-group ability and (inversely) π donation."
+      }
+    },
+    {
+      "title": "Second amine takes H⁺",
+      "pattern": "proton",
+      "arrows": [
+        [
+          "lp:10",
+          "atom:9"
+        ],
+        [
+          "bond:6-9",
+          "atom:6"
+        ]
+      ],
+      "hint": "The N⁺–H is acidic; another amine is a base.",
+      "explain": "A second methylamine removes the proton, giving the neutral amide and methylammonium chloride.",
+      "charge": true
+    }
+  ],
+  "product": {
+    "q": "Acetyl chloride + 2 equiv. methylamine. Organic product?",
+    "options": [
+      {
+        "smiles": "CC(=O)NC",
+        "name": "N-methylacetamide",
+        "ok": true
+      },
+      {
+        "smiles": "CC(Cl)(O)NC",
+        "name": "tetrahedral adduct",
+        "say": "The tetrahedral intermediate collapses: chloride leaves and C=O re-forms."
+      },
+      {
+        "smiles": "CNC(C)=O.Cl",
+        "name": "amide + HCl",
+        "say": "HCl cannot stay free next to an amine: it ends up as MeNH₃⁺ Cl⁻, which is why two equivalents are needed."
+      }
+    ]
+  }
+}

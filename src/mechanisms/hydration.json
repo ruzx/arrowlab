@@ -1,0 +1,158 @@
+{
+  "id": "hydration",
+  "title": "Acid-catalysed hydration of an alkene",
+  "family": "Addition",
+  "patterns": [
+    "pi_e",
+    "nu_e",
+    "proton"
+  ],
+  "level": 1,
+  "summary": "The π bond takes H⁺ (Markovnikov), water traps the carbocation, and a proton is lost: the reverse of E1.",
+  "conditions": "H₂O, H₂SO₄ (cat.)",
+  "conventions": "H₃O⁺ is the acid; a second water molecule is the base in the last step.",
+  "refs": [
+    "Clayden, Greeves & Warren, Organic Chemistry, 2nd ed., OUP 2012, ch. 19"
+  ],
+  "states": [
+    {
+      "smiles": "[CH2:1]=[CH:2][CH3:3].[H:4][OH2+:5].[H:7][O:6][H:8]",
+      "label": "propene + H₃O⁺ + water",
+      "pin": {
+        "1": [
+          0,
+          0
+        ],
+        "2": [
+          1,
+          0
+        ],
+        "3": [
+          1.5,
+          0.87
+        ],
+        "4": [
+          -0.2,
+          -1.2
+        ],
+        "5": [
+          -0.2,
+          -2.2
+        ]
+      }
+    },
+    {
+      "smiles": "[H:4][CH2:1][CH+:2][CH3:3].[OH2:5].[H:7][O:6][H:8]",
+      "label": "secondary carbocation"
+    },
+    {
+      "smiles": "[H:4][CH2:1][CH:2]([CH3:3])[O+:6]([H:7])[H:8].[OH2:5]",
+      "label": "protonated alcohol"
+    },
+    {
+      "smiles": "[H:4][CH2:1][CH:2]([CH3:3])[O:6][H:7].[H:8][OH2+:5]",
+      "label": "propan-2-ol + H₃O⁺"
+    }
+  ],
+  "steps": [
+    {
+      "title": "π bond takes H⁺",
+      "pattern": "pi_e",
+      "arrows": [
+        [
+          "bond:1-2",
+          "atom:4"
+        ],
+        [
+          "bond:4-5",
+          "atom:5"
+        ]
+      ],
+      "hint": "The C=C π bond is the electron source. Which carbon gets the H so the cation is more stable?",
+      "explain": "The π electrons bond to H on C1; the H–O pair goes back to oxygen. The positive charge sits on C2, the secondary carbon.",
+      "wrong": [
+        {
+          "arrows": [
+            [
+              "atom:4",
+              "atom:1"
+            ]
+          ],
+          "kind": "from_h",
+          "say": "Arrows show electrons moving. H⁺ has none: start at the π bond."
+        }
+      ],
+      "why": {
+        "q": "Why does the H go to the CH₂ end?",
+        "options": [
+          "It leaves the + on the more substituted carbon, the more stable cation",
+          "The CH₂ end is less hindered",
+          "Water directs it there"
+        ],
+        "answer": 0,
+        "explain": "Markovnikov's rule follows from the intermediate: secondary cations are much more stable than primary ones."
+      }
+    },
+    {
+      "title": "Water attacks the cation",
+      "pattern": "nu_e",
+      "arrows": [
+        [
+          "lp:6",
+          "atom:2"
+        ]
+      ],
+      "hint": "The carbocation needs a lone pair.",
+      "explain": "A water lone pair bonds to C2. Oxygen now has three bonds and carries the + charge.",
+      "wrong": [
+        {
+          "arrows": [
+            [
+              "lp:5",
+              "atom:1"
+            ]
+          ],
+          "kind": "custom",
+          "say": "C1 is not the cation; it already has its four bonds. The empty orbital is on C2."
+        }
+      ]
+    },
+    {
+      "title": "Deprotonation",
+      "pattern": "proton",
+      "arrows": [
+        [
+          "lp:5",
+          "atom:8"
+        ],
+        [
+          "bond:6-8",
+          "atom:6"
+        ]
+      ],
+      "hint": "Another water takes one H⁺ from the oxonium ion.",
+      "explain": "Water removes H⁺; the O–H pair stays on oxygen. Propan-2-ol forms and the acid is given back: it is a catalyst.",
+      "charge": true
+    }
+  ],
+  "product": {
+    "q": "Propene + water with a little H₂SO₄. Product?",
+    "options": [
+      {
+        "smiles": "CC(O)C",
+        "name": "propan-2-ol",
+        "ok": true
+      },
+      {
+        "smiles": "CCCO",
+        "name": "propan-1-ol",
+        "say": "That is the anti-Markovnikov alcohol, made by hydroboration–oxidation. Acid goes through the secondary cation."
+      },
+      {
+        "smiles": "CC(O)CO",
+        "name": "propane-1,2-diol",
+        "say": "That needs an oxidant (OsO₄). Hydration adds one H and one OH."
+      }
+    ]
+  }
+}

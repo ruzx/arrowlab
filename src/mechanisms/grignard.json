@@ -1,0 +1,144 @@
+{
+  "id": "grignard",
+  "title": "Grignard addition to a ketone",
+  "family": "Carbonyl addition",
+  "patterns": [
+    "nu_co",
+    "proton"
+  ],
+  "video": "grignard",
+  "level": 1,
+  "summary": "The C–Mg bond acts as a carbanion and adds to C=O; acidic work-up protonates the alkoxide.",
+  "conditions": "1. MeMgBr, Et₂O  2. H₃O⁺",
+  "conventions": "The Grignard reagent is drawn as a C–Mg bond and the alkoxide as free O⁻ with MgBr⁺ (really O–Mg). Work-up acid is H₃O⁺.",
+  "refs": [
+    "Grignard, C. R. Acad. Sci. 1900, 130, 1322"
+  ],
+  "states": [
+    {
+      "smiles": "[CH3:5][Mg:6][Br:7].[CH3:3][C:1](=[O:2])[CH3:4]",
+      "label": "MeMgBr + acetone",
+      "pin": {
+        "1": [
+          0,
+          0
+        ],
+        "2": [
+          0.5,
+          -0.87
+        ],
+        "4": [
+          -1,
+          0
+        ],
+        "3": [
+          0.5,
+          0.87
+        ],
+        "5": [
+          -0.8,
+          -1.35
+        ],
+        "6": [
+          -1.3,
+          -2.2
+        ]
+      }
+    },
+    {
+      "smiles": "[CH3:5][C:1]([CH3:3])([CH3:4])[O-:2].[Mg+:6][Br:7].[H:8][OH2+:9]",
+      "label": "magnesium alkoxide; acid added"
+    },
+    {
+      "smiles": "[CH3:5][C:1]([CH3:3])([CH3:4])[O:2][H:8].[Mg+:6][Br:7].[OH2:9]",
+      "label": "tert-butanol"
+    }
+  ],
+  "steps": [
+    {
+      "title": "C–C bond forms",
+      "pattern": "nu_co",
+      "arrows": [
+        [
+          "bond:5-6>5",
+          "atom:1"
+        ],
+        [
+          "bond:1-2",
+          "atom:2"
+        ]
+      ],
+      "hint": "The C–Mg bond is very polar (C δ−). Its pair attacks the carbonyl carbon.",
+      "explain": "The C–Mg bond pair forms the new C–C bond and the C=O π pair goes to oxygen. A new C–C bond: the reason Grignard reagents are so useful.",
+      "wrong": [
+        {
+          "arrows": [
+            [
+              "bond:5-6>5",
+              "atom:2"
+            ]
+          ],
+          "kind": "custom",
+          "say": "The carbanion attacks the δ+ carbon; bonding to oxygen would give an ether, which does not happen."
+        },
+        {
+          "arrows": [
+            [
+              "bond:5-6",
+              "atom:6"
+            ]
+          ],
+          "kind": "lg_direction",
+          "say": "The pair stays with carbon (more electronegative than Mg) and is used to make the C–C bond."
+        }
+      ],
+      "why": {
+        "q": "Why must the reaction be kept dry until the work-up?",
+        "options": [
+          "Water protonates the Grignard reagent (gives CH₄) much faster than it adds to C=O",
+          "Water reacts with the ketone",
+          "Magnesium dissolves in water"
+        ],
+        "answer": 0,
+        "explain": "R–MgBr is a very strong base (the conjugate acid, methane, has pKa ≈ 50); any O–H proton destroys it."
+      }
+    },
+    {
+      "title": "Acidic work-up",
+      "pattern": "proton",
+      "arrows": [
+        [
+          "lp:2",
+          "atom:8"
+        ],
+        [
+          "bond:8-9",
+          "atom:9"
+        ]
+      ],
+      "hint": "Added only after the C–C bond has formed: H₃O⁺ gives H⁺ to the alkoxide.",
+      "explain": "The alkoxide takes H⁺ from H₃O⁺ to give tert-butanol.",
+      "charge": true
+    }
+  ],
+  "product": {
+    "q": "Acetone + MeMgBr, then aqueous acid. Product?",
+    "options": [
+      {
+        "smiles": "CC(C)(C)O",
+        "name": "tert-butanol (2-methylpropan-2-ol)",
+        "ok": true
+      },
+      {
+        "smiles": "CC(C)O",
+        "name": "propan-2-ol",
+        "say": "That is reduction (adding H). A Grignard adds a carbon group."
+      },
+      {
+        "smiles": "COC(C)C",
+        "name": "2-methoxypropane",
+        "say": "The new bond is C–C, from the Grignard carbon to the carbonyl carbon."
+      }
+    ]
+  }
+}

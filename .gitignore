@@ -5,3 +5,4 @@ node_modules/
 *.md
 !README.md
 !**/README.md
+.stfolder/syncthing-folder-b25699.txt

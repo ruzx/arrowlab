@@ -1,0 +1,164 @@
+{
+  "id": "friedel_crafts",
+  "title": "Friedel–Crafts acylation",
+  "family": "Aromatic substitution",
+  "patterns": [
+    "nu_e",
+    "lg",
+    "pi_e",
+    "proton"
+  ],
+  "named": "Friedel–Crafts",
+  "level": 2,
+  "summary": "AlCl₃ pulls chloride off acetyl chloride to give an acylium ion; benzene attacks it and loses H⁺.",
+  "conditions": "CH₃COCl, AlCl₃, then H₂O",
+  "conventions": "The acylium ion is drawn as CH₃–C≡O⁺. In practice the ketone binds AlCl₃, so a full equivalent is needed (not drawn).",
+  "refs": [
+    "Friedel & Crafts, C. R. Acad. Sci. 1877, 84, 1392"
+  ],
+  "states": [
+    {
+      "smiles": "[CH3:3][C:1](=[O:2])[Cl:5].[Al:30]([Cl:31])([Cl:32])[Cl:33]",
+      "label": "acetyl chloride + AlCl₃",
+      "pin": {
+        "1": [
+          0,
+          0
+        ],
+        "5": [
+          1,
+          0
+        ],
+        "30": [
+          2.4,
+          0
+        ],
+        "31": [
+          3.4,
+          0
+        ]
+      }
+    },
+    {
+      "smiles": "[CH3:3][C:1](=[O:2])[Cl+:5][Al-:30]([Cl:31])([Cl:32])[Cl:33]",
+      "label": "Lewis acid complex"
+    },
+    {
+      "smiles": "[CH3:3][C:1]#[O+:2].[Cl:5][Al-:30]([Cl:31])([Cl:32])[Cl:33].[H:17][C:11]1=[CH:12][CH:13]=[CH:14][CH:15]=[CH:16]1",
+      "label": "acylium ion + benzene"
+    },
+    {
+      "smiles": "[H:17][C:11]1([C:1](=[O:2])[CH3:3])[CH+:12][CH:13]=[CH:14][CH:15]=[CH:16]1.[Cl:5][Al-:30]([Cl:31])([Cl:32])[Cl:33]",
+      "label": "arenium ion"
+    },
+    {
+      "smiles": "[C:11]1([C:1](=[O:2])[CH3:3])=[CH:12][CH:13]=[CH:14][CH:15]=[CH:16]1.[H:17][Cl:5].[Al:30]([Cl:31])([Cl:32])[Cl:33]",
+      "label": "acetophenone + HCl"
+    }
+  ],
+  "steps": [
+    {
+      "title": "Chlorine binds AlCl₃",
+      "pattern": "nu_e",
+      "arrows": [
+        [
+          "lp:5",
+          "atom:30"
+        ]
+      ],
+      "hint": "AlCl₃ is a strong Lewis acid. Which atom donates?",
+      "explain": "A chlorine lone pair bonds to aluminium; the C–Cl bond weakens."
+    },
+    {
+      "title": "Acylium ion forms",
+      "pattern": "lg",
+      "arrows": [
+        [
+          "bond:1-5",
+          "atom:5"
+        ],
+        [
+          "lp:2",
+          "bond:1-2"
+        ]
+      ],
+      "hint": "The C–Cl bond breaks; the oxygen lone pair stabilises the cation.",
+      "explain": "The C–Cl pair leaves with chlorine (as AlCl₄⁻) and an oxygen lone pair forms a third C–O bond: the linear acylium ion.",
+      "why": {
+        "q": "Why do Friedel–Crafts acylations not rearrange, unlike alkylations?",
+        "options": [
+          "The acylium ion is stabilised by oxygen and does not shift",
+          "Acyl groups are too small to rearrange",
+          "AlCl₃ prevents shifts"
+        ],
+        "answer": 0,
+        "explain": "CH₃C≡O⁺ is resonance-stabilised (every atom has an octet), so there is no driving force for hydride or alkyl shifts."
+      }
+    },
+    {
+      "title": "Benzene attacks the acylium ion",
+      "pattern": "pi_e",
+      "arrows": [
+        [
+          "bond:11-12>11",
+          "atom:1"
+        ],
+        [
+          "bond:1-2",
+          "atom:2"
+        ]
+      ],
+      "hint": "A ring π bond is the nucleophile; one C≡O π pair goes back to oxygen.",
+      "explain": "C11 bonds to the acyl carbon, one C–O π pair returns to oxygen, and the arenium ion forms.",
+      "wrong": [
+        {
+          "arrows": [
+            [
+              "bond:11-12>11",
+              "atom:2"
+            ]
+          ],
+          "kind": "custom",
+          "say": "Oxygen carries the + in the drawing, but the electrophilic atom is the acyl carbon."
+        }
+      ]
+    },
+    {
+      "title": "Lose H⁺",
+      "pattern": "proton",
+      "arrows": [
+        [
+          "bond:5-30>5",
+          "atom:17"
+        ],
+        [
+          "bond:11-17",
+          "bond:11-12"
+        ]
+      ],
+      "hint": "AlCl₄⁻ delivers a chloride to the ring H; the C–H pair restores aromaticity.",
+      "explain": "The Cl–Al pair forms H–Cl (AlCl₃ is regenerated) and the C–H pair re-forms the aromatic ring.",
+      "charge": true
+    }
+  ],
+  "product": {
+    "q": "Benzene + acetyl chloride + AlCl₃, then water. Product?",
+    "options": [
+      {
+        "smiles": "CC(=O)C1=CC=CC=C1",
+        "name": "acetophenone",
+        "ok": true
+      },
+      {
+        "smiles": "CCC1=CC=CC=C1",
+        "name": "ethylbenzene",
+        "say": "The C=O stays: acylation gives a ketone (reduce it afterwards if you want the alkyl group)."
+      },
+      {
+        "smiles": "CC(=O)OC1=CC=CC=C1",
+        "name": "phenyl acetate",
+        "say": "The ring carbon, not oxygen, bonds to the acyl carbon."
+      }
+    ]
+  }
+}

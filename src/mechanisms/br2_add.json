@@ -1,0 +1,150 @@
+{
+  "id": "br2_add",
+  "title": "Bromine addition to an alkene",
+  "family": "Addition",
+  "patterns": [
+    "pi_e",
+    "nu_e"
+  ],
+  "level": 1,
+  "summary": "The π bond attacks Br₂ to give a bridged bromonium ion; bromide opens it from the back face, so the two Br end up anti.",
+  "conditions": "Br₂, CH₂Cl₂",
+  "conventions": "The bromonium ion forms in one step with three arrows (the π bond and a Br lone pair both bond to carbon).",
+  "refs": [
+    "Roberts & Kimball, J. Am. Chem. Soc. 1937, 59, 947"
+  ],
+  "states": [
+    {
+      "smiles": "[CH:1]1=[CH:2][CH2:5][CH2:6][CH2:7][CH2:8]1.[Br:3][Br:4]",
+      "label": "cyclohexene + Br₂",
+      "pin": {
+        "1": [
+          0,
+          0
+        ],
+        "2": [
+          1,
+          0
+        ],
+        "3": [
+          0.5,
+          -1.4
+        ],
+        "4": [
+          0.5,
+          -2.4
+        ]
+      }
+    },
+    {
+      "smiles": "[CH:1]12[CH:2]([Br+:3]1)[CH2:5][CH2:6][CH2:7][CH2:8]2.[Br-:4]",
+      "label": "bromonium ion + bromide"
+    },
+    {
+      "smiles": "[Br:3][C@@H:1]1[C@@H:2]([Br:4])[CH2:5][CH2:6][CH2:7][CH2:8]1",
+      "label": "trans-1,2-dibromocyclohexane"
+    }
+  ],
+  "steps": [
+    {
+      "title": "π bond attacks bromine",
+      "pattern": "pi_e",
+      "arrows": [
+        [
+          "bond:1-2>2",
+          "atom:3"
+        ],
+        [
+          "lp:3",
+          "atom:1"
+        ],
+        [
+          "bond:3-4",
+          "atom:4"
+        ]
+      ],
+      "hint": "The π bond attacks the near Br; the Br–Br pair leaves with the far Br. The near Br also uses a lone pair to bridge.",
+      "explain": "Br₂ is polarised as the alkene approaches. The π electrons bond to one Br, the Br–Br pair leaves as bromide, and a Br lone pair bonds to the second carbon: a three-membered bromonium ion.",
+      "wrong": [
+        {
+          "arrows": [
+            [
+              "lp:4",
+              "atom:1"
+            ]
+          ],
+          "kind": "custom",
+          "say": "Br₂ is the electrophile here; the alkene π bond is the nucleophile. Start at the C=C."
+        },
+        {
+          "arrows": [
+            [
+              "bond:3-4",
+              "atom:3"
+            ]
+          ],
+          "kind": "lg_direction",
+          "say": "The Br–Br pair goes to the bromine that leaves (Br4), which becomes bromide."
+        }
+      ]
+    },
+    {
+      "title": "Bromide opens the ring",
+      "pattern": "nu_e",
+      "arrows": [
+        [
+          "lp:4",
+          "atom:2"
+        ],
+        [
+          "bond:2-3",
+          "atom:3"
+        ]
+      ],
+      "hint": "Bromide attacks one ring carbon from the face opposite the bridging Br (like SN2).",
+      "explain": "Bromide attacks C2 from the back, the C–Br⁺ bond breaks and its pair returns to bromine. The two Br atoms end up trans (anti addition).",
+      "wrong": [
+        {
+          "arrows": [
+            [
+              "lp:4",
+              "atom:3"
+            ]
+          ],
+          "kind": "custom",
+          "say": "Bromide attacks carbon, not the positive bromine: the ring C–Br bond breaks like an SN2 leaving group."
+        }
+      ],
+      "why": {
+        "q": "Why are the two bromines trans in the product?",
+        "options": [
+          "Bromide must attack from the face opposite the bridging bromine",
+          "Two Br atoms repel, so they rotate apart afterwards",
+          "The ring flips during the reaction"
+        ],
+        "answer": 0,
+        "explain": "The bromonium ion blocks one face, so bromide comes in from the other (backside, SN2-like): anti addition."
+      }
+    }
+  ],
+  "product": {
+    "q": "Cyclohexene + Br₂ in CH₂Cl₂. Product?",
+    "options": [
+      {
+        "smiles": "Br[C@@H]1CCCC[C@H]1Br",
+        "name": "trans-1,2-dibromocyclohexane",
+        "ok": true
+      },
+      {
+        "smiles": "Br[C@@H]1CCCC[C@@H]1Br",
+        "name": "cis-1,2-dibromocyclohexane",
+        "say": "Syn addition would need both Br to arrive from the same face; the bromonium ion blocks that face."
+      },
+      {
+        "smiles": "BrC1CCCC=C1",
+        "name": "3-bromocyclohexene",
+        "say": "That is allylic substitution (NBS, light, radicals). Br₂ in the dark adds across the C=C."
+      }
+    ]
+  }
+}
