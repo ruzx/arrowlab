@@ -10,15 +10,17 @@ import { Scene } from '../js/chem/scene.js';
 const D = await (await fetch('../data/mechanisms.json')).json();
 const only = new URLSearchParams(location.search).get('m');
 const out = document.getElementById('out');
+window.__scenes = [];
 for (const m of D.mechanisms) {
   if (only && m.id !== only) continue;
   const h = document.createElement('h3'); h.textContent = `${m.id}: ${m.title}`; out.append(h);
   const g = document.createElement('div'); g.className = 'g'; out.append(g);
   m.states.forEach((st, i) => {
-    const box = document.createElement('div'); box.className = 'stage-mol'; box.style.flexDirection = 'column'; g.append(box);
+    const box = document.createElement('div'); box.className = 'stage-mol'; box.style.flexDirection = 'column'; box.dataset.k = window.__scenes.length; g.append(box);
     const host = document.createElement('div'); box.append(host);
     const sc = new Scene(host, st, {});
     const step = m.steps[i]; if (step) step.arrows.forEach(a => sc.arrow(a));
+    window.__scenes.push({ id: m.id, i, sc, arrows: step ? step.arrows : [] });
     const cap = document.createElement('p'); cap.className = 'meta'; cap.textContent = `${i + 1}. ${st.label || ''}${step ? ' → ' + step.title : ''}`; box.append(cap);
   });
   if (m.product) {
@@ -28,4 +30,5 @@ for (const m of D.mechanisms) {
       const c = document.createElement('p'); c.className = 'meta'; c.textContent = (o.ok ? '✓ ' : '') + o.name; b.append(c); });
   }
 }
+window.__ready = true;
 </script></body></html>

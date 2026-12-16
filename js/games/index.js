@@ -8,6 +8,9 @@ import { optionCount } from '../core/elo.js';
 import { shuffle } from '../core/dom.js';
 import { t } from '../strings.js';
 
+let pics = null;                         // reagent structures: fetched the first time a reagent question needs one
+const reagentPics = () => (pics ||= fetch(new URL('../../data/reagent-pics.json', import.meta.url)).then(r => r.json()).catch(() => ({})));
+
 function pickOptions(right, wrongs, n) { return [right, ...shuffle(wrongs).slice(0, n - 1)]; }
 
 export async function play(host, entry, D, fadeLevel) {
@@ -37,7 +40,7 @@ export async function play(host, entry, D, fadeLevel) {
     const pool = shuffle(N.filter(x => x.id !== nr.id)).slice(0, n - 1);
     const more = nr.mech ? t('nameMech') : '';
     if (it.kind === 'nameFn')
-      return runChoice(host, { kicker: t('nameFn'), big: nr.name, prompt: '', options: [{ text: nr.does, ok: true }, ...pool.map(x => ({ text: x.does, say: `That is the ${x.name}.` }))], explain: more, link: nr.mech && `play.html?m=${nr.mech}` });
+      return runChoice(host, { kicker: t('nameFn'), big: nr.name, prompt: '', options: [{ text: nr.does, ok: true }, ...pool.map(x => ({ text: x.does, say: t('thatIs', { x: x.name }) }))], explain: more, link: nr.mech && `play.html?m=${nr.mech}` });
     return runChoice(host, { kicker: t('namePick'), prompt: nr.does, options: [{ text: nr.name, ok: true }, ...pool.map(x => ({ text: x.name, say: `${x.name}: ${x.does}.` }))], explain: more, link: nr.mech && `play.html?m=${nr.mech}` });
   }
   if (it.kind === 'pkaValue' || it.kind === 'pkaBase') {
@@ -57,14 +60,17 @@ export async function play(host, entry, D, fadeLevel) {
       options: [{ text: t('pkaYes'), ok: yes }, { text: t('pkaNo'), ok: !yes }],
       explain: t(yes ? 'pkaBaseYes' : 'pkaBaseNo', { acid: a.acid, pa: fmt(a.pka), cacid: b.acid, pb: fmt(b.pka), base: b.base }) });
   }
-  if (it.kind === 'reagentFn' || it.kind === 'reagentPick') {
+  if (it.kind === 'reagentFn' || it.kind === 'reagentPick' || it.kind === 'reagentSee') {
     const r = R.reagents.find(x => x.id === it.reagent);
+    const P = r.pic ? await reagentPics() : {};
     const same = R.reagents.filter(x => x.id !== r.id && x.cat === r.cat), other = R.reagents.filter(x => x.id !== r.id && x.cat !== r.cat);
     const n = optionCount(it, 4);
     const pool = [...shuffle(same).slice(0, n - 1), ...shuffle(other)].slice(0, n - 1);   // same category first = harder
     if (it.kind === 'reagentFn')
-      return runChoice(host, { kicker: t('reagentFn'), big: r.name, prompt: '', options: [{ text: r.does, ok: true }, ...pool.map(x => ({ text: x.does, say: `That is ${x.name}.` }))], explain: r.note });
-    return runChoice(host, { kicker: t('reagentPick'), prompt: r.does, options: [{ text: r.name, ok: true }, ...pool.map(x => ({ text: x.name, say: `${x.name}: ${x.does.toLowerCase()}.` }))], explain: r.note });
+      return runChoice(host, { kicker: t('reagentFn'), big: r.name, pic: P[r.id], prompt: '', options: [{ text: r.does, ok: true }, ...pool.map(x => ({ text: x.does, say: t('thatIs', { x: x.name }) }))], explain: r.note });
+    if (it.kind === 'reagentSee')           // structure only: which reagent is this?
+      return runChoice(host, { kicker: t('reagentSee'), pic: P[r.id], prompt: t('reagentSeeQ'), options: [{ text: r.name, ok: true }, ...pool.map(x => ({ text: x.name, say: `${x.name}: ${x.does.toLowerCase()}.` }))], explain: `${r.name}: ${r.does.toLowerCase()}. ${r.note || ''}` });
+    return runChoice(host, { kicker: t('reagentPick'), prompt: r.does, options: [{ text: r.name, ok: true }, ...pool.map(x => ({ text: x.name, say: `${x.name}: ${x.does.toLowerCase()}.` }))], explain: r.note, after: P[r.id] });
   }
   if (it.kind === 'question') {
     const q = it.q;

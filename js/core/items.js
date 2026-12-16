@@ -3,6 +3,7 @@
 //   m:<id>:draw   draw the arrows (fading worked example)
 //   m:<id>:prod   predict the product (if the mechanism has a product question)
 //   r:<id>:fn     reagent -> what it does          r:<id>:pick  what it does -> reagent
+//   r:<id>:see    its structure -> which reagent (when the reagent has "smiles")
 //   q:<id>        extra reagent / chemoselectivity question
 //   m:<id>:order  put the structures of a mechanism in order (after the mechanism was drawn once)
 //   m:<id>:spot   spot the mistake: a typical wrong arrow is swapped into the worked example (needs authored "wrong" arrows)
@@ -24,6 +25,7 @@ export function buildItems(D) {
     const base = { reagent: r.id, cat: r.cat, patterns: ['reagent:' + r.cat], order: 100 + (r.level || 1) * 100 + k, b0: B0(r.level || 1) };
     items.push({ ...base, id: `r:${r.id}:fn`, kind: 'reagentFn', secs: 18 });
     items.push({ ...base, id: `r:${r.id}:pick`, kind: 'reagentPick', secs: 18, needs: `r:${r.id}:fn`, b0: base.b0 + 0.3 });
+    if (r.pic) items.push({ ...base, id: `r:${r.id}:see`, kind: 'reagentSee', secs: 18, needs: `r:${r.id}:fn`, b0: base.b0 + 0.5 });
   });
   (R.questions || []).forEach((q, k) => items.push({ id: `q:${q.id}`, kind: 'question', q, cat: q.cat, patterns: ['reagent:' + q.cat], order: 500 + k, secs: 25, b0: B0(q.level || 2),
     needsAll: R.reagents.filter(r => r.cat === q.cat && (r.level || 1) <= (q.level || 2)).map(r => `r:${r.id}:fn`) }));   // after its reagents were met

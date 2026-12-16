@@ -7,10 +7,10 @@ import * as elo from './core/elo.js';
 import { getSettings, applyTheme } from './core/storage.js';
 import { play } from './games/index.js';
 import { el, button, $, shuffle } from './core/dom.js';
-import { t } from './strings.js';
+import { t, applyStrings } from './strings.js';
 import { registerSW } from './pwa.js';
 
-applyTheme(); registerSW();
+applyTheme(); applyStrings(); registerSW();
 const D = await loadData();
 const items = buildItems(D);
 const byId = new Map(items.map(i => [i.id, i]));

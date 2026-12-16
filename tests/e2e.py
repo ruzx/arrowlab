@@ -11,10 +11,12 @@ def taps(ar):
     e = f'.hit-atom[data-a="{to[1]}"]' if to[0] == "atom" else f'.hit-bond[data-a="{to[1]}"][data-b="{to[2]}"], .hit-bond[data-a="{to[2]}"][data-b="{to[1]}"]'
     return s, e
 
-def run(url, shots=False):
+def run(url, shots=False, lang=None):
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path=os.environ.get("CHROME") or None); pg = b.new_page(viewport={"width": 390, "height": 844})
         errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+        if lang:                                        # choose the interface language before the page loads
+            pg.add_init_script(f"localStorage.setItem('arrowlab:settings', JSON.stringify({{lang: '{lang}'}}))")
         pg.goto(url); pg.wait_for_timeout(1200)
         seen, n = set(), 0
         for _ in range(400):
@@ -25,7 +27,7 @@ def run(url, shots=False):
                 seen.add(ent["k"]); n += 1
                 if shots: pg.screenshot(path=f"/tmp/e2e_{n:02d}.png")
             if pg.locator("svg.mol.interactive .hit-atom").count() and pg.locator(".tag-you").count() and not pg.locator(".say .q").count():
-                mid = ent["id"].split(":")[1]; k = int(re.search(r"Step (\d+)", pg.locator(".meta").first.inner_text()).group(1)) - 1
+                mid = ent["id"].split(":")[1]; k = int(re.search(r"(?:Step|Steg) (\d+)", pg.locator(".meta").first.inner_text()).group(1)) - 1
                 for ar in D[mid]["steps"][k]["arrows"]:
                     s, e = taps(ar)
                     pg.locator(s).first.dispatch_event("click"); pg.locator(e).first.dispatch_event("click"); pg.wait_for_timeout(80)
@@ -49,8 +51,9 @@ def run(url, shots=False):
 
 if __name__ == "__main__":
     ok = True
-    for path in ["play.html", "play.html?m=sn1", "play.html?m=aldol", "play.html?r=reduce", "play.html?r=names", "play.html?r=pka"]:
-        done, n, errs = run(U + path, shots=(path == "play.html"))
-        print(f"{path}: {'finished' if done else 'DID NOT FINISH'} after {n} items, JS errors: {errs or 'none'}")
+    for path, lang in [("play.html", None), ("play.html?m=sn1", None), ("play.html?m=aldol", None), ("play.html?m=appel", None),
+                       ("play.html?r=reduce", None), ("play.html?r=oxidise", "sv"), ("play.html?r=names", None), ("play.html?r=pka", None), ("play.html", "sv")]:
+        done, n, errs = run(U + path, shots=(path == "play.html" and not lang), lang=lang)
+        print(f"{path}{' (' + lang + ')' if lang else ''}: {'finished' if done else 'DID NOT FINISH'} after {n} items, JS errors: {errs or 'none'}")
         ok &= done and not errs
     sys.exit(0 if ok else 1)

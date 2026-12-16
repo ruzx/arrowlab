@@ -4,10 +4,10 @@ import { buildItems } from './core/items.js';
 import * as srs from './core/srs.js';
 import { getSettings, saveSettings, applyTheme, exportAll, importAll, resetAll, store } from './core/storage.js';
 import { el, $ } from './core/dom.js';
-import { t } from './strings.js';
+import { t, applyStrings, LANGS } from './strings.js';
 import { registerSW, setupInstallButton } from './pwa.js';
 
-applyTheme(); registerSW(); setupInstallButton($('#btn-install'));
+applyTheme(); applyStrings(); registerSW(); setupInstallButton($('#btn-install'));
 const D = await loadData();
 const items = buildItems(D);
 const S = getSettings();
@@ -23,7 +23,8 @@ const home = m => [...m.patterns].sort((a, b) => freq[a] - freq[b])[0];
 for (const p of D.curriculum.patterns) {
   const ms = D.mechs.filter(m => home(m) === p.id);
   if (!ms.length) continue;
-  const card = el('section', 'pat', el('h3', null, p.name, el('span', 'short', ' · ' + p.short)), el('p', 'meta', p.text));
+  const tr = k => t(`pat.${p.id}.${k}`, {}, p[k]);
+  const card = el('section', 'pat', el('h3', null, tr('name'), el('span', 'short', ' · ' + tr('short'))), el('p', 'meta', tr('text')));
   const list = el('div', 'mlist');
   for (const m of ms) {
     const a = el('a', 'mrow', el('span', null, m.title), dots(shown(m.id, srs.level(`m:${m.id}:draw`))));
@@ -36,7 +37,7 @@ for (const [cat, name] of Object.entries(D.reagents.categories)) {
   const its = items.filter(i => i.cat === cat && i.kind === 'reagentFn');
   if (!its.length) continue;
   const known = its.filter(i => srs.level(i.id) >= 2).length;
-  const a = el('a', 'chip', name, el('span', 'meta', ` ${known}/${its.length}`));
+  const a = el('a', 'chip', t(`cats.${cat}`, {}, name), el('span', 'meta', ` ${known}/${its.length}`));
   a.href = `play.html?r=${cat}`; rbox.append(a);
 }
 for (const [cat, kind, name] of [['names', 'nameFn', t('namesGroup')], ['pka', 'pkaValue', t('pkaGroup')]]) {
@@ -49,16 +50,20 @@ for (const [cat, kind, name] of [['names', 'nameFn', t('namesGroup')], ['pka', '
 
 // settings dialog
 const dlg = $('#settings');
+for (const [code, name] of Object.entries(LANGS)) { const o = el('option', null, name); o.value = code; o.lang = code; $('#s-lang').append(o); }
+$('#s-min').querySelectorAll('option').forEach(o => { o.textContent = t('min', { n: o.value }); });
 $('#btn-settings').onclick = () => {
-  $('#s-min').value = S.minutes; $('#s-start').value = S.start; $('#s-theme').value = S.theme; dlg.showModal();
+  $('#s-min').value = S.minutes; $('#s-start').value = S.start; $('#s-theme').value = S.theme; $('#s-lang').value = S.lang || 'auto'; dlg.showModal();
 };
 dlg.addEventListener('change', () => {
-  Object.assign(S, { minutes: +$('#s-min').value, start: $('#s-start').value, theme: $('#s-theme').value });
-  saveSettings(S); applyTheme(); $('#start-sub').textContent = t('startSub', { min: S.minutes });
+  const relang = ($('#s-lang').value) !== (S.lang || 'auto');
+  Object.assign(S, { minutes: +$('#s-min').value, start: $('#s-start').value, theme: $('#s-theme').value, lang: $('#s-lang').value });
+  saveSettings(S);
+  if (relang) { location.reload(); return; } applyTheme(); $('#start-sub').textContent = t('startSub', { min: S.minutes });
 });
 $('#s-export').onclick = () => {
   const a = el('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(exportAll())], { type: 'application/json' }));
   a.download = 'arrowlab-progress.json'; a.click();
 };
-$('#s-import').onchange = async e => { try { importAll(JSON.parse(await e.target.files[0].text())); location.reload(); } catch { alert('Not a progress file'); } };
+$('#s-import').onchange = async e => { try { importAll(JSON.parse(await e.target.files[0].text())); location.reload(); } catch { alert(t('notProgress')); } };
 $('#s-reset').onclick = () => { if (confirm(t('sResetQ'))) { resetAll(); location.reload(); } };

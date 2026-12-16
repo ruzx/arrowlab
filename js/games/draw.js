@@ -26,7 +26,7 @@ export function runDraw(host, mech, { level = 0 } = {}) {
       const mine = i >= from;
       meta.replaceChildren(el('span', 'tag' + (mine ? ' tag-you' : ''), mine ? t('yourTurn') : t('worked')), ' ',
         t('stepOf', { k: i + 1, n }), ' · ', el('b', null, step.title),
-        i === 0 && mech.conditions ? el('span', 'cond', ' · ' + mech.conditions) : null);
+        i === 0 && mech.conditions ? el('span', 'cond', ' · ' + mech.conditions) : '');
       const sc = new Scene(stage, state, { interactive: mine });
       stage.firstChild?.classList.add('fade-in');
       if (mine) await solve(sc, step, state, i);
@@ -41,7 +41,7 @@ export function runDraw(host, mech, { level = 0 } = {}) {
     meta.replaceChildren(el('b', null, t('mechDone')));
     new Scene(stage, mech.states[n], {});
     stage.firstChild?.classList.add('fade-in');
-    say.replaceChildren(el('p', null, mech.summary || ''), mech.states[n].label ? el('p', 'meta', mech.states[n].label) : null);
+    say.replaceChildren(el('p', null, mech.summary || ''), mech.states[n].label ? el('p', 'meta', mech.states[n].label) : '');
     if (mech.path3d) view3d(say, mech.path3d);
     if (mech.video) {                       // the same reaction animated on Arrow by Arrow (same site, /mechanisms/)
       const v = el('a', 'textlink', '▶ ' + t('watchVideo')); v.href = '../mechanisms/' + mech.video + '/';

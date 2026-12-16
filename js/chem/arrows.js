@@ -146,5 +146,5 @@ export function diagnose(step, placed, cands, start, scene) {
 /** Atoms whose formal charge changes in a step and is not zero afterwards (for the "where is the charge?" question). */
 export function newCharges(before, after) {
   const b = new Map(before.atoms.map(a => [a.i, a.c || 0]));
-  return after.atoms.filter(a => (a.c || 0) !== 0 && (a.c || 0) !== b.get(a.i)).map(a => ({ i: a.i, c: a.c }));
+  return after.atoms.filter(a => b.has(a.i) && (a.c || 0) !== 0 && (a.c || 0) !== b.get(a.i)).map(a => ({ i: a.i, c: a.c }));
 }

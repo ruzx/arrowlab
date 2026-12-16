@@ -22,6 +22,17 @@
     '.rp-ok{font-size:13px;min-height:1.2em}@media print{.rp-btn{display:none}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
+  // texts follow <html lang> (Swedish when the page is in Swedish, else English); the report itself stays in English
+  var L = {
+    en: { btn: '⚑ Found a mistake?', aria: 'Report a mistake on this page', h: 'Found a mistake?', p: 'Thank you! What is wrong? One sentence is enough. The page address is added automatically.',
+      ph: 'e.g. step 2: the arrow should start at the lone pair on O', mail: 'Send by e-mail', copy: 'Copy text', gh: 'GitHub issue', x: 'Close',
+      noMail: 'If no e-mail program opened, use "Copy text" and send it to ', copied: 'Copied. Paste it into an e-mail to ', sel: 'Select all and copy, then send to ' },
+    sv: { btn: '⚑ Hittat ett fel?', aria: 'Rapportera ett fel på sidan', h: 'Hittat ett fel?', p: 'Tack! Vad är fel? En mening räcker. Sidans adress läggs till automatiskt.',
+      ph: 't.ex. steg 2: pilen ska börja vid det fria paret på O', mail: 'Skicka med e-post', copy: 'Kopiera text', gh: 'GitHub-ärende', x: 'Stäng',
+      noMail: 'Om inget e-postprogram öppnades: välj "Kopiera text" och skicka till ', copied: 'Kopierat. Klistra in i ett mejl till ', sel: 'Markera allt och kopiera, skicka sedan till ' }
+  };
+  function tr() { return L[(document.documentElement.lang || 'en').slice(0, 2)] || L.en; }
+
   function info(text) {
     var ctx = '';
     try { if (typeof window.reportContext === 'function') ctx = window.reportContext() || ''; } catch (e) { /* ignore */ }
@@ -31,22 +42,23 @@
 
   function open() {
     var d = document.createElement('dialog'); d.className = 'rp-dlg'; d.setAttribute('aria-labelledby', 'rp-h');
-    d.innerHTML = '<h2 id="rp-h">Found a mistake?</h2><p>Thank you! What is wrong? One sentence is enough. The page address is added automatically.</p>' +
-      '<textarea id="rp-t" placeholder="e.g. step 2: the arrow should start at the lone pair on O"></textarea>' +
-      '<div class="rp-row"><button type="button" class="rp-main" id="rp-mail">Send by e-mail</button><button type="button" id="rp-copy">Copy text</button>' +
-      '<a id="rp-gh" target="_blank" rel="noopener">GitHub issue</a><button type="button" id="rp-x">Close</button></div><p class="rp-ok" id="rp-ok" aria-live="polite"></p>';
+    var T = tr();
+    d.innerHTML = '<h2 id="rp-h">' + T.h + '</h2><p>' + T.p + '</p>' +
+      '<textarea id="rp-t" placeholder="' + T.ph + '"></textarea>' +
+      '<div class="rp-row"><button type="button" class="rp-main" id="rp-mail">' + T.mail + '</button><button type="button" id="rp-copy">' + T.copy + '</button>' +
+      '<a id="rp-gh" target="_blank" rel="noopener">' + T.gh + '</a><button type="button" id="rp-x">' + T.x + '</button></div><p class="rp-ok" id="rp-ok" aria-live="polite"></p>';
     document.body.appendChild(d);
     var t = d.querySelector('#rp-t'), ok = d.querySelector('#rp-ok');
     var title = function () { return 'Mistake: ' + document.title.slice(0, 80); };
     d.querySelector('#rp-mail').onclick = function () {
       location.href = 'mailto:' + TO + '?subject=' + encodeURIComponent(title()) + '&body=' + encodeURIComponent(info(t.value));
-      ok.textContent = 'If no e-mail program opened, use "Copy text" and send it to ' + TO + '.';
+      ok.textContent = T.noMail + TO + '.';
     };
     d.querySelector('#rp-copy').onclick = function () {
       var s = info(t.value);
       (navigator.clipboard ? navigator.clipboard.writeText(s) : Promise.reject()).then(
-        function () { ok.textContent = 'Copied. Paste it into an e-mail to ' + TO + '.'; },
-        function () { t.value = s; t.select(); ok.textContent = 'Select all and copy, then send to ' + TO + '.'; });
+        function () { ok.textContent = T.copied + TO + '.'; },
+        function () { t.value = s; t.select(); ok.textContent = T.sel + TO + '.'; });
     };
     var gh = d.querySelector('#rp-gh');
     gh.onmouseenter = gh.onfocus = function () {
@@ -60,9 +72,10 @@
 
   function add() {
     if (document.querySelector('.rp-btn')) return;
-    var b = document.createElement('button'); b.type = 'button'; b.className = 'rp-btn'; b.textContent = '⚑ Found a mistake?';
-    b.setAttribute('aria-label', 'Report a mistake on this page'); b.onclick = open;
-    document.body.appendChild(b);
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'rp-btn'; b.onclick = open;
+    var label = function () { var T = tr(); b.textContent = T.btn; b.setAttribute('aria-label', T.aria); };
+    label(); document.body.appendChild(b);
+    if (window.MutationObserver) new MutationObserver(label).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add); else add();
 })();

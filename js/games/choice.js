@@ -4,7 +4,7 @@ import { picture } from '../chem/scene.js';
 import { el, button, shuffle } from '../core/dom.js';
 import { t } from '../strings.js';
 
-/** spec: {kicker, prompt, big?, pic? (scene), cond?, options: [{text?, scene?, ok, say?, name?}], explain?} */
+/** spec: {kicker, prompt, big?, pic? (scene), cond?, options: [{text?, scene?, ok, say?, name?}], explain?, link?, after? (scene shown with the feedback)} */
 export function runChoice(host, spec) {
   return new Promise(resolve => {
     host.replaceChildren();
@@ -45,6 +45,7 @@ export function runChoice(host, spec) {
       if (spec.explain) parts.push(spec.explain);
       if (spec.link) { const a = el('a', 'textlink', ' ' + t('openMech')); a.href = spec.link; a.target = '_blank'; parts.push(a); }
       fb.replaceChildren(el('p', ok ? 'ok' : 'bad', ...parts));
+      if (spec.after) { const p = el('div', 'stage-mol small'); fb.append(p); picture(p, spec.after); }   // e.g. the reagent's structure
       const over = !ok && c === 3;
       if (over) fb.append(el('p', 'meta', t('overconfident')));
       const go = button(t('continue'), 'btn primary', () => resolve({ correct: ok, conf: c, overconfident: over }));

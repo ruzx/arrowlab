@@ -11,7 +11,7 @@
     {"id": "shift", "name": "1,2-Shift", "short": "Rearrangement", "text": "A group moves with its bonding pair to the neighbouring atom, which is electron-poor."},
     {"id": "peri", "name": "Cyclic electron flow", "short": "Pericyclic", "text": "Several pairs move at once in a ring; no charges appear (Diels–Alder and other pericyclic reactions)."}
   ],
-  "order": ["acid_base", "sn2", "sn1", "e2", "e1", "hbr_add", "hydration", "br2_add", "hydroboration", "epoxide_base",
+  "order": ["acid_base", "sn2", "finkelstein", "williamson", "sn1", "e2", "e1", "hbr_add", "hydration", "br2_add", "hydroboration", "epoxide_base",
             "cyanohydrin", "hydride", "grignard", "acetal", "imine", "saponification", "fischer", "ester_acid", "amide",
-            "aldol", "claisen", "michael", "wittig", "diels_alder", "eas_nitration", "eas_bromination", "friedel_crafts"]
+            "aldol", "claisen", "michael", "wittig", "diels_alder", "eas_nitration", "eas_bromination", "friedel_crafts", "appel"]
 }

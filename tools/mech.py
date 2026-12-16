@@ -28,7 +28,7 @@ except ImportError:
 
 rdDepictor.SetPreferCoordGen(True)
 
-VAL = dict(H=1, B=3, C=4, N=5, O=6, F=7, Si=4, P=5, S=6, Cl=7, Br=7, I=7, Li=1, Na=1, K=1, Mg=2, Al=3, Zn=2, Fe=3, Cu=1, Pd=0, Os=8)
+VAL = dict(H=1, B=3, C=4, N=5, O=6, F=7, Si=4, P=5, S=6, Cl=7, Br=7, I=7, Li=1, Na=1, K=1, Mg=2, Al=3, Zn=2, Fe=3, Cu=1, Pd=0, Os=8, Cr=6, Mn=7)
 OCTET = {"H": 2, "B": 8, "C": 8, "N": 8, "O": 8, "F": 8}
 SCALE = 1.0
 
@@ -82,8 +82,8 @@ def graph(m, where, groups):
         if v is None:
             raise Problem(f"{where}: element {a['el']} is not in the valence table in tools/mech.py")
         n = v - a["c"] - sum(o for (p, q), o in bonds.items() if k in (p, q)) - a["h"]
-        if a["el"] in ("Fe", "Pd", "Cu", "Os"):
-            n = max(0, n)
+        if a["el"] in ("Fe", "Pd", "Cu", "Os", "Cr", "Mn"):              # metals: no lone pairs drawn
+            n = 0
         if n < 0 or n % 2:
             raise Problem(f"{where}: atom {a['el']}{k} has {n} non-bonding electrons (charge or H count wrong?)")
         a["lp"] = n // 2
@@ -269,7 +269,7 @@ def wedges(m, xy):
     """wedge/hash bonds for stereocentres, using our coordinates"""
     conf = Chem.Conformer(m.GetNumAtoms())
     for a in m.GetAtoms():
-        x, y = xy[a.GetAtomMapNum()]
+        x, y = xy.get(a.GetAtomMapNum(), (0, 0))
         conf.SetAtomPosition(a.GetIdx(), (x, -y, 0))
     mm = Chem.Mol(m); mm.RemoveAllConformers(); cid = mm.AddConformer(conf, assignId=True)
     Chem.WedgeMolBonds(mm, mm.GetConformer(cid))
@@ -281,9 +281,123 @@ def wedges(m, xy):
     return out
 
 
-def layout(src, mols):
+def vfrags(m, vis):
+    """the molecules (sets of map numbers) of structure m that are drawn"""
+    at, bo = graph(m, "layout", {})
+    return [fr for fr in fragments(at, bo) if fr <= vis]
+
+
+def arrow_atoms(sp):
+    """every atom an arrow of this step touches: right answers, alternatives and wrong arrows"""
+    out = set()
+    for arrows in [sp["arrows"]] + sp.get("also", []) + [w["arrows"] for w in sp.get("wrong", [])]:
+        for ar in arrows:
+            for k in ("s", "d", "to"):
+                out |= {v for v in ar.get(k, [])[1:] if isinstance(v, int)}
+    return out
+
+
+def visible(src, G, steps):
+    """Which molecules each picture shows. A molecule is drawn when an arrow of this step or the step before touches
+    it (it reacts now, or it was just made), and the main (largest) molecule is always drawn. Spectators and
+    by-products wait off screen, so the player never has to guess which of two waters reacts. The last picture shows
+    every product, each kind once. "show": "all" on a structure turns this off for it."""
+    n, out = len(G), []
+    for i in range(n):
+        at, bo = G[i]
+        frs = fragments(at, bo)
+        if len(frs) == 1 or src["states"][i].get("show") == "all":
+            out.append(set(at)); continue
+        last = i == n - 1
+        now = arrow_atoms(steps[i]) if not last else arrow_atoms(steps[i - 1])
+        before = arrow_atoms(steps[i - 1]) if i and not last else set(at)
+        big = max(frs, key=len)
+        show = [fr for fr in frs if fr is big or fr & now]
+        sig = lambda fr: sorted((at[k]["el"], at[k]["h"], at[k]["c"]) for k in fr)
+        for fr in frs:                                  # just made in the step before (in the last picture: everything),
+            if fr & before and not any(fr is f for f in show) and all(sig(fr) != sig(f) for f in show):
+                show.append(fr)                         # unless the same molecule is already there
+        out.append(set().union(*show))
+    return out
+
+
+def near_partners(st, sp, m, xy, vis, P):
+    """A molecule that forms a bond to another molecule in this step is moved next to it: the atom that bonds sits
+    two bond lengths from its partner, turned to face it, so the arrow is short and does not cross the picture.
+    Molecules with a pinned atom stay where the author put them; the smaller molecule moves."""
+    frs = vfrags(m, vis)
+    of = {k: fr for fr in frs for k in fr}
+    pinned = {int(k) for k in (st.get("pin") or {})}
+    fixed = [fr for fr in frs if fr & pinned]
+    turned = []
+    nb = {k: [] for k in xy}
+    at, bo = graph(m, "layout", {})
+    for (p, q) in bo:
+        if p in xy and q in xy: nb[p].append(q); nb[q].append(p)
+    def opendir(k, fr, fallback):
+        sx = sum((xy[k][0] - xy[j][0]) / (math.dist(xy[k], xy[j]) or 1) for j in nb[k])
+        sy = sum((xy[k][1] - xy[j][1]) / (math.dist(xy[k], xy[j]) or 1) for j in nb[k])
+        if math.hypot(sx, sy) > 0.3: return sx, sy
+        cx = sum(xy[j][0] for j in fr) / len(fr); cy = sum(xy[j][1] for j in fr) / len(fr)
+        if len(fr) > 2 and math.hypot(xy[k][0] - cx, xy[k][1] - cy) > 0.3: return xy[k][0] - cx, xy[k][1] - cy
+        return fallback
+    for ar in sp["arrows"]:
+        if ar["d"][0] != "b": continue
+        x, y = ar["d"][1], ar["d"][2]
+        if x not in of or y not in of or of[x] is of[y]: continue
+        A, B = of[x], of[y]
+        ca, cb = any(A is f for f in fixed), any(B is f for f in fixed)
+        for (u, U, w) in ((x, A, y), (y, B, x)):       # a molecule pinned by its reacting atom alone: turn it about that atom
+            if len(U) > 1 and U & pinned == {u} and not any(U is f for f in turned):
+                fx, fy = xy[w][0] - xy[u][0], xy[w][1] - xy[u][1]
+                ux, uy = opendir(u, U, (fx, fy))
+                t = math.atan2(fy, fx) - math.atan2(uy, ux)
+                c, s_ = math.cos(t), math.sin(t)
+                ox, oy = xy[u]
+                for k in U:
+                    px, py = xy[k][0] - ox, xy[k][1] - oy
+                    xy[k] = [ox + px * c - py * s_, oy + px * s_ + py * c]
+                turned.append(U)
+        if ca and cb: continue
+        if not ca and not cb and len(A) > len(B): x, y, A, B = y, x, B, A
+        elif ca: x, y, A, B = y, x, B, A
+        # A (atom x) moves next to B (atom y)
+        if math.dist(xy[x], xy[y]) <= P: fixed.append(A); continue
+        dx, dy = opendir(y, B, (xy[x][0] - xy[y][0], xy[x][1] - xy[y][1]))
+        d = math.hypot(dx, dy) or 1; dx, dy = dx / d, dy / d
+        tx, ty = xy[y][0] + dx * P, xy[y][1] + dy * P
+        ux, uy = opendir(x, A, (-dx, -dy))
+        t = (math.atan2(-dy, -dx) - math.atan2(uy, ux)) if len(A) > 1 else 0
+        c, s_ = math.cos(t), math.sin(t)
+        ox, oy = xy[x]
+        for k in A:
+            px, py = xy[k][0] - ox, xy[k][1] - oy
+            xy[k] = [tx + px * c - py * s_, ty + px * s_ + py * c]
+        fixed.append(A)
+    return xy
+
+
+def gather(st, m, xy, vis, most=2.3, to=1.9):
+    """A molecule more than `most` bond lengths from every other one slides toward its nearest neighbour until the gap
+    is `to`, so nothing floats in a far corner (a pinned molecule stays)."""
+    frs = vfrags(m, vis)
+    pinned = {int(k) for k in (st.get("pin") or {})}
+    for _ in range(3):
+        for A in sorted(frs, key=len):
+            if A & pinned or len(frs) < 2: continue
+            best = min(((math.dist(xy[a], xy[b]), a, b) for B in frs if B is not A for a in A for b in B), default=None)
+            if not best or best[0] <= most: continue
+            d, a, b = best
+            k = (d - to) / d
+            vx, vy = (xy[b][0] - xy[a][0]) * k, (xy[b][1] - xy[a][1]) * k
+            for q in A: xy[q] = [xy[q][0] + vx, xy[q][1] + vy]
+    return xy
+
+
+def layout(src, mols, vis=None, steps=None):
     n = len(mols)
-    raw = [coords(m) for m in mols]
+    vis = vis or [set(coords(m)) for m in mols]
+    raw = [{k: v for k, v in coords(m).items() if k in vis[i]} for i, m in enumerate(mols)]
     final = [None] * n
     for i in range(n):
         st = src["states"][i]
@@ -294,7 +408,7 @@ def layout(src, mols):
         if prev:                                           # every molecule stays where its atoms were one step before
             at, bo = graph(mols[i], "layout", {})
             new = {}
-            for fr in fragments(at, bo):
+            for fr in vfrags(mols[i], vis[i]):
                 common = [k for k in fr if k in prev]
                 if common:
                     f = kabsch([xy[k] for k in common], [prev[k] for k in common])
@@ -302,12 +416,12 @@ def layout(src, mols):
             if new:
                 right = max(v[0] for v in new.values()) + 1.5
                 nb = graph(mols[i + 1], "layout", {})[1] if i + 1 < n else {}
-                for fr in fragments(at, bo):              # a molecule that just arrived: next to the atom it will bond to, else to the right
+                for fr in vfrags(mols[i], vis[i]):        # a molecule that just arrived: next to the atom it will bond to, else to the right
                     if not any(k in new for k in fr):
                         link = next(((a, b) for (a, b) in nb for a, b in ((a, b), (b, a)) if a in fr and b in new and b not in fr), None)
                         if link:
                             a, b = link
-                            host = next(f for f in fragments(at, bo) if b in f)
+                            host = next(f for f in vfrags(mols[i], vis[i]) if b in f)
                             cx = sum(new[k][0] for k in host) / len(host); cy = sum(new[k][1] for k in host) / len(host)
                             vx, vy = new[b][0] - cx, new[b][1] - cy; d = math.hypot(vx, vy) or 1
                             tx, ty = new[b][0] + vx / d * 1.8, new[b][1] + vy / d * 1.8      # where the arriving atom goes
@@ -324,7 +438,10 @@ def layout(src, mols):
                         right = max(new[k][0] for k in fr) + 1.5
                 xy = new
         xy = pin(src["states"][i], mols[i], xy)
-        xy = separate(src["states"][i], mols[i], xy)
+        if steps and i < n - 1:
+            xy = near_partners(src["states"][i], steps[i], mols[i], xy, vis[i], 2.0)
+        xy = gather(src["states"][i], mols[i], xy, vis[i])
+        xy = separate(src["states"][i], mols[i], xy, vis=vis[i])
         final[i] = xy
     for i in range(n - 1, -1, -1):                     # "layout": "next" = draw atoms where they will be in the next structure
         if src["states"][i].get("layout") == "next":
@@ -332,16 +449,15 @@ def layout(src, mols):
             m = mols[i]
             cmap = {a.GetIdx(): Point2D(nxt[a.GetAtomMapNum()][0], -nxt[a.GetAtomMapNum()][1]) for a in m.GetAtoms() if a.GetAtomMapNum() in nxt}
             rdDepictor.Compute2DCoords(m, coordMap=cmap)
-            final[i] = coords_noreset(m)
+            final[i] = {k: v for k, v in coords_noreset(m).items() if k in vis[i]}
     for i in range(n):
         for k, (dx, dy) in (src["states"][i].get("move") or {}).items():   # shift one molecule: "move": {"5": [1.2, 0]}
-            st_atoms, st_bonds = graph(mols[i], "move", {})
-            fr = next(f for f in fragments(st_atoms, st_bonds) if int(k) in f)
+            fr = next((f for f in vfrags(mols[i], vis[i]) if int(k) in f), ())
             for a in fr:
                 final[i][a] = [final[i][a][0] + dx, final[i][a][1] + dy]
         for k, deg in (src["states"][i].get("rotate") or {}).items():       # rotate one molecule about its centre
-            st_atoms, st_bonds = graph(mols[i], "rotate", {})
-            fr = next(f for f in fragments(st_atoms, st_bonds) if int(k) in f)
+            fr = next((f for f in vfrags(mols[i], vis[i]) if int(k) in f), ())
+            if not fr: continue
             cx = sum(final[i][a][0] for a in fr) / len(fr); cy = sum(final[i][a][1] for a in fr) / len(fr)
             t = math.radians(deg)
             for a in fr:
@@ -359,8 +475,8 @@ def pin(st, m, xy):
     atoms, bonds = graph(m, "pin", {})
     xy = dict(xy)
     for fr in fragments(atoms, bonds):
-        ks = [int(k) for k in P if int(k) in fr]
-        if not ks:
+        ks = [int(k) for k in P if int(k) in fr and int(k) in xy]
+        if not ks or not fr <= set(xy):
             continue
         if len(ks) == 1:
             k = ks[0]; dx, dy = P[str(k)][0] - xy[k][0], P[str(k)][1] - xy[k][1]
@@ -399,12 +515,12 @@ def _gap(A, B, xy, bonds):
     return best, pair
 
 
-def separate(st, m, xy, need=1.15, want=1.4):
+def separate(st, m, xy, need=1.15, want=1.4, vis=None):
     """Molecules that RDKit or the alignment put on top of each other are pushed apart (a pinned molecule stays put;
     otherwise the smaller one moves). Atoms closer than `need` (bond length 1) count as overlapping; reacting
     partners that you pinned close on purpose are left alone: a molecule with two or more pinned atoms is never moved."""
     atoms, bonds = graph(m, "separate", {})
-    frs = sorted(fragments(atoms, bonds), key=len)
+    frs = sorted((f for f in fragments(atoms, bonds) if f <= set(xy)), key=len)
     pinned = {int(k) for k in (st.get("pin") or {})}
     xy = {k: list(v) for k, v in xy.items()}
     for _ in range(300):
@@ -528,10 +644,20 @@ def build_one(path):
         if not st["pattern"]:
             warnings.append(f"{where}: no pattern")
         steps.append(st)
-    xy = layout(src, mols)
+    vis = visible(src, G, steps)
+    xy = layout(src, mols, vis, steps)
     states = []
     for i, st in enumerate(src["states"]):
-        sc = scene(mols[i], *G[i], xy[i], groups)
+        at, bo = G[i]
+        sc = scene(mols[i], {k: v for k, v in at.items() if k in vis[i]}, {k: v for k, v in bo.items() if k[0] in vis[i]}, xy[i], groups)
+        if i < len(steps):                               # each reacting lone pair is drawn on the side facing its partner
+            face = {}
+            for ar in steps[i]["arrows"]:
+                if ar["s"][0] == "lp":
+                    a = ar["s"][1]
+                    t = ar["to"][1] if ar["to"][0] == "atom" and ar["to"][1] != a else next(v for v in ar["d"][1:] if v != a)
+                    if t in vis[i]: face.setdefault(str(a), t)
+            if face: sc["face"] = face
         sc["label"] = st.get("label", "")
         if st.get("conditions"): sc["conditions"] = st["conditions"]
         states.append(sc)
@@ -620,10 +746,20 @@ def build_reagents():
         if nm.get("mech") and nm["mech"] not in mech_ids: bad.append(f"name reaction {nm['id']}: no mechanism {nm['mech']}")
         if "n:" + nm["id"] in ids: bad.append(f"name reaction id {nm['id']} used twice")
         ids.add("n:" + nm["id"])
+    pics = {}
+    for r in R["reagents"]:                               # "smiles": the reagent's structure, drawn in the reagent games
+        if r.get("smiles"):
+            try:
+                pics[r["id"]] = small(r["smiles"], f"reagent {r['id']}", r.get("groups"))
+                r["pic"] = 1
+            except Problem as e:
+                bad.append(str(e))
+        r.pop("smiles", None); r.pop("groups", None)
     if bad:
         sys.exit("reagents.json:\n  " + "\n  ".join(bad))
     json.dump(R, open(os.path.join(OUT, "reagents.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-    print(f"wrote data/reagents.json ({len(R['reagents'])} reagents, {len(R.get('questions', []))} extra questions, {len(R.get('names', []))} name reactions)")
+    json.dump(pics, open(os.path.join(OUT, "reagent-pics.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))   # loaded only when a reagent question needs it
+    print(f"wrote data/reagents.json ({len(R['reagents'])} reagents, {len(R.get('questions', []))} extra questions, {len(R.get('names', []))} name reactions, {len(pics)} structures)")
 
 
 def build_pka():

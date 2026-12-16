@@ -1,5 +1,8 @@
-// All interface text in one place, so the site can be translated (copy this object, e.g. sv, and switch in t()).
-// Chemistry content (mechanisms, reagents) lives in data/ and src/.
+// All interface text in one place. English is here; every other language is a file js/i18n/<code>.js with the same
+// keys (a missing key falls back to English), loaded only when that language is chosen, so English pages stay light.
+// To add a language: copy js/i18n/sv.js, translate, and add it to LANGS below.
+// Chemistry content (mechanisms, reagents) lives in data/ and src/ and is in English for now.
+export const LANGS = { en: 'English', sv: 'Svenska' };
 export const STRINGS = {
   en: {
     appName: 'Arrow Lab',
@@ -39,6 +42,13 @@ export const STRINGS = {
     orderRight: 'Right order.', orderWrong: 'Here is the right order:',
     spotQ: 'Spot the mistake', spotHelp: 'One step of this worked example has a wrong arrow. Which step?', spotRight: 'Found it.', spotWrong: 'The mistake is in step {k}.',
     namesGroup: 'Name reactions', pkaGroup: 'pKa',
+    reagentSee: 'Know it by its structure', reagentSeeQ: 'Which reagent is this?', thatIs: 'That is {x}.',
+    // home page and settings dialog (index.html, play.html)
+    pageHome: 'Arrow Lab · practise organic mechanisms', pagePlay: 'Arrow Lab · practice',
+    mapH: 'Your map', mapText: 'Mechanisms grouped by how the electrons move. Tap one to see it as a worked example; the dots fill as you practise over several days.',
+    reagentsH: 'Reagents, name reactions and pKa', otherSites: 'Animated mechanisms', mainSite: 'Main site',
+    sLang: 'Language', sLangAuto: 'Same as this device', min: '{n} min', sResetBtn: 'Reset', notProgress: 'Not a progress file',
+
     // feedback for wrong arrows
     feedback: {
       noElectrons: 'Arrows start where the electrons are: a lone pair or a bond. This atom has no lone pair to give (an H⁺ or a cation never starts an arrow).',
@@ -65,8 +75,27 @@ export const STRINGS = {
     about: 'Practice mixes mechanisms, reagents and predictions. What you find hard comes back sooner, and what you know comes back later. Progress stays in this browser.'
   }
 };
-let lang = 'en';
-export function t(key, vars = {}) {
-  const v = key.split('.').reduce((o, k) => (o ? o[k] : undefined), STRINGS[lang]) ?? key;
+function pickLang() {                    // the setting, else the browser's language, else English
+  let want = 'auto';
+  try { want = JSON.parse(localStorage.getItem('arrowlab:settings') || '{}').lang || 'auto'; } catch { /* private mode */ }
+  if (want !== 'auto') return LANGS[want] ? want : 'en';
+  for (const l of navigator.languages || [navigator.language || 'en']) { const c = String(l).slice(0, 2).toLowerCase(); if (LANGS[c]) return c; }
+  return 'en';
+}
+export const lang = pickLang();
+if (lang !== 'en') {
+  try { STRINGS[lang] = (await import(`./i18n/${lang}.js`)).default; } catch { /* offline and not cached: English */ }
+}
+const look = (L, key) => key.split('.').reduce((o, k) => (o ? o[k] : undefined), STRINGS[L]);
+/** t('key', {vars}, fallback): text in the chosen language, else English, else fallback, else the key */
+export function t(key, vars = {}, fallback) {
+  const v = look(lang, key) ?? look('en', key) ?? fallback ?? key;
   return String(v).replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
+}
+/** fill elements marked data-t="key" (text), data-t-aria="key" (aria-label), data-t-title="key" (page title) */
+export function applyStrings(root = document) {
+  document.documentElement.lang = lang;
+  root.querySelectorAll('[data-t]').forEach(e => { e.textContent = t(e.dataset.t); });
+  root.querySelectorAll('[data-t-aria]').forEach(e => { e.setAttribute('aria-label', t(e.dataset.tAria)); });
+  const tt = document.querySelector('[data-t-title]'); if (tt) document.title = t(tt.dataset.tTitle);
 }

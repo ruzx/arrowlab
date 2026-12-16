@@ -47,6 +47,7 @@ export class Scene {
   draw() {
     const d = this.data;
     for (const a of d.atoms) this.pos.set(a.i, [a.x * S, a.y * S]);
+    this.face = new Map(Object.entries(d.face || {}).map(([k, v]) => [+k, v]));
     const xs = d.atoms.map(a => a.x * S), ys = d.atoms.map(a => a.y * S);
     const pad = this.opts.compact ? 26 : 44;
     const box = [Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) - Math.min(...xs) + 2 * pad, Math.max(...ys) - Math.min(...ys) + 2 * pad];
@@ -94,7 +95,8 @@ export class Scene {
   trim(i, toward) {                 // start a bond line outside an atom label
     const p = this.pos.get(i), a = this.atoms.get(i);
     if (!a._lab) return p;
-    return add(p, mul(unit(sub(toward, p)), 10));
+    const u = unit(sub(toward, p)), hw = a._lab.length > 1 ? 6.3 * a._lab.length : 9, hh = u[1] > 0 ? 13 : 10;   // stop at the edge of the letters (Mg, Br, H₃B)
+    return add(p, mul(u, 1 / Math.hypot(u[0] / hw, u[1] / hh)));
   }
 
   drawBond(b) {
@@ -137,14 +139,19 @@ export class Scene {
     const p = this.pos.get(a.i);
     const used = [...taken, ...this.nb.get(a.i).map(j => Math.atan2(this.pos.get(j)[1] - p[1], this.pos.get(j)[0] - p[0]))];
     const clear = ang => (used.length ? Math.min(...used.map(x => angDiff(x, ang))) : Math.PI);
-    const pick = (cands, k) => cands.map((ang, o) => ({ ang, sc: clear(ang) - o * 1e-3 }))
-      .filter(c => c.sc > 0.6).sort((x, y) => y.sc - x.sc).slice(0, k).map(c => c.ang);
-    const out = pick([-Math.PI / 2, Math.PI / 2, 0, Math.PI], n);
-    if (out.length < n) {
-      const diag = [Math.PI / 4, 3 * Math.PI / 4, -3 * Math.PI / 4, -Math.PI / 4].filter(d => !(supCharge && d === -Math.PI / 4));
-      used.push(...out);
-      out.push(...pick(diag, n - out.length));
-    }
+    const f = this.face.get(a.i), fq = f != null && this.pos.get(f);     // the pair that reacts faces its partner
+    const fAng = fq ? Math.atan2(fq[1] - p[1], fq[0] - p[0]) : null;
+    const out = [];
+    const ok = ang => clear(ang) > 0.6 && out.every(x => angDiff(x, ang) > 1.1);
+    const pickOne = (cands, bonus = () => 0) => {
+      const c = cands.filter(ok).map((ang, o) => ({ ang, sc: clear(ang) - o * 1e-3 + bonus(ang) })).sort((x, y) => y.sc - x.sc)[0];
+      if (c) out.push(c.ang);
+      return !!c;
+    };
+    const card = [-Math.PI / 2, Math.PI / 2, 0, Math.PI];
+    const diag = [Math.PI / 4, 3 * Math.PI / 4, -3 * Math.PI / 4, -Math.PI / 4].filter(d => !(supCharge && d === -Math.PI / 4));
+    if (fAng != null && n) pickOne([...card, ...diag], ang => 0.9 * Math.cos(angDiff(ang, fAng)) - (card.includes(ang) ? 0 : 0.15));
+    while (out.length < n && (pickOne(card) || pickOne(diag)));
     if (out.length < n) out.push(...this.freeAngles(a, n - out.length, [...used, ...out]));
     return out;
   }
@@ -221,11 +228,16 @@ export class Scene {
       }
     }
     let cAng = null;
-    if (showC && !supCharge) { [cAng] = this.freeAngles(a, 1, taken, -Math.PI / 4); taken.push(cAng); }
+    // a circled charge on a labelled atom goes in after the lone pairs, into the widest gap between them, so the
+    // pairs keep their textbook top / bottom / side places (O⁻ with three pairs no longer squeezes two together)
+    const chargeLast = showC && !supCharge && a._lab;
+    if (showC && !supCharge && !chargeLast) { [cAng] = this.freeAngles(a, 1, taken, -Math.PI / 4); taken.push(cAng); }
     const lps = [];
+    let lpAngs = [];
     if (this.opts.showLp && a.lp) {
       const angs = a._lab ? this.lpSlots(a, a.lp, cAng == null ? hTaken : [...hTaken, cAng], supCharge)
                           : this.freeAngles(a, a.lp, taken, -Math.PI / 2, true);
+      lpAngs = angs;
       for (const ang of angs) {
         const hw = a._lab ? (a._lab.length > 1 && !a.lab ? 10.5 : a.lab ? 4.5 * a.lab.length : 5.5) : 0;
         const u = [Math.cos(ang), Math.sin(ang)];
@@ -237,8 +249,9 @@ export class Scene {
       }
     }
     this.lpPos.set(a.i, lps);
+    if (chargeLast) [cAng] = this.freeAngles(a, 1, [...taken, ...lpAngs], -Math.PI / 4);
     if (cAng != null) {
-      const r = a._lab ? 18 : 12, c = add(p, [Math.cos(cAng) * r, Math.sin(cAng) * r]);
+      const r = a._lab ? 19 : 12, c = add(p, [Math.cos(cAng) * r, Math.sin(cAng) * r]);
       const cg = mk('g', { class: 'charge', 'data-i': a.i }, g);
       mk('circle', { cx: c[0], cy: c[1], r: 5.6 }, cg);
       mk('line', { x1: c[0] - 3, y1: c[1], x2: c[0] + 3, y2: c[1] }, cg);
@@ -272,6 +285,48 @@ export class Scene {
     return pts;
   }
 
+  crossings(pts, ends) {                   // bonds (not the arrow's own) and earlier arrows that this arc crosses
+    const X = (p1, p2, q1, q2) => {
+      const o = (a, b, c) => Math.sign((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]));
+      return o(p1, p2, q1) * o(p1, p2, q2) < 0 && o(q1, q2, p1) * o(q1, q2, p2) < 0;
+    };
+    const mid = pts.slice(3, -3);
+    let n = 0;
+    for (const b of this.data.bonds) {
+      if (ends.includes(b.a) && ends.includes(b.b)) continue;
+      const P = this.pos.get(b.a), Q = this.pos.get(b.b);
+      for (let k = 1; k < mid.length; k++) if (X(mid[k - 1], mid[k], P, Q)) { n += 1; break; }
+    }
+    let near = Infinity;
+    for (const o of this._drawn || []) {
+      const om = o.slice(3, -3);
+      let hit = false;
+      for (let k = 1; k < mid.length && !hit; k++) for (let j = 1; j < om.length && !hit; j++) if (X(mid[k - 1], mid[k], om[j - 1], om[j])) hit = true;
+      if (hit) n += 1.5;
+      for (let k = 0; k < mid.length; k += 2) for (let j = 0; j < om.length; j += 2) near = Math.min(near, len(sub(mid[k], om[j])));
+    }
+    return { n, near };
+  }
+
+  labelBoxes() {                           // where the letters of each label are (after the SVG is on the page)
+    if (this._boxes) return this._boxes;
+    const out = [];
+    this.svg.querySelectorAll('text.lab').forEach(t => {
+      try { const b = t.getBBox(); if (b.width) out.push({ i: +t.parentNode.dataset.i, x: b.x, y: b.y, w: b.width, h: b.height }); } catch (e) { /* not rendered */ }
+    });
+    return (this._boxes = out);
+  }
+
+  inLabel(p, m = 1, only) {
+    return this.labelBoxes().some(b => (only == null || b.i === only) && p[0] > b.x - m && p[0] < b.x + b.w + m && p[1] > b.y - m && p[1] < b.y + b.h + m);
+  }
+
+  score(pts, skip, ends) {                 // higher is better: clear of atoms and lone pairs, no crossings, not through letters
+    const c = this.crossings(pts, ends);
+    const inText = pts.slice(2).filter(p => this.inLabel(p)).length;
+    return Math.min(this.clearance(pts, skip), 12) - 14 * c.n - (c.near < 8 ? (8 - c.near) * 1.5 : 0) - 3 * inText;
+  }
+
   clearance(pts, skip) {                   // how far the middle of an arc stays from atoms, lone pairs and bonds
     let m = Infinity;
     const obs = this.obstacles().filter(o => !skip.some(s => len(sub(o.p, s)) < 1));
@@ -288,10 +343,12 @@ export class Scene {
       const A = P(at), B = P(other), mid = mul(add(A, B), 0.5), u = unit(sub(A, B));
       return best([1, -1].map(sg => {
         const n = mul([u[1], -u[0]], sg);
-        const tail = add(mid, mul(n, 3)), head = add(add(A, mul(n, lab(at) ? 15 : 8)), mul(u, 4));
+        const a = this.atoms.get(at), txt = a._lab ? a._lab.length + (a.h && !a.lab && a.el !== 'C' ? 1.5 : 0) + (a.c ? 0.6 : 0) : 0;
+        const hw = 5.1 * txt, side = a._lab ? Math.max(15, Math.abs(n[0]) * (hw + 6) + Math.abs(n[1]) * 15) : 8;   // clear of a wide label (OH₂⁺)
+        const tail = add(mid, mul(n, 3)), head = add(add(A, mul(n, side)), mul(u, 4));
         const v = sub(head, tail), left = [v[1], -v[0]];
         const pts = this.arc(tail, head, 150 * ((left[0] * n[0] + left[1] * n[1]) > 0 ? 1 : -1));
-        return { pts, score: this.clearance(pts, []) };
+        return { pts, score: this.score(pts, [], [at, other]) };
       })).pts;
     }
     let tgt, rr, from;
@@ -305,24 +362,29 @@ export class Scene {
     }
     const cands = [];
     for (const sg of [1, -1]) {
-      let tail;
-      if (ar.s[0] === 'lp') {
-        const lps = this.lpPos.get(ar.s[1]) || [];
-        const lp = lps.length ? lps.reduce((b, c) => (len(sub(c, tgt)) < len(sub(b, tgt)) ? c : b)) : P(ar.s[1]);
-        tail = add(lp, mul(unit(sub(lp, P(ar.s[1]))), 2.5));
+      const tails = [];
+      if (ar.s[0] === 'lp') {                // any lone pair may start the arrow; the nearest one is preferred
+        const lps = (this.lpPos.get(ar.s[1]) || []).slice().sort((p, q) => len(sub(p, tgt)) - len(sub(q, tgt)));
+        if (!lps.length) lps.push(P(ar.s[1]));
+        lps.slice(0, 3).forEach((lp, k) => tails.push({ t: add(lp, mul(unit(sub(lp, P(ar.s[1]))), 2.5)), pen: k ? 3 + (len(sub(lp, tgt)) - len(sub(lps[0], tgt))) / 4 : 0 }));
       } else {
         const A = P(ar.s[1]), B = P(ar.s[2]), u = unit(sub(B, A));
-        tail = add(mul(add(A, B), 0.5), mul([u[1], -u[0]], sg * 3));
+        tails.push({ t: add(mul(add(A, B), 0.5), mul([u[1], -u[0]], sg * 3)), pen: 0 });
       }
-      for (const deg of [70 * sg, 100 * sg]) {
+      for (const { t: tail, pen } of tails) for (const deg of [45 * sg, 70 * sg, 100 * sg, 130 * sg]) {
         let head = tgt;
+        const tAtom = d[0] === 'lp' ? d[1] : null;
         for (let k = 0; k < 3; k++) {       // pull the head back from the target along the arc's end direction
           const pts = this.arc(tail, head, deg, 30);
           const dir = unit(sub(pts[pts.length - 1], pts[pts.length - 2]));
-          head = sub(tgt, mul(dir, rr));
+          let r = rr;
+          const lt = tAtom ?? (ar.to && ar.to[0] === 'atom' ? ar.to[1] : null);
+          while (lt != null && r < 40 && this.inLabel(sub(tgt, mul(dir, r)), 3, lt)) r += 2;   // wide labels (OH₂⁺, H₃B⁻)
+          head = sub(tgt, mul(dir, r));
         }
         const pts = this.arc(tail, head, deg);
-        cands.push({ pts, score: this.clearance(pts, [tgt]) - (Math.abs(deg) > 80 ? 4 : 0) });
+        const ends = [ar.s[1], ar.s[2], d[1], d[2]].filter(v => v != null);
+        cands.push({ pts, score: this.score(pts, [tgt], ends) - Math.abs(Math.abs(deg) - 70) / 15 - pen });
       }
     }
     return best(cands).pts;
@@ -330,6 +392,7 @@ export class Scene {
 
   arrow(ar, cls = 'arrow') {
     const pts = this.arrowPoints(ar);
+    if (!cls.includes('bad')) (this._drawn ||= []).push(pts);   // later arrows keep clear of this one
     const g = mk('g', { class: cls }, this.gArrows);
     const tip = pts[pts.length - 1], dir = unit(sub(tip, pts[pts.length - 3]));
     const HL = 12, HW = 5.2, nrm = perp(dir), base = sub(tip, mul(dir, HL));
@@ -339,7 +402,7 @@ export class Scene {
     return { g, path };
   }
 
-  clearArrows(cls) { [...this.gArrows.children].forEach(c => { if (!cls || c.classList.contains(cls)) c.remove(); }); }
+  clearArrows(cls) { [...this.gArrows.children].forEach(c => { if (!cls || c.classList.contains(cls)) c.remove(); }); if (!cls) this._drawn = []; }
 
   mark(t, on = true) {              // highlight a tapped lone pair / bond / atom
     this.svg.querySelectorAll('.sel').forEach(e => e.classList.remove('sel'));
