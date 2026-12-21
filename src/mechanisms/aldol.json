@@ -19,7 +19,7 @@
   "states": [
     {
       "smiles": "[O:2]=[CH:1][CH:3]([H:4])[H:5].[O:12]=[CH:11][CH3:13].[OH-:20]",
-      "label": "two acetaldehydes + hydroxide",
+      "label": "acetaldehyde + hydroxide (a second acetaldehyde waits)",
       "pin": {
         "1": [
           0,

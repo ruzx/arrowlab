@@ -175,5 +175,30 @@
         "say": "Water bonds to the carbocation carbon, the carbon that lost bromide; no rearrangement happens here."
       }
     ]
+  },
+  "evidence": {
+    "question": "Why is SN1 only fast for tertiary halides?",
+    "predict": "If the slow step makes a carbocation, the rate should follow carbocation stability. Methyl, ethyl, isopropyl, tert-butyl bromide: how big is the difference?",
+    "data": [
+      [
+        "CH₃Br",
+        "1"
+      ],
+      [
+        "CH₃CH₂Br",
+        "1.7"
+      ],
+      [
+        "(CH₃)₂CHBr",
+        "45"
+      ],
+      [
+        "(CH₃)₃CBr",
+        "~10⁸"
+      ]
+    ],
+    "detail": "Relative rates of solvolysis in formic acid at 100 °C (a weakly nucleophilic, strongly ionising solvent).",
+    "meaning": "Each extra methyl on the C⁺ speeds ionisation enormously: the slow step forms the carbocation, as SN1 predicts.",
+    "source": "L. C. Bateman, E. D. Hughes, J. Chem. Soc. 1937, 1187 · doi:10.1039/JR9370001187"
   }
 }

@@ -42,6 +42,7 @@ export function runDraw(host, mech, { level = 0 } = {}) {
     new Scene(stage, mech.states[n], {});
     stage.firstChild?.classList.add('fade-in');
     say.replaceChildren(el('p', null, mech.summary || ''), mech.states[n].label ? el('p', 'meta', mech.states[n].label) : '');
+    if (mech.evidence) say.append(evidence(mech.evidence));
     if (mech.path3d) view3d(say, mech.path3d);
     if (mech.video) {                       // the same reaction animated on Arrow by Arrow (same site, /mechanisms/)
       const v = el('a', 'textlink', '▶ ' + t('watchVideo')); v.href = '../mechanisms/' + mech.video + '/';
@@ -152,4 +153,17 @@ export function runDraw(host, mech, { level = 0 } = {}) {
       });
     }
   });
+}
+
+// "How do we know?": a classic experiment behind the mechanism. The student predicts first, then opens the data.
+// Nothing is scored here.
+function evidence(E) {
+  const box = el('details', 'evidence');
+  const data = el('div', 'ev-data');
+  data.hidden = true;
+  const tb = el('table', 'ev-table', ...E.data.map(([a, b]) => el('tr', null, el('td', null, a), el('td', null, b))));
+  data.append(tb, el('p', 'meta small', E.detail), el('p', null, E.meaning), el('p', 'meta small', E.source));
+  const show = button(t('evShow'), 'btn ghost', () => { data.hidden = false; show.remove(); });
+  box.append(el('summary', null, t('evHow') + ' ' + E.question), el('p', null, el('b', null, t('evPredict') + ' '), E.predict), show, data);
+  return box;
 }

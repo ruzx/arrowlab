@@ -123,5 +123,18 @@
         "say": "That is the E2 by-product (hydroxide acting as a base), not the substitution product."
       }
     ]
+  },
+  "evidence": {
+    "question": "Does every single substitution invert the carbon?",
+    "predict": "Swap I for radioactive I⁻ on optically active 2-iodooctane. If each swap inverts one molecule, how much faster than the swap is the optical activity lost?",
+    "data": [
+      [
+        "loss of optical activity ÷ I⁻ exchange",
+        "1.9 ≈ 2"
+      ]
+    ],
+    "detail": "(+)-2-iodooctane + radioactive iodide: racemization 2.62, exchange 1.36 (same units). Hughes et al. 1935.",
+    "meaning": "Factor 2: each exchange inverts one molecule, and an inverted plus an untouched molecule cancel. So every SN2 step is a backside attack.",
+    "source": "E. D. Hughes, F. Juliusburger, S. Masterman, B. Topley, J. Weiss, J. Chem. Soc. 1935, 1525 · doi:10.1039/JR9350001525"
   }
 }

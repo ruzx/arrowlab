@@ -17,7 +17,7 @@
   "states": [
     {
       "smiles": "[CH3:4][C:1](=[O:2])[Cl:5].[CH3:7][N:6]([H:8])[H:9].[CH3:11][NH2:10]",
-      "label": "acetyl chloride + 2 MeNH₂",
+      "label": "acetyl chloride + MeNH₂ (a second MeNH₂ waits)",
       "pin": {
         "1": [
           0,

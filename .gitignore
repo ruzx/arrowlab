@@ -5,9 +5,12 @@ node_modules/
 *.md
 !README.md
 !**/README.md
-.stfolder/syncthing-folder-b25699.txt
 
 # Authoring sources, build tools and tests stay on this computer; only the built site is published
 src/
 tools/
 tests/
+.stfolder/syncthing-folder-b25699.txt
+
+# Ideas and notes from other projects (ideas only, never published)
+ideas/

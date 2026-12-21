@@ -116,5 +116,26 @@
         "say": "There is no water here and ethoxide is the base: elimination, not hydrolysis."
       }
     ]
+  },
+  "evidence": {
+    "question": "Is the C–H bond broken in the slow step?",
+    "predict": "Swap the β-H atoms for deuterium. C–D is harder to break. If C–H breaks in the slow step, elimination should get much slower. What about swapping the H on the Br carbon (α)?",
+    "data": [
+      [
+        "β-D: k(H) ÷ k(D) per H, elimination",
+        "6.7"
+      ],
+      [
+        "α-D: elimination rate",
+        "unchanged"
+      ],
+      [
+        "SN2 side reaction (β-D)",
+        "unchanged"
+      ]
+    ],
+    "detail": "Isopropyl bromide vs (CD₃)₂CHBr and (CH₃)₂CDBr, about 1 M NaOEt in ethanol, 25 °C.",
+    "meaning": "Only the β-H matters, and only for elimination: that C–H breaks in the rate-determining step, together with C–Br. One concerted step (E2).",
+    "source": "V. J. Shiner Jr., Substitution and Elimination Rate Studies on Some Deutero-isopropyl Bromides, J. Am. Chem. Soc. 1952, 74, 5285"
   }
 }

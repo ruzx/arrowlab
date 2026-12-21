@@ -12,7 +12,8 @@ pairs: lone pair -> bond, bond -> lone pair, bond -> bond), recomputes every for
 the next structure you wrote. It also flags carbon/nitrogen/oxygen with more than 8 electrons. So an arrow that is
 missing, backwards or pointing at the wrong atom shows up as a mismatch. See the README section “Adding mechanisms and reagents” for the file format.
 """
-import json, os, sys, glob, math
+import json
+import shutil, os, sys, glob, math
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -312,11 +313,20 @@ def visible(src, G, steps):
         now = arrow_atoms(steps[i]) if not last else arrow_atoms(steps[i - 1])
         before = arrow_atoms(steps[i - 1]) if i and not last else set(at)
         big = max(frs, key=len)
-        show = [fr for fr in frs if fr is big or fr & now]
-        sig = lambda fr: sorted((at[k]["el"], at[k]["h"], at[k]["c"]) for k in fr)
-        for fr in frs:                                  # just made in the step before (in the last picture: everything),
-            if fr & before and not any(fr is f for f in show) and all(sig(fr) != sig(f) for f in show):
-                show.append(fr)                         # unless the same molecule is already there
+        def sig(fr):                                    # the molecular formula and charge: H₂O drawn H–O–H is still water
+            heavy = sorted((at[k]["el"], at[k]["lab"]) for k in fr if at[k]["el"] != "H")
+            return heavy, sum(at[k]["h"] for k in fr) + sum(at[k]["el"] == "H" for k in fr), sum(at[k]["c"] for k in fr)
+        show = [fr for fr in frs if fr & now]
+        if not show or all(sig(big) != sig(f) for f in show) and not any(big is f for f in show):
+            show.append(big)                            # the main molecule, unless a copy of it is already reacting
+        def heavy_bonds(A, B, fr):                      # (all bonds, for a molecule made only of H: H₂ gas)
+            allh = all(at[k]["el"] == "H" for k in fr)
+            return {b for b in B if (b[0] in fr or b[1] in fr) and (allh or all(A.get(k, {}).get("el", "H") != "H" for k in b))}
+        def made(fr):                                   # its heavy-atom bonds changed in the step before: a leaving group
+            return i == 0 or last or heavy_bonds(*G[i - 1], fr) != heavy_bonds(at, bo, fr)   # or a new molecule, not a
+        for fr in frs:                                  # mere proton donor (in the last picture: every product)
+            if fr & before and made(fr) and not any(fr is f for f in show) and all(sig(fr) != sig(f) for f in show):
+                show.append(fr)                         # and only if the same molecule is not already there
         out.append(set().union(*show))
     return out
 
@@ -661,7 +671,7 @@ def build_one(path):
         sc["label"] = st.get("label", "")
         if st.get("conditions"): sc["conditions"] = st["conditions"]
         states.append(sc)
-    out = {k: src[k] for k in ("id", "title", "patterns", "level", "family", "summary", "conditions", "conventions", "refs", "named", "path3d", "video") if k in src}
+    out = {k: src[k] for k in ("id", "title", "patterns", "level", "family", "summary", "conditions", "conventions", "refs", "named", "path3d", "video", "evidence") if k in src}
     out["states"], out["steps"] = states, steps
     if src.get("product"):
         pr = src["product"]
@@ -788,7 +798,9 @@ def copy_paths():
         return
     os.makedirs(od, exist_ok=True)
     for f in os.listdir(sd):
-        if f.endswith(".json"):
+        if f.endswith(".orbitals.json"):           # computed orbital meshes: copied as they are, fetched only on demand
+            shutil.copyfile(os.path.join(sd, f), os.path.join(od, f))
+        elif f.endswith(".json"):
             P = json.load(open(os.path.join(sd, f)))
             n = int(P["xyz"].split("\n", 1)[0])
             assert all(len(F) == n for F in P["frames"]), f"{f}: frame atom count"
@@ -804,7 +816,7 @@ def write_file_list():
         if rel.split("/")[0] in ("src", "tools", "tests", ".git", "node_modules"):
             continue
         for f in fs:
-            if f.endswith(keep) and f != "sw.js":
+            if f.endswith(keep) and f != "sw.js" and not f.endswith(".orbitals.json"):
                 files.append((f if rel == "." else f"{rel}/{f}"))
     json.dump(sorted(files), open(os.path.join(OUT, "files.json"), "w"), indent=0)
     print(f"wrote data/files.json ({len(files)} files)")
