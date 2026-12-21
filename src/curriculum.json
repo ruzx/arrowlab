@@ -1,4 +1,12 @@
 {
+  "stages": [
+    {"id": "m1", "name": "Foundations", "text": "The core mechanisms of a first-year course (Clayden, Greeves & Warren)."},
+    {"id": "m2", "name": "Toolkit", "after": "m1", "text": "Organolithiums, oxidation and reduction, protecting groups, olefination and cross-coupling (Myers handouts)."},
+    {"id": "sulfur", "name": "Sulfur chemistry", "after": "m1", "track": true, "text": "Sulfonium ylides, sulfoxides, dithianes and sulfuranes."},
+    {"id": "m3", "name": "Selectivity", "after": "m2", "text": "Stereocontrolled enolates and aldols, pericyclic reactions, rearrangements, radicals and carbenes."},
+    {"id": "rec", "name": "Recommended", "after": "m2", "text": "Why reactions happen: experiments, rates and harder mechanisms (Carey & Sundberg)."},
+    {"id": "m4", "name": "Asymmetric synthesis", "after": "m3", "text": "Sharpless, Shi, Noyori, Ellman and asymmetric allylation."}
+  ],
   "patterns": [
     {"id": "proton", "name": "Proton transfer", "short": "H⁺ moves", "text": "A base uses a lone pair to take H⁺; the old H–X bond becomes a lone pair on X. The most common step of all."},
     {"id": "nu_e", "name": "Nucleophile meets electrophile", "short": "Nu → E", "text": "A lone pair (or a C–M bond) forms a new bond to an electron-poor atom: a cation, a δ+ carbon or a Lewis acid."},

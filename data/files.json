@@ -25,6 +25,7 @@
 "js/core/items.js",
 "js/core/session.js",
 "js/core/srs.js",
+"js/core/stages.js",
 "js/core/storage.js",
 "js/games/choice.js",
 "js/games/confirm.js",

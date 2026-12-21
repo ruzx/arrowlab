@@ -17,7 +17,7 @@ export default {
   stepOf: 'Steg {k} av {n}', worked: 'Löst exempel', yourTurn: 'Din tur',
   watch: 'Titta på pilarna och läs sedan varför.',
   hint: 'Ledtråd', hint2: 'Visa starten', hint3: 'Visa pilen', given: 'Visad', moreArrows: 'Rätt. {n} pil(ar) till i det här steget.',
-  stepDone: 'Steget klart.', mechDone: 'Mekanismen klar', see3d: 'Se den i 3D', watchVideo: 'Se mekanismen animerad', no3d: '3D-vyn kunde inte laddas.', pathPos: 'Läge längs reaktionsvägen', orbShow: 'Orbitaler:', orbOff: 'av', orbBonds: 'bindningarna som ändras', orbFmo: 'HOMO och LUMO (start)', orbForm: 'blå, bildas', orbBreak: 'orange, bryts', orbOther: 'lila', orbPhase: 'Mörk och ljus nyans är en orbitals två faser. Se hur ett fritt elektronpar blir den nya bindningen medan den gamla bindningen blir ett fritt elektronpar.', orbFmoStart: 'HOMO och LUMO visas på startstrukturen: dra reglaget tillbaka till början.', orbFmoNote: 'Reaktionen börjar där nukleofilens fyllda HOMO överlappar den andra molekylens tomma LUMO.', orbGreen: 'grön', tsChecked: '‡ kontrollerad: barriärens topp har exakt en imaginär vibration ({f}i cm⁻¹), och följer man den nedför leder den till utgångsämnena åt ena hållet och produkterna åt det andra.', evHow: 'Hur vet vi det?', evPredict: 'Gissa först:', evShow: 'Visa mätningen', orbRed: 'röd', play: 'Spela', pause: 'Pausa', legend3d: 'Dra för att rotera, nyp eller scrolla för att zooma. Streckade bindningar är halvfärdiga: blå bildas, orange bryts. ‡ markerar toppen av barriären. Beräknat med GFN2-xTB.',
+  stepDone: 'Steget klart.', mechDone: 'Mekanismen klar', see3d: 'Se den i 3D', watchVideo: 'Se mekanismen animerad', no3d: '3D-vyn kunde inte laddas.', pathPos: 'Läge längs reaktionsvägen', orbShow: 'Orbitaler:', orbOff: 'av', orbBonds: 'bindningarna som ändras', orbFmo: 'HOMO och LUMO (start)', orbForm: 'blå, bildas', orbBreak: 'orange, bryts', orbOther: 'lila', orbPhase: 'Mörk och ljus nyans är en orbitals två faser. Se hur ett fritt elektronpar blir den nya bindningen medan den gamla bindningen blir ett fritt elektronpar.', orbFmoStart: 'HOMO och LUMO visas på startstrukturen: dra reglaget tillbaka till början.', orbFmoNote: 'Reaktionen börjar där nukleofilens fyllda HOMO överlappar den andra molekylens tomma LUMO.', orbGreen: 'grön', tsChecked: '‡ kontrollerad: barriärens topp har exakt en imaginär vibration ({f}i cm⁻¹), och följer man den nedför leder den till utgångsämnena åt ena hållet och produkterna åt det andra.', levelsH: 'Nivåer', stageOpen: 'öppen', stageSoon: 'under arbete', stageTrack: 'sidospår', stageOpensAfter: 'Öppnas när {name} är inlärd:', stageNeedM: '{d} av {dn} mekanismer med 2 prickar', stageNeedF: '{f} av {fn} fakta mötta', stageMechs: '{n} mekanismer', stageFacts: '{n} fakta (reagens, namnreaktioner, pKa)', stageOpened: 'Ny nivå öppen: {name}. Dess första övningar kommer i nästa pass.', evHow: 'Hur vet vi det?', evPredict: 'Gissa först:', evShow: 'Visa mätningen', orbRed: 'röd', play: 'Spela', pause: 'Pausa', legend3d: 'Dra för att rotera, nyp eller scrolla för att zooma. Streckade bindningar är halvfärdiga: blå bildas, orange bryts. ‡ markerar toppen av barriären. Beräknat med GFN2-xTB.',
   chargeQ: 'Var sitter den {sign} laddningen nu? Tryck på atomen.', chargeRight: 'Ja: formell laddning räknar fria elektronpar och bindningar.',
   chargeWrong: 'Räkna bindningar och fria elektronpar: laddningen sitter på den markerade atomen.',
   plus: 'positiva', minus: 'negativa',
@@ -61,7 +61,7 @@ export default {
     already: 'Den pilen har du redan ritat.'
   },
   // inställningar
-  sMinutes: 'Passets längd', sStart: 'Startpunkt', sFirst: 'Första året: börja med grunderna', sAdv: 'Avancerad: allt upplåst',
+  sMinutes: 'Passets längd', sStart: 'Nivåer', sFirst: 'Nivå för nivå: Grunder först', sAdv: 'Allt öppet',
   sTheme: 'Tema', sAuto: 'Automatiskt', sLight: 'Ljust', sDark: 'Mörkt',
   sExport: 'Ladda ner framsteg', sImport: 'Läs in framsteg', sReset: 'Nollställ framsteg', sResetQ: 'Radera alla framsteg i den här webbläsaren?',
   sAbout: 'Så fungerar det',
@@ -70,6 +70,14 @@ export default {
   cats: { reduce: 'Reduktion', oxidise: 'Oxidation', carbon: 'C–C-bindningar', base: 'Baser', oh_lg: 'OH → lämnande grupp', olefin: 'Bilda C=C',
     alkene: 'Alkener och alkyner', couple: 'Amid- och esterkoppling', protect: 'Skyddsgrupper', arom: 'Aromatisk substitution', halogen: 'Halogener och halider', acid: 'Syror och Lewissyror' },
   // mönster på kartan (src/curriculum.json "patterns")
+  stage: {
+    m1: { name: 'Grunder', text: 'Kärnmekanismerna i en första kurs (Clayden, Greeves & Warren).' },
+    m2: { name: 'Verktygslåda', text: 'Organolitium, oxidation och reduktion, skyddsgrupper, olefinering och korskoppling (Myers handouts).' },
+    sulfur: { name: 'Svavelkemi', text: 'Sulfoniumylider, sulfoxider, ditianer och sulfuraner.' },
+    m3: { name: 'Selektivitet', text: 'Stereokontrollerade enolater och aldoler, pericykliska reaktioner, omlagringar, radikaler och karbener.' },
+    rec: { name: 'Rekommenderat', text: 'Varför reaktioner sker: experiment, hastigheter och svårare mekanismer (Carey & Sundberg).' },
+    m4: { name: 'Asymmetrisk syntes', text: 'Sharpless, Shi, Noyori, Ellman och asymmetrisk allylering.' },
+  },
   pat: {
     proton: { name: 'Protonöverföring', short: 'H⁺ flyttar', text: 'En bas använder ett fritt elektronpar för att ta H⁺; den gamla H–X-bindningen blir ett fritt par på X. Det vanligaste steget av alla.' },
     nu_e: { name: 'Nukleofil möter elektrofil', short: 'Nu → E', text: 'Ett fritt par (eller en C–M-bindning) bildar en ny bindning till en elektronfattig atom: en katjon, ett δ+-kol eller en Lewissyra.' },

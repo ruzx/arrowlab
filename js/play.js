@@ -1,7 +1,7 @@
 // Runs a session (play.html), one mechanism (?m=sn2) or one group (?r=reduce, ?r=names, ?r=pka).
 import { loadData } from './core/data.js';
 import { buildItems } from './core/items.js';
-import { buildSession, fade } from './core/session.js';
+import { buildSession, fade, stagesNow } from './core/session.js';
 import * as srs from './core/srs.js';
 import * as elo from './core/elo.js';
 import { getSettings, applyTheme } from './core/storage.js';
@@ -23,7 +23,7 @@ if (q.get('m')) {
 } else if (q.get('r')) {
   const cat = q.get('r');
   queue = shuffle(items.filter(i => i.cat === cat && (!i.needs || srs.seen(i.needs)))).slice(0, 10).map(item => ({ item, mode: 'practice' }));
-} else queue = buildSession(items, getSettings());
+} else queue = buildSession(items, getSettings(), Date.now(), stagesNow(D, items, getSettings()).open);
 queue = queue.filter(e => e.item);
 
 const host = $('#stage'), bar = $('#bar');

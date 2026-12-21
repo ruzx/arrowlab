@@ -5,6 +5,17 @@ import * as srs from './srs.js';
 import * as elo from './elo.js';
 import { store } from './storage.js';
 import { shuffle } from './dom.js';
+import { openStages } from './stages.js';
+
+/** stages open now (remembered, so they stay open) and the ones that opened just now */
+export function stagesNow(D, items, settings) {
+  const best = store.get('best', {});
+  const level = id => Math.max(srs.level(id), best[id.split(':')[1]] || 0);
+  const r = openStages(D.curriculum.stages || [], items, level, srs.seen, settings.start === 'adv', store.get('stagesOpen', []));
+  if (!(D.curriculum.stages || []).length) return { open: null, fresh: [] };
+  if (settings.start !== 'adv') store.set('stagesOpen', [...r.open]);
+  return r;
+}
 
 export const fade = {           // fading level per mechanism: 0 worked example · 1 last step yours · 2 last two · 3 all
   get: id => store.get('fade', {})[id] ?? 1,
@@ -24,7 +35,9 @@ function interleave(list) {
 
 const INTRO = { reagentFn: 3, nameFn: 2, pkaValue: 2 };       // new facts per session, by kind
 
-export function buildSession(items, settings, now = Date.now()) {
+export function buildSession(allItems, settings, now = Date.now(), open = null) {
+  // new things only from open stages; everything already met keeps coming back for review
+  const items = open ? allItems.filter(i => open.has(i.stage) || srs.seen(i.id)) : allItems;
   const budget = settings.minutes * 60;
   const ready = i => (!i.needs || srs.seen(i.needs)) && (!i.needsAll || i.needsAll.every(srs.seen));
   let used = 0;

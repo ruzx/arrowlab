@@ -63,13 +63,13 @@
     {"id": "tfa", "name": "TFA", "cat": "acid", "level": 1, "does": "Strong organic acid (pKa ≈ 0.5); removes Boc and tert-butyl esters", "note": "Volatile, so it is easy to evaporate.", "smiles": "OC(=O)C(F)(F)F"},
     {"id": "tsoh", "name": "TsOH (cat.), Dean–Stark", "cat": "acid", "level": 1, "does": "Acid catalyst for acetal and ester formation, with water removed", "note": "A solid, organic-soluble strong acid.", "smiles": "CC1=CC=C(C=C1)S(=O)(=O)O"},
     {"id": "bf3", "name": "BF₃·OEt₂", "cat": "acid", "level": 2, "does": "Lewis acid that activates C=O groups, epoxides and acetals", "note": "Boron's empty p orbital takes an oxygen lone pair.", "smiles": "FB(F)F"},
-    {"id": "martin", "name": "Martin sulfurane", "cat": "olefin", "level": 3, "does": "Dehydrates secondary and tertiary alcohols to alkenes, fast and under mild conditions", "note": "The alcohol swaps onto sulfur, then leaves as a sulfoxide in an E1 or E2 step. Primary alcohols give ethers instead.", "smiles": "[*:90]S([*:91])(OC([*:92])(C(F)(F)F)C(F)(F)F)OC([*:93])(C(F)(F)F)C(F)(F)F", "groups": {"90": "Ph", "91": "Ph", "92": "Ph", "93": "Ph"}},
+    {"id": "martin", "stage": "sulfur", "name": "Martin sulfurane", "cat": "olefin", "level": 3, "does": "Dehydrates secondary and tertiary alcohols to alkenes, fast and under mild conditions", "note": "The alcohol swaps onto sulfur, then leaves as a sulfoxide in an E1 or E2 step. Primary alcohols give ethers instead.", "smiles": "[*:90]S([*:91])(OC([*:92])(C(F)(F)F)C(F)(F)F)OC([*:93])(C(F)(F)F)C(F)(F)F", "groups": {"90": "Ph", "91": "Ph", "92": "Ph", "93": "Ph"}},
     {"id": "burgess", "name": "Burgess reagent", "cat": "olefin", "level": 3, "does": "Dehydrates secondary and tertiary alcohols to alkenes by syn elimination", "note": "The alcohol becomes a sulfamate ester, which leaves through a cyclic syn elimination (Ei) on gentle warming.", "smiles": "CC[N+](CC)(CC)S(=O)(=O)[N-]C(=O)OC"},
     {"id": "ibx", "name": "IBX", "cat": "oxidise", "level": 3, "does": "Oxidises alcohols to aldehydes or ketones with hypervalent iodine (in DMSO or hot EtOAc)", "note": "The parent of Dess–Martin periodinane: same iodine(V) chemistry, but poorly soluble.", "smiles": "O=C1OI(=O)(O)C2=CC=CC=C12"},
     {"id": "dmap", "name": "DMAP (cat.), Ac₂O", "cat": "couple", "level": 2, "does": "Acylates alcohols fast: DMAP attacks the anhydride first and passes on the acyl group", "note": "A nucleophilic catalyst: the acylpyridinium ion is far more reactive than the anhydride itself.", "smiles": "CN(C)C1=CC=NC=C1"},
     {"id": "bbn", "name": "9-BBN, then H₂O₂, NaOH", "cat": "alkene", "level": 3, "does": "Hydroborates the less hindered end of an alkene with very high selectivity", "note": "A bulky borane: even more anti-Markovnikov than BH₃.", "smiles": "B1C2CCCC1CCC2"},
     {"id": "cdi", "name": "CDI", "cat": "couple", "level": 3, "does": "Activates a carboxylic acid as an acyl imidazole for amide or ester formation", "note": "The by-products are CO₂ and imidazole, both easy to remove.", "smiles": "O=C(N1C=CN=C1)N1C=CN=C1"},
-    {"id": "corey_chay", "name": "Me₃S(O)⁺ I⁻, NaH (Corey–Chaykovsky)", "cat": "carbon", "level": 3, "does": "Turns a ketone or aldehyde into an epoxide with a new CH₂", "note": "The sulfur ylide adds to C=O, then the alkoxide pushes out DMSO. With enones it gives cyclopropanes.", "smiles": "C[S+](C)(C)=O.[I-]"},
+    {"id": "corey_chay", "stage": "sulfur", "name": "Me₃S(O)⁺ I⁻, NaH (Corey–Chaykovsky)", "cat": "carbon", "level": 3, "does": "Turns a ketone or aldehyde into an epoxide with a new CH₂", "note": "The sulfur ylide adds to C=O, then the alkoxide pushes out DMSO. With enones it gives cyclopropanes.", "smiles": "C[S+](C)(C)=O.[I-]"},
     {"id": "eschenmoser", "name": "Eschenmoser's salt", "cat": "carbon", "level": 3, "does": "Adds a CH₂NMe₂ group next to a carbonyl (a ready-made iminium for the Mannich reaction)", "note": "Methylation of the amine and elimination then gives an α-methylene carbonyl.", "smiles": "C=[N+](C)C.[I-]"}
   ],
   "questions": [
@@ -107,11 +107,11 @@
     {"id": "suzuki", "name": "Suzuki coupling", "does": "Aryl halide + boronic acid, Pd(0), base → biaryl", "level": 2},
     {"id": "heck", "name": "Heck reaction", "does": "Aryl halide + alkene, Pd(0), base → substituted alkene", "level": 2},
     {"id": "sonogashira", "name": "Sonogashira coupling", "does": "Aryl halide + terminal alkyne, Pd(0)/CuI, amine → aryl alkyne", "level": 2},
-    {"id": "cuaac", "name": "CuAAC (click) reaction", "does": "Azide + terminal alkyne, Cu(I) → 1,4-triazole", "level": 3},
-    {"id": "hofmann", "name": "Hofmann rearrangement", "does": "Primary amide + Br₂, NaOH → amine with one carbon fewer", "level": 3},
-    {"id": "beckmann", "name": "Beckmann rearrangement", "does": "Oxime + acid → amide (the anti group migrates)", "level": 3},
-    {"id": "birch", "name": "Birch reduction", "does": "Arene + Na, NH₃(l), ROH → 1,4-cyclohexadiene", "level": 3},
-    {"id": "ozonolysis", "name": "Ozonolysis", "does": "Alkene + O₃, then Me₂S → two carbonyl compounds", "level": 3},
-    {"id": "sharpless", "name": "Sharpless epoxidation", "does": "Allylic alcohol + Ti(OiPr)₄, DET, tBuOOH → enantio-enriched epoxide", "level": 3}
+    {"id": "cuaac", "stage": "m2", "name": "CuAAC (click) reaction", "does": "Azide + terminal alkyne, Cu(I) → 1,4-triazole", "level": 3},
+    {"id": "hofmann", "stage": "m3", "name": "Hofmann rearrangement", "does": "Primary amide + Br₂, NaOH → amine with one carbon fewer", "level": 3},
+    {"id": "beckmann", "stage": "m3", "name": "Beckmann rearrangement", "does": "Oxime + acid → amide (the anti group migrates)", "level": 3},
+    {"id": "birch", "stage": "m2", "name": "Birch reduction", "does": "Arene + Na, NH₃(l), ROH → 1,4-cyclohexadiene", "level": 3},
+    {"id": "ozonolysis", "stage": "m3", "name": "Ozonolysis", "does": "Alkene + O₃, then Me₂S → two carbonyl compounds", "level": 3},
+    {"id": "sharpless", "stage": "m4", "name": "Sharpless epoxidation", "does": "Allylic alcohol + Ti(OiPr)₄, DET, tBuOOH → enantio-enriched epoxide", "level": 3}
   ]
 }
