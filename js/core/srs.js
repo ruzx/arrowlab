@@ -31,6 +31,11 @@ export function grade(id, g, { overconfident = false } = {}, now = Date.now()) {
   return c;
 }
 export const card = id => load()[id];
+/** test out: drawn right at the first attempt with no help, so count it as already learned (2 dots) */
+export function testedOut(id, now = Date.now()) {
+  const c = load()[id]; if (!c) return;
+  c.reps = Math.max(c.reps, 2); c.s = Math.max(c.s, 3); c.due = now + ivl(c.s) * DAY; save();
+}
 export const R = (id, now = Date.now()) => { const c = load()[id]; return c ? Rof(Math.max(0, (now - c.last) / DAY), c.s) : 0; };
 export const isDue = (id, now = Date.now()) => { const c = load()[id]; return !!c && c.due <= now; };
 export const seen = id => !!load()[id];

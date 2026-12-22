@@ -100,7 +100,7 @@
     {"id": "mitsunobu", "name": "Mitsunobu reaction", "does": "Alcohol + PPh₃ + DIAD + acidic nucleophile → substitution with inversion", "level": 2},
     {"id": "appel", "name": "Appel reaction", "does": "Alcohol + PPh₃ + CBr₄ → alkyl bromide with inversion", "level": 2, "mech": "appel"},
     {"id": "swern", "name": "Swern oxidation", "does": "Alcohol + DMSO, (COCl)₂, Et₃N → aldehyde or ketone", "level": 2},
-    {"id": "baeyer_villiger", "name": "Baeyer–Villiger oxidation", "does": "Ketone + peracid → ester (O inserted next to C=O)", "level": 2},
+    {"id": "baeyer_villiger", "name": "Baeyer–Villiger oxidation", "does": "Ketone + peracid → ester (O inserted next to C=O)", "level": 2, "mech": "baeyer_villiger"},
     {"id": "wolff_kishner", "name": "Wolff–Kishner reduction", "does": "Ketone + hydrazine, KOH, heat → CH₂", "level": 2},
     {"id": "cannizzaro", "name": "Cannizzaro reaction", "does": "Aldehyde without α-H + conc. NaOH → alcohol + carboxylate", "level": 2},
     {"id": "gabriel", "name": "Gabriel synthesis", "does": "Phthalimide anion + alkyl halide, then hydrazine → primary amine", "level": 2},
@@ -109,9 +109,9 @@
     {"id": "sonogashira", "name": "Sonogashira coupling", "does": "Aryl halide + terminal alkyne, Pd(0)/CuI, amine → aryl alkyne", "level": 2},
     {"id": "cuaac", "stage": "m2", "name": "CuAAC (click) reaction", "does": "Azide + terminal alkyne, Cu(I) → 1,4-triazole", "level": 3},
     {"id": "hofmann", "stage": "m3", "name": "Hofmann rearrangement", "does": "Primary amide + Br₂, NaOH → amine with one carbon fewer", "level": 3},
-    {"id": "beckmann", "stage": "m3", "name": "Beckmann rearrangement", "does": "Oxime + acid → amide (the anti group migrates)", "level": 3},
+    {"id": "beckmann", "name": "Beckmann rearrangement", "does": "Oxime + acid → amide (the anti group migrates)", "level": 3, "mech": "beckmann"},
     {"id": "birch", "stage": "m2", "name": "Birch reduction", "does": "Arene + Na, NH₃(l), ROH → 1,4-cyclohexadiene", "level": 3},
-    {"id": "ozonolysis", "stage": "m3", "name": "Ozonolysis", "does": "Alkene + O₃, then Me₂S → two carbonyl compounds", "level": 3},
+    {"id": "ozonolysis", "name": "Ozonolysis", "does": "Alkene + O₃, then Me₂S → two carbonyl compounds", "level": 3, "mech": "ozonolysis"},
     {"id": "sharpless", "stage": "m4", "name": "Sharpless epoxidation", "does": "Allylic alcohol + Ti(OiPr)₄, DET, tBuOOH → enantio-enriched epoxide", "level": 3}
   ]
 }

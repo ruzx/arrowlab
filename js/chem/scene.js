@@ -327,6 +327,14 @@ export class Scene {
     return Math.min(this.clearance(pts, skip), 12) - 14 * c.n - (c.near < 8 ? (8 - c.near) * 1.5 : 0) - 3 * inText;
   }
 
+  headCover(pts) {                         // an arrowhead drawn on top of lone-pair dots is hard to read: 6 per pair it covers
+    const tip = pts[pts.length - 1], back = pts[Math.max(0, pts.length - 4)];
+    let n = 0;
+    for (const lps of this.lpPos.values()) for (const lp of lps)
+      if (Math.min(len(sub(lp, tip)), len(sub(lp, back)), len(sub(lp, mul(add(tip, back), 0.5)))) < 7) n += 1;
+    return 6 * n;
+  }
+
   clearance(pts, skip) {                   // how far the middle of an arc stays from atoms, lone pairs and bonds
     let m = Infinity;
     const obs = this.obstacles().filter(o => !skip.some(s => len(sub(o.p, s)) < 1));
@@ -384,7 +392,7 @@ export class Scene {
         }
         const pts = this.arc(tail, head, deg);
         const ends = [ar.s[1], ar.s[2], d[1], d[2]].filter(v => v != null);
-        cands.push({ pts, score: this.score(pts, [tgt], ends) - Math.abs(Math.abs(deg) - 70) / 15 - pen });
+        cands.push({ pts, score: this.score(pts, [tgt], ends) - Math.abs(Math.abs(deg) - 70) / 15 - pen - this.headCover(pts) });
       }
     }
     return best(cands).pts;

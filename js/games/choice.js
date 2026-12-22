@@ -3,6 +3,7 @@
 import { picture } from '../chem/scene.js';
 import { el, button, shuffle } from '../core/dom.js';
 import { t } from '../strings.js';
+import { proceed, askSure } from './confirm.js';
 
 /** spec: {kicker, prompt, big?, pic? (scene), cond?, options: [{text?, scene?, ok, say?, name?}], explain?, link?, after? (scene shown with the feedback)} */
 export function runChoice(host, spec) {
@@ -22,7 +23,7 @@ export function runChoice(host, spec) {
       const b = button('', 'opt', () => {
         if (b.disabled) return;
         pick = o; list.querySelectorAll('.opt').forEach(x => x.classList.toggle('picked', x === b));
-        conf.hidden = false;
+        if (askSure()) conf.hidden = false; else submit(2);
       });
       if (o.scene) { const box = el('div', 'optmol'); b.append(box); picture(box, o.scene); if (o.name) b.append(el('span', 'optname', '')); }
       else b.textContent = o.text;
@@ -48,8 +49,7 @@ export function runChoice(host, spec) {
       if (spec.after) { const p = el('div', 'stage-mol small'); fb.append(p); picture(p, spec.after); }   // e.g. the reagent's structure
       const over = !ok && c === 3;
       if (over) fb.append(el('p', 'meta', t('overconfident')));
-      const go = button(t('continue'), 'btn primary', () => resolve({ correct: ok, conf: c, overconfident: over }));
-      fb.append(el('div', 'row', go)); go.focus();
+      proceed(fb, ok, () => resolve({ correct: ok, conf: c, overconfident: over }));
     }
   });
 }

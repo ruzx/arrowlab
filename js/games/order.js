@@ -3,7 +3,7 @@
 import { picture } from '../chem/scene.js';
 import { el, button, shuffle } from '../core/dom.js';
 import { t } from '../strings.js';
-import { confidenceRow, finish } from './confirm.js';
+import { confidenceRow, finish, askSure } from './confirm.js';
 
 export function runOrder(host, mech) {
   return new Promise(resolve => {
@@ -36,7 +36,8 @@ export function runOrder(host, mech) {
 
     function paint() {
       cards.forEach(c => { const k = picked.indexOf(c); c.num.textContent = k >= 0 ? String(k + 1) : ''; c.b.classList.toggle('picked', k >= 0); });
-      conf.hidden = picked.length !== n;
+      conf.hidden = picked.length !== n || !askSure();
+      if (picked.length === n && !askSure()) submit(2);
     }
     function submit(cf) {
       reset.remove();

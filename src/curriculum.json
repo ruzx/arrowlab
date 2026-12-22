@@ -1,10 +1,10 @@
 {
   "stages": [
-    {"id": "m1", "name": "Foundations", "text": "The core mechanisms of a first-year course (Clayden, Greeves & Warren)."},
-    {"id": "m2", "name": "Toolkit", "after": "m1", "text": "Organolithiums, oxidation and reduction, protecting groups, olefination and cross-coupling (Myers handouts)."},
+    {"id": "m1", "name": "Foundations", "text": "The core mechanisms of a first-year course."},
+    {"id": "m2", "name": "Toolkit", "after": "m1", "text": "Organolithiums, oxidation and reduction, protecting groups, olefination and cross-coupling."},
     {"id": "sulfur", "name": "Sulfur chemistry", "after": "m1", "track": true, "text": "Sulfonium ylides, sulfoxides, dithianes and sulfuranes."},
     {"id": "m3", "name": "Selectivity", "after": "m2", "text": "Stereocontrolled enolates and aldols, pericyclic reactions, rearrangements, radicals and carbenes."},
-    {"id": "rec", "name": "Recommended", "after": "m2", "text": "Why reactions happen: experiments, rates and harder mechanisms (Carey & Sundberg)."},
+    {"id": "rec", "name": "Recommended", "after": "m2", "text": "Why reactions happen: experiments, rates and harder mechanisms."},
     {"id": "m4", "name": "Asymmetric synthesis", "after": "m3", "text": "Sharpless, Shi, Noyori, Ellman and asymmetric allylation."}
   ],
   "patterns": [
@@ -19,7 +19,5 @@
     {"id": "shift", "name": "1,2-Shift", "short": "Rearrangement", "text": "A group moves with its bonding pair to the neighbouring atom, which is electron-poor."},
     {"id": "peri", "name": "Cyclic electron flow", "short": "Pericyclic", "text": "Several pairs move at once in a ring; no charges appear (Diels–Alder and other pericyclic reactions)."}
   ],
-  "order": ["acid_base", "sn2", "finkelstein", "williamson", "sn1", "e2", "e1", "hbr_add", "hydration", "br2_add", "hydroboration", "epoxide_base",
-            "cyanohydrin", "hydride", "grignard", "acetal", "imine", "saponification", "fischer", "ester_acid", "amide",
-            "aldol", "claisen", "michael", "wittig", "diels_alder", "eas_nitration", "eas_bromination", "friedel_crafts", "appel"]
+  "order": ["acid_base", "sn2", "finkelstein", "williamson", "sn1", "e2", "e1", "hbr_add", "hydration", "br2_add", "hydroboration", "epoxide_base", "bromohydrin", "mcpba", "ozonolysis", "simmons_smith", "cyanohydrin", "hydride", "grignard", "ester_lialh4", "grignard_ester", "acetal", "imine", "enamine", "saponification", "fischer", "ester_acid", "amide", "alpha_brom", "lda_alkylation", "mannich", "pinacol", "baeyer_villiger", "beckmann", "aldol", "claisen", "michael", "wittig", "diels_alder", "cope", "claisen_rearr", "eas_nitration", "eas_bromination", "friedel_crafts", "fc_alkyl", "sulfonation", "snar", "benzyne", "appel"]
 }

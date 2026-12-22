@@ -34,6 +34,16 @@ function interleave(list) {
 }
 
 const INTRO = { reagentFn: 3, nameFn: 2, pkaValue: 2 };       // new facts per session, by kind
+export const TEST_OUT = 0.75;   // predicted success at which a new mechanism is offered without the worked example first
+
+/** adaptive pace: last 20 first-try answers. ≥ 90 % right → 3× as many new items, ≥ 80 % → 2× (needs 10 answers) */
+export function recordRecent(ok) { const r = store.get('recent', []); r.push(ok ? 1 : 0); store.set('recent', r.slice(-20)); }
+export function paceFactor() {
+  const r = store.get('recent', []);
+  if (r.length < 10) return 1;
+  const acc = r.reduce((a, b) => a + b, 0) / r.length;
+  return acc >= 0.9 ? 3 : acc >= 0.8 ? 2 : 1;
+}
 
 export function buildSession(allItems, settings, now = Date.now(), open = null) {
   // new things only from open stages; everything already met keeps coming back for review
@@ -51,14 +61,15 @@ export function buildSession(allItems, settings, now = Date.now(), open = null) 
   let fresh = items.filter(i => i.kind === 'draw' && !srs.seen(i.id));
   if (settings.start === 'adv') fresh.sort((a, b) => Math.abs(elo.p(a) - elo.TARGET) - Math.abs(elo.p(b) - elo.TARGET));
   else fresh.sort((a, b) => a.order - b.order);
-  for (const i of fresh.slice(0, settings.newPerSession)) {
+  const pace = paceFactor();
+  for (const i of fresh.slice(0, settings.newPerSession * pace)) {
     if (used > budget * 0.9) break;
-    take(block, { item: i, mode: 'learn' });
-    take(block, { item: i, mode: 'practice', level: 1 });
+    if (elo.p(i) >= TEST_OUT) take(block, { item: i, mode: 'practice', level: 3, testOut: true });   // strong learner: try it alone first
+    else { take(block, { item: i, mode: 'learn' }); take(block, { item: i, mode: 'practice', level: 1 }); }
   }
   // new reagents, name reactions and pKa facts, a few at a time, easiest first
   for (const [kind, n] of Object.entries(INTRO)) {
-    const fresh2 = items.filter(i => i.kind === kind && !srs.seen(i.id)).sort((a, b) => a.order - b.order).slice(0, n);
+    const fresh2 = items.filter(i => i.kind === kind && !srs.seen(i.id)).sort((a, b) => a.order - b.order).slice(0, n * pace);
     for (const i of fresh2) if (used < budget) take(block, { item: i, mode: 'practice' });
   }
 

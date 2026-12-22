@@ -3,7 +3,7 @@
 import { Scene } from '../chem/scene.js';
 import { el, button } from '../core/dom.js';
 import { t } from '../strings.js';
-import { confidenceRow, finish } from './confirm.js';
+import { confidenceRow, finish, askSure } from './confirm.js';
 
 export function runSpot(host, mech, bad) {
   return new Promise(resolve => {
@@ -17,7 +17,7 @@ export function runSpot(host, mech, bad) {
     const cards = mech.steps.map((st, i) => {
       const b = button('', 'opt', () => {
         if (b.disabled) return;
-        pick = i; cards.forEach(c => c.classList.toggle('picked', c === b)); conf.hidden = false;
+        pick = i; cards.forEach(c => c.classList.toggle('picked', c === b)); if (askSure()) conf.hidden = false; else submit(2);
       });
       b.append(el('span', 'meta', t('stepOf', { k: i + 1, n: mech.steps.length }) + ' · ' + st.title));
       const box = el('div', 'spotmol'); b.append(box);

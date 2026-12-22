@@ -1,7 +1,7 @@
 // Runs a session (play.html), one mechanism (?m=sn2) or one group (?r=reduce, ?r=names, ?r=pka).
 import { loadData } from './core/data.js';
 import { buildItems } from './core/items.js';
-import { buildSession, fade, stagesNow } from './core/session.js';
+import { buildSession, fade, stagesNow, recordRecent } from './core/session.js';
 import * as srs from './core/srs.js';
 import * as elo from './core/elo.js';
 import { getSettings, applyTheme } from './core/storage.js';
@@ -36,6 +36,11 @@ while (k < queue.length) {
   window.__arrowlab = { entry: e, k };                         // for tests/e2e.py
   window.reportContext = () => `${e.item.id}${document.querySelector('.task-head .meta')?.textContent ? ' · ' + document.querySelector('.task-head .meta').textContent : ''}`;
   const r = await play(host, e, D, fade.get(e.item.mech));
+  if (e.testOut) {                                               // tried alone first
+    if (r.correct && !r.errors && !r.hints && !r.given) { record(e, r); srs.testedOut(e.item.id); fade.set(e.item.mech, 3); }
+    else queue.splice(k + 1, 0, { item: e.item, mode: 'learn' }, { item: e.item, mode: 'practice', level: 1 });   // then learn it as usual
+    k++; scrollTo(0, 0); continue;
+  }
   record(e, r);
   if (!r.correct && !r.learn && !requeued.has(e.item.id)) {          // missed: practise again later in this session
     requeued.add(e.item.id);
@@ -52,7 +57,7 @@ host.replaceChildren(el('div', 'done-box', el('h2', null, t('sessionDone')),
 function record(e, r) {
   const it = e.item;
   if (r.learn) return;                                          // a worked example is study, not retrieval
-  if (!e.again) { total++; if (r.correct) firstRight++; }
+  if (!e.again) { total++; if (r.correct) firstRight++; recordRecent(r.correct); }
   let g;
   if (it.kind === 'draw') {
     g = r.correct ? (r.errors === 0 && r.hints === 0 && r.level >= 3 && (srs.card(it.id)?.reps || 0) >= 2 ? 4 : 3) : (r.given || r.errors > 3 ? 1 : 2);

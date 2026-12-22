@@ -460,6 +460,13 @@ def layout(src, mols, vis=None, steps=None):
             cmap = {a.GetIdx(): Point2D(nxt[a.GetAtomMapNum()][0], -nxt[a.GetAtomMapNum()][1]) for a in m.GetAtoms() if a.GetAtomMapNum() in nxt}
             rdDepictor.Compute2DCoords(m, coordMap=cmap)
             final[i] = {k: v for k, v in coords_noreset(m).items() if k in vis[i]}
+    for i in range(n):                                # "place": {"1": [0, 0], ...} = bend the molecule so these atoms sit
+        P = src["states"][i].get("place")              # there (not rigid like "pin"): rings of atoms in pericyclic steps
+        if P:
+            m = mols[i]
+            cmap = {a.GetIdx(): Point2D(P[str(a.GetAtomMapNum())][0], -P[str(a.GetAtomMapNum())][1]) for a in m.GetAtoms() if str(a.GetAtomMapNum()) in P}
+            rdDepictor.Compute2DCoords(m, coordMap=cmap)
+            final[i] = {k: v for k, v in coords_noreset(m).items() if k in vis[i]}
     for i in range(n):
         for k, (dx, dy) in (src["states"][i].get("move") or {}).items():   # shift one molecule: "move": {"5": [1.2, 0]}
             fr = next((f for f in vfrags(mols[i], vis[i]) if int(k) in f), ())

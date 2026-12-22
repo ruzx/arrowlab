@@ -6,7 +6,7 @@ import { el, button, shuffle, wait } from '../core/dom.js';
 import { t } from '../strings.js';
 import { view3d } from '../chem/view3d.js';
 
-export function runDraw(host, mech, { level = 0 } = {}) {
+export function runDraw(host, mech, { level = 0, note = '' } = {}) {
   return new Promise(async resolve => {
     const n = mech.steps.length;
     const from = level === 0 ? n : level >= 3 ? 0 : Math.max(0, n - level);
@@ -16,6 +16,7 @@ export function runDraw(host, mech, { level = 0 } = {}) {
     const title = el('h2', null, mech.title);
     const meta = el('p', 'meta');
     head.append(title, meta);
+    if (note) head.append(el('p', 'meta small testout', note));
     const stage = el('div', 'stage-mol');
     const say = el('div', 'say', ''); say.setAttribute('aria-live', 'polite');
     const tools = el('div', 'row tools');

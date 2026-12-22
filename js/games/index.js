@@ -18,7 +18,7 @@ export async function play(host, entry, D, fadeLevel) {
   if (it.kind === 'draw') {
     const m = D.byId.get(it.mech);
     const level = entry.mode === 'learn' ? 0 : entry.level ?? fadeLevel;
-    const r = await runDraw(host, m, { level });
+    const r = await runDraw(host, m, { level, note: entry.testOut ? t('testOut') : '' });
     return { ...r, level, learn: entry.mode === 'learn' };
   }
   if (it.kind === 'product') {
