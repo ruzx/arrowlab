@@ -117,3 +117,21 @@ label.check{display:flex;gap:.5rem;align-items:center}
 .autobar{flex:1;height:4px;border-radius:2px;background:var(--accent,#3aa58a);transform-origin:left;animation:autobar 1.6s linear forwards}
 @keyframes autobar{to{transform:scaleX(0)}}
 @media (prefers-reduced-motion:reduce){.autobar{animation:none}}
+
+/* other subjects: voltammograms and other curves, subject list, links */
+.vg{font-family:inherit;user-select:none;-webkit-user-select:none}.vg text{font-size:12px;fill:var(--ink2)}.vg .axl{font-size:13px;fill:var(--ink)}
+.grid{stroke:var(--line);stroke-width:.7}.zero{stroke:var(--ink2);stroke-width:1.2}
+.curve{fill:none;stroke:var(--acc);stroke-width:2.4;stroke-linejoin:round}.curve.ref{stroke:var(--ink2);stroke-width:1.6;stroke-dasharray:5 4}.dirhead{fill:var(--acc)}
+.mk circle{fill:var(--sel);stroke:var(--ink);stroke-width:1.5}.mk line{stroke:var(--ink);stroke-width:2}.vg .mk text{font-size:13px;font-weight:600;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.mk.good circle{fill:var(--ok);stroke:var(--card)}.mk.good line{stroke:var(--ok)}.vg .mk.good text{fill:var(--ok)}
+.mk.miss circle{fill:var(--badbg);stroke:var(--bad);stroke-dasharray:3 2}.mk.miss line{stroke:var(--bad);stroke-dasharray:5 4}
+.stage-mol svg.vg{max-height:46vh}.tappable{cursor:crosshair;touch-action:none}.tappable:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:10px}
+.sl{display:block;margin:14px 0}.sl input{width:100%;height:32px;accent-color:var(--acc)}.read{font-weight:600;margin:6px 0;font-variant-numeric:tabular-nums}
+.start .meta{display:block}.subj{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}.subj select{font:inherit;min-height:44px;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);max-width:100%}
+.big+.q:empty{display:none}
+.levels .subj{flex-wrap:nowrap}.subj select{flex:none;width:9.5em}h3 a{color:inherit}.subjlink{font-weight:600}.topics a.subj{color:var(--ink);text-decoration:none;display:block;padding:14px}.topics .meta{display:block}.chips{margin:12px 0}
+.linkbox{margin:20px 0 0}.linkbox summary{cursor:pointer;color:var(--ink2)}.linkbox input{width:100%;font:inherit;font-size:15px;padding:10px;margin-top:6px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.map{margin-top:12px}.newstage{border-color:var(--acc)}
+.h1{font-size:26px;margin:14px 0 4px}#subject-list h3{margin:18px 0 8px}.draft{border-left:4px solid var(--sel);padding-left:10px}
+.mid{justify-content:center}
+.start .play{flex:none}

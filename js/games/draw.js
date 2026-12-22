@@ -97,7 +97,7 @@ export function runDraw(host, mech, { level = 0, note = '' } = {}) {
           }
           if (tap.t === start.t && tap.a === start.a && tap.b === start.b) { start = null; sc.mark(null); prompt(); return; }
           const end = tap.t === 'lp' ? { t: 'atom', a: tap.a } : tap;
-          const r = fromTaps(start, end, state);
+          const r = fromTaps(start, end, state, step.arrows.some(a => a.h));
           if (r.err) { res.errors++; feedback({ kind: r.err }); return; }
           const c = check(step, placed, r.cands);
           if (c.ok) { placed.push(c.arrow); sc.arrow(c.arrow, 'arrow ok'); finish(); return; }

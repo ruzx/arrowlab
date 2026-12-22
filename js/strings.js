@@ -67,6 +67,14 @@ export const STRINGS = {
       too_early: 'Not yet: something else has to happen first in this step.',
       already: 'You have drawn that arrow already.'
     },
+    // subjects other than organic
+    subjectsH: 'Your subjects', subjectsText: 'Everything you switch on shares one daily practice. Choose “Reviews only” for what you have finished.', orgName: 'Organic chemistry', mechs: 'Mechanisms',
+    mode: { new: 'Not started', learn: 'Learning', keep: 'Reviews only', off: 'Paused' }, tier: { e: 'Elementary', b: 'Basic', r: 'Recommended', x: 'Extra' },
+    practise: 'Practise this', practiseSub: 'Only this. What you learn also joins your daily practice.', buildsOn: 'New to this? It builds on', draftNote: 'New: these lessons are still being checked. If something looks wrong, please use “Found a mistake?”.',
+    onlyThis: 'Only {name}', allOf: 'All of {name}', moreSubjects: 'More subjects', linkTo: 'Link to this page', noPage: 'That address does not exist, so here is the start page.', ofFour: '{n} of 4', tryIt: 'Try it',
+    tapCurve: 'Tap the curve. You can drag, or use the arrow keys.', tapLine: 'Tap to place the line. You can drag, or use the arrow keys.', tapPos: 'Position on the curve', tuneAgain: 'Not there yet. Try the other direction, or go further.', tuneNot: 'Not there yet.',
+    lab: 'Virtual potentiostat', labOpen: 'Open the virtual potentiostat', labSub: 'Change the experiment and watch the curve. Nothing here is graded.', labRate: 'Scan rate', labK0: 'Electron transfer rate k⁰', labKc: 'Product reacts away, k', labPulse: 'Pulse height', labPulseSub: 'A taller pulse gives more signal but wider peaks.',
+    labPeak: 'Peak current {i} µA,', labSep: 'peaks {d} mV apart', labNoReturn: 'no return peak', labTwo: 'Two compounds, 150 mV apart: two peaks', labMerged: 'Two compounds, 150 mV apart: the peaks have merged',
     // settings
     sMinutes: 'Session length', sStart: 'Levels', sFirst: 'Level by level: Foundations first', sAdv: 'Everything open',
     sTheme: 'Theme', sAuto: 'Automatic', sLight: 'Light', sDark: 'Dark',

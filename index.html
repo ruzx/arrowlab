@@ -18,16 +18,28 @@
     <button id="btn-install" class="btn ghost" type="button" hidden data-t="install">Install</button>
     <button id="btn-settings" class="btn ghost" type="button" aria-label="Settings" data-t-aria="settings">⚙</button>
   </header>
-  <main class="wrap">
-    <a class="start" href="play.html"><span class="play">▶</span><span><b data-t="start">Start today’s practice</b><span id="start-sub" class="meta"></span></span></a>
+  <main class="wrap" id="field" hidden></main>
+  <main class="wrap" id="home" hidden>
+    <p id="nopage" class="newstage" data-t="noPage" hidden></p>
+    <a class="start" id="start" href="play.html"><span class="play">▶</span><span><b data-t="start">Start today’s practice</b><span id="start-sub" class="meta"></span></span></a>
+    <section id="subjects" hidden>
+      <h2 data-t="subjectsH">Your subjects</h2>
+      <p class="meta" data-t="subjectsText"></p>
+      <div id="subject-list"></div>
+    </section>
     <div id="newstage"></div>
+    <section class="part-m">
     <h2 data-t="levelsH">Levels</h2>
     <div id="levels" class="levels"></div>
     <h2 data-t="mapH">Your map</h2>
     <p class="meta" data-t="mapText">Mechanisms grouped by how the electrons move. Tap one to see it as a worked example; the dots fill as you practise over several days.</p>
     <div id="map" class="map"></div>
+    </section>
+    <section class="part-r">
     <h2 data-t="reagentsH">Reagents, name reactions and pKa</h2>
     <div id="reagents" class="chips"></div>
+    </section>
+    <div id="organic-foot"></div>
     <p class="foot meta"><a href="https://ruzx.github.io/mechanisms/" data-t="otherSites">Animated mechanisms</a> · <a href="https://ruzx.github.io/" data-t="mainSite">Main site</a></p>
   </main>
   <dialog id="settings">

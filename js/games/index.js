@@ -15,6 +15,7 @@ function pickOptions(right, wrongs, n) { return [right, ...shuffle(wrongs).slice
 
 export async function play(host, entry, D, fadeLevel) {
   const it = entry.item;
+  if (it.gen) return (await import('../subjects/games.js')).play(host, it);      // analytical chemistry and other subjects
   if (it.kind === 'draw') {
     const m = D.byId.get(it.mech);
     const level = entry.mode === 'learn' ? 0 : entry.level ?? fadeLevel;

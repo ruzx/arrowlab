@@ -77,7 +77,7 @@ def graph(m, where, groups):
         bonds[key(i, j)] = o
     for k, a in atoms.items():
         if a["el"] == "*":
-            a["lp"] = 0
+            a["lp"] = a["rad"] = 0
             continue
         v = VAL.get(a["el"])
         if v is None:
@@ -85,9 +85,10 @@ def graph(m, where, groups):
         n = v - a["c"] - sum(o for (p, q), o in bonds.items() if k in (p, q)) - a["h"]
         if a["el"] in ("Fe", "Pd", "Cu", "Os", "Cr", "Mn"):              # metals: no lone pairs drawn
             n = 0
-        if n < 0 or n % 2:
+        rad = m.GetAtomWithIdx(a["idx"]).GetNumRadicalElectrons() % 2     # an unpaired electron: write [CH3] or [Br]
+        if n < 0 or (n % 2 and not rad):
             raise Problem(f"{where}: atom {a['el']}{k} has {n} non-bonding electrons (charge or H count wrong?)")
-        a["lp"] = n // 2
+        a["lp"], a["rad"] = n // 2, n % 2
     return atoms, bonds
 
 
@@ -98,7 +99,7 @@ def key(i, j):
 def charge_of(a, bonds, k):
     if a["el"] == "*":
         return 0
-    return VAL[a["el"]] - 2 * a["lp"] - sum(o for (p, q), o in bonds.items() if k in (p, q)) - a["h"]
+    return VAL[a["el"]] - 2 * a["lp"] - a.get("rad", 0) - sum(o for (p, q), o in bonds.items() if k in (p, q)) - a["h"]
 
 
 # ---------------------------------------------------------------- arrows
@@ -119,6 +120,7 @@ def parse_end(s, where):
 def canon(arrow, atoms_now, bonds_now, bonds_next, where):
     """authored ["lp:5","atom:7"] -> {"s":["lp",5] | ["b",5,6], "d":["lp",7] | ["b",5,7], "to":..., "end":...}"""
     s, d = parse_end(arrow[0], where), parse_end(arrow[1], where)
+    half = len(arrow) > 2 and arrow[2] == "half"            # fishhook: one electron
     if s[0] == "atom":
         s = ("lp", s[1])
     out = {}
@@ -161,27 +163,36 @@ def canon(arrow, atoms_now, bonds_now, bonds_next, where):
                 raise Problem(f"{where}: bond {a}-{b} -> bond {x}-{y}: the two bonds must share an atom")
             out["d"] = ["b", *key(x, y)]
             out["to"] = ["bond", *key(x, y)]
+    if half: out["h"] = 1
     return out
 
 
 def apply(atoms, bonds, arrows):
+    """electrons are counted one by one: a full arrow moves 2, a fishhook ("h": 1) moves 1"""
     atoms = {k: dict(v) for k, v in atoms.items()}
-    bonds = dict(bonds)
+    ne = {k: 2 * a["lp"] + a.get("rad", 0) for k, a in atoms.items()}
+    be = {k: 2 * o for k, o in bonds.items()}
     for ar in arrows:
-        s, d = ar["s"], ar["d"]
+        s, d, u = ar["s"], ar["d"], 1 if ar.get("h") else 2
         if s[0] == "lp":
-            atoms[s[1]]["lp"] -= 1
+            ne[s[1]] -= u
+            if ne[s[1]] < 0:
+                a = atoms[s[1]]; raise Problem(f"atom {a['el']}{s[1]} gives away electrons it does not have")
         else:
-            kk = (s[1], s[2]); bonds[kk] -= 1
-            if bonds[kk] == 0:
-                del bonds[kk]
+            kk = (s[1], s[2]); be[kk] -= u
         if d[0] == "lp":
-            atoms[d[1]]["lp"] += 1
+            ne[d[1]] += u
         else:
-            kk = (d[1], d[2]); bonds[kk] = bonds.get(kk, 0) + 1
+            kk = (d[1], d[2]); be[kk] = be.get(kk, 0) + u
+    bonds = {}
+    for kk, e in be.items():
+        if e % 2:
+            raise Problem(f"bond {kk[0]}-{kk[1]} ends up with one electron: a fishhook needs its partner")
+        if e < 0:
+            raise Problem(f"bond {kk[0]}-{kk[1]} loses more electrons than it has")
+        if e: bonds[kk] = e // 2
     for k, a in atoms.items():
-        if a["lp"] < 0:
-            raise Problem(f"atom {a['el']}{k} gives away a lone pair it does not have")
+        a["lp"], a["rad"] = ne[k] // 2, ne[k] % 2
         a["c"] = charge_of(a, bonds, k)
     return atoms, bonds
 
@@ -191,7 +202,7 @@ def octet_problems(atoms, bonds):
     for k, a in atoms.items():
         lim = OCTET.get(a["el"])
         if lim:
-            e = 2 * a["lp"] + 2 * (sum(o for (p, q), o in bonds.items() if k in (p, q)) + a["h"])
+            e = 2 * a["lp"] + a.get("rad", 0) + 2 * (sum(o for (p, q), o in bonds.items() if k in (p, q)) + a["h"])
             if e > lim:
                 out.append(f"{a['el']}{k} would have {e} electrons")
     return out
@@ -224,6 +235,8 @@ def compare(after, nxt, where):
         if a["el"] != n["el"]:
             probs.append(f"map {k} is {a['el']} before and {n['el']} after")
             continue
+        if a.get("rad", 0) != n.get("rad", 0):
+            probs.append(f"{a['el']}{k}: {'a' if a.get('rad') else 'no'} single electron after the arrows, the next structure differs")
         if a["c"] != n["c"]:
             probs.append(f"{a['el']}{k}: charge after the arrows is {a['c']:+d}, next structure has {n['c']:+d}")
         if a["h"] != n["h"]:
@@ -590,6 +603,7 @@ def scene(m, atoms, bonds, xy, groups, show_lp=True):
         if a["c"]: e["c"] = a["c"]
         if a["h"]: e["h"] = a["h"]
         if a["lp"] and show_lp: e["lp"] = a["lp"]
+        if a.get("rad"): e["rad"] = 1
         if a["lab"]: e["lab"] = a["lab"]
         A.append(e)
     B = []
@@ -820,7 +834,7 @@ def write_file_list():
     files = ["./"]
     for base, dirs, fs in os.walk(ROOT):
         rel = os.path.relpath(base, ROOT).replace(os.sep, "/")
-        if rel.split("/")[0] in ("src", "tools", "tests", ".git", "node_modules"):
+        if rel.split("/")[0] in ("src", "tools", "tests", "ideas", ".git", "node_modules"):
             continue
         for f in fs:
             if f.endswith(keep) and f != "sw.js" and not f.endswith(".orbitals.json"):

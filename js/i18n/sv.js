@@ -61,6 +61,14 @@ export default {
     already: 'Den pilen har du redan ritat.'
   },
   // inställningar
+  // subjects other than organic
+  subjectsH: 'Dina ämnen', subjectsText: 'Allt du slår på delar en daglig övning. Välj ”Bara repetition” för det du är klar med.', orgName: 'Organisk kemi', mechs: 'Mekanismer',
+  mode: { new: 'Inte påbörjat', learn: 'Lär mig', keep: 'Bara repetition', off: 'Pausat' }, tier: { e: 'Grund', b: 'Bas', r: 'Rekommenderat', x: 'Extra' },
+  practise: 'Öva på det här', practiseSub: 'Bara det här. Det du lär dig kommer också med i din dagliga övning.', buildsOn: 'Nytt för dig? Det bygger på', draftNote: 'Nytt: lektionerna granskas fortfarande. Om något ser fel ut, använd knappen för att rapportera fel.',
+  onlyThis: 'Bara {name}', allOf: 'Allt i {name}', moreSubjects: 'Fler ämnen', linkTo: 'Länk till den här sidan', noPage: 'Den adressen finns inte, så här är startsidan.', ofFour: '{n} av 4', tryIt: 'Prova',
+  tapCurve: 'Tryck på kurvan. Du kan dra, eller använda piltangenterna.', tapLine: 'Tryck för att placera linjen. Du kan dra, eller använda piltangenterna.', tapPos: 'Läge på kurvan', tuneAgain: 'Inte riktigt än. Prova åt andra hållet, eller gå längre.', tuneNot: 'Inte riktigt än.',
+  lab: 'Virtuell potentiostat', labOpen: 'Öppna den virtuella potentiostaten', labSub: 'Ändra experimentet och se hur kurvan ändras. Inget här bedöms.', labRate: 'Svephastighet', labK0: 'Elektronöverföringens hastighet k⁰', labKc: 'Produkten reagerar vidare, k', labPulse: 'Pulshöjd', labPulseSub: 'En högre puls ger mer signal men bredare toppar.',
+  labPeak: 'Toppström {i} µA,', labSep: 'topparna {d} mV isär', labNoReturn: 'ingen returtopp', labTwo: 'Två ämnen, 150 mV isär: två toppar', labMerged: 'Två ämnen, 150 mV isär: topparna har smält ihop',
   sMinutes: 'Passets längd', sStart: 'Nivåer', sFirst: 'Nivå för nivå: Grunder först', sAdv: 'Allt öppet',
   sTheme: 'Tema', sAuto: 'Automatiskt', sLight: 'Ljust', sDark: 'Mörkt',
   sExport: 'Ladda ner framsteg', sImport: 'Läs in framsteg', sReset: 'Nollställ framsteg', sResetQ: 'Radera alla framsteg i den här webbläsaren?',
@@ -88,6 +96,7 @@ export default {
     elim: { name: 'β-eliminering', short: 'Bilda C=C', text: 'En C–H- (eller C–M-) bindning bredvid en katjon eller en lämnande grupp blir den nya π-bindningen.' },
     conj: { name: 'Konjugerad addition', short: '1,4-addition', text: 'En nukleofil adderar till β-kolet i en α,β-omättad karbonyl; elektronerna vandrar genom π-systemet till syret.' },
     shift: { name: '1,2-förskjutning', short: 'Omlagring', text: 'En grupp flyttar med sitt bindningspar till grannatomen, som är elektronfattig.' },
-    peri: { name: 'Cykliskt elektronflöde', short: 'Pericyklisk', text: 'Flera par rör sig samtidigt i en ring; inga laddningar uppstår (Diels–Alder och andra pericykliska reaktioner).' }
+    peri: { name: 'Cykliskt elektronflöde', short: 'Pericyklisk', text: 'Flera par rör sig samtidigt i en ring; inga laddningar uppstår (Diels–Alder och andra pericykliska reaktioner).' },
+    radical: { name: 'Enelektronsteg', short: 'Radikal', text: 'Halvpilar (fiskkrokar) flyttar en elektron i taget: en bindning delas jämnt, eller en radikal parar sig med en elektron från en annan bindning. Kedjan pågår tills två radikaler möts.' }
   }
 };

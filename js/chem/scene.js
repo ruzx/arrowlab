@@ -32,6 +32,7 @@ export class Scene {
   label(a) {
     if (a.lab) return a.lab;
     const heavy = this.nb.get(a.i).length;
+    if (a.el === 'C' && heavy > 0 && a.lp > 0 && !a.c) return 'C' + (a.h ? 'H' + (a.h > 1 ? SUB[a.h] ?? a.h : '') : '');   // a carbene: its lone pair needs the atom drawn
     if (a.el === 'C' && heavy > 0) return null;
     if (a.el === 'C' && heavy === 0) return 'CH' + (SUB[a.h] ?? a.h);
     return a.el;
@@ -248,6 +249,13 @@ export class Scene {
         if (this.opts.interactive) mk('circle', { cx: c[0], cy: c[1], r: 11, class: 'hit hit-lp', 'data-kind': 'lp', 'data-a': a.i, tabindex: 0, role: 'button', 'aria-label': this.name('lp', a) }, this.gHit);
       }
     }
+    if (this.opts.showLp && a.rad) {           // an unpaired electron: one dot, also a place an arrow can start
+      const [ang] = this.freeAngles(a, 1, [...taken, ...lpAngs], Math.PI / 2, true);
+      const u = [Math.cos(ang), Math.sin(ang)], c = a._lab ? add(p, [u[0] * 13, u[1] * 14]) : add(p, mul(u, 9));
+      mk('circle', { cx: c[0], cy: c[1], r: 2.3, class: 'lp rad' }, g);
+      lps.push(c); lpAngs.push(ang); (this.radPos ||= new Map()).set(a.i, c);
+      if (this.opts.interactive) mk('circle', { cx: c[0], cy: c[1], r: 11, class: 'hit hit-lp', 'data-kind': 'lp', 'data-a': a.i, tabindex: 0, role: 'button', 'aria-label': this.name('rad', a) }, this.gHit);
+    }
     this.lpPos.set(a.i, lps);
     if (chargeLast) [cAng] = this.freeAngles(a, 1, [...taken, ...lpAngs], -Math.PI / 4);
     if (cAng != null) {
@@ -372,7 +380,7 @@ export class Scene {
     for (const sg of [1, -1]) {
       const tails = [];
       if (ar.s[0] === 'lp') {                // any lone pair may start the arrow; the nearest one is preferred
-        const lps = (this.lpPos.get(ar.s[1]) || []).slice().sort((p, q) => len(sub(p, tgt)) - len(sub(q, tgt)));
+        const lps = (ar.h && this.radPos?.get(ar.s[1]) ? [this.radPos.get(ar.s[1])] : this.lpPos.get(ar.s[1]) || []).slice().sort((p, q) => len(sub(p, tgt)) - len(sub(q, tgt)));
         if (!lps.length) lps.push(P(ar.s[1]));
         lps.slice(0, 3).forEach((lp, k) => tails.push({ t: add(lp, mul(unit(sub(lp, P(ar.s[1]))), 2.5)), pen: k ? 3 + (len(sub(lp, tgt)) - len(sub(lps[0], tgt))) / 4 : 0 }));
       } else {
@@ -406,6 +414,11 @@ export class Scene {
     const HL = 12, HW = 5.2, nrm = perp(dir), base = sub(tip, mul(dir, HL));
     const shaft = pts.slice(0, -1).concat([sub(tip, mul(dir, HL * 0.6))]);
     const path = mk('path', { d: 'M' + shaft.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' L'), class: 'shaft' }, g);
+    if (ar.h) {                         // fishhook: one barb only (one electron)
+      const left = (pts[1][0] - pts[0][0]) * nrm[0] + (pts[1][1] - pts[0][1]) * nrm[1] < 0 ? 1 : -1;   // barb on the outside of the curve
+      mk('polygon', { points: [tip, add(base, mul(nrm, HW * 1.3 * left)), sub(tip, mul(dir, HL * 0.6))].map(q => q.join(',')).join(' '), class: 'head' }, g);
+      return { g, path };
+    }
     mk('polygon', { points: [tip, add(base, mul(nrm, HW)), sub(tip, mul(dir, HL * 0.72)), sub(base, mul(nrm, HW))].map(q => q.join(',')).join(' '), class: 'head' }, g);
     return { g, path };
   }
@@ -423,6 +436,7 @@ export class Scene {
     const at = i => { const a = this.atoms.get(i); const c = a.c ? (a.c > 0 ? ' plus' : ' minus') : ''; return (a.lab || a.el) + ' ' + i + c; };
     if (kind === 'bond') return `${['', 'single', 'double', 'triple'][x.o] || ''} bond ${at(x.a)} to ${at(x.b)}`;
     if (kind === 'lp') return `lone pair on ${at(x.i)}`;
+    if (kind === 'rad') return `unpaired electron on ${at(x.i)}`;
     return `atom ${at(x.i)}`;
   }
 

@@ -18,7 +18,7 @@ for (const m of D.mechanisms) {
         const placed = [];
         order.forEach((ar, k) => {
           const [s, e] = tapsFor(ar);
-          const r = fromTaps(s, e, m.states[i]);
+          const r = fromTaps(s, e, m.states[i], st.arrows.some(a => a.h));
           assert.ok(r.cands, `${m.id} step ${i + 1}: taps for arrow ${k + 1} rejected (${r.err})`);
           const c = check(st, placed, r.cands);
           assert.ok(c.ok, `${m.id} step ${i + 1}: arrow ${JSON.stringify(ar)} not accepted`);

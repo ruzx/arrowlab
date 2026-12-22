@@ -3,6 +3,7 @@
 import json, os, re, sys, random
 from playwright.sync_api import sync_playwright
 U = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8790/"
+PART = sys.argv[2] if len(sys.argv) > 2 else ""            # only addresses that contain this text
 D = {m["id"]: m for m in json.load(open("data/mechanisms.json", encoding="utf-8"))["mechanisms"]}
 
 def taps(ar):
@@ -14,7 +15,7 @@ def taps(ar):
 def run(url, shots=False, lang=None):
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path=os.environ.get("CHROME") or None); pg = b.new_page(viewport={"width": 390, "height": 844})
-        errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.set_default_timeout(5000); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         if lang:                                        # choose the interface language before the page loads
             pg.add_init_script(f"localStorage.setItem('arrowlab:settings', JSON.stringify({{lang: '{lang}'}}))")
         pg.goto(url); pg.wait_for_timeout(1200)
@@ -38,6 +39,11 @@ def run(url, shots=False, lang=None):
                 pg.locator(".conf:not([hidden]) .btn").first.click(); continue
             if pg.locator(".order .opt:not([disabled]):not(.picked)").count():      # order the steps: tap every card once
                 pg.locator(".order .opt:not([disabled]):not(.picked)").first.click(); continue
+            if pg.locator("svg.vg.tappable").count() and not pg.locator(".say .btn").count():   # tap on a curve
+                pg.locator("svg.vg.tappable").focus(); pg.keyboard.press("ArrowRight"); continue
+            if pg.locator("#stage input[type=range]:not([disabled])").count():          # slider: change it until the answer is right
+                r = pg.locator("#stage input[type=range]"); lo, hi = float(r.get_attribute("min")), float(r.get_attribute("max"))
+                r.fill(str(round(random.uniform(lo, hi), 1))); pg.locator(".mid .btn.primary").first.click(); continue
             opts = pg.locator(".opt:not([disabled])")
             if opts.count():
                 opts.nth(random.randrange(opts.count())).click()
@@ -51,8 +57,10 @@ def run(url, shots=False, lang=None):
 
 if __name__ == "__main__":
     ok = True
-    for path, lang in [("play.html", None), ("play.html?m=sn1", None), ("play.html?m=aldol", None), ("play.html?m=appel", None),
-                       ("play.html?r=reduce", None), ("play.html?r=oxidise", "sv"), ("play.html?r=names", None), ("play.html?r=pka", None), ("play.html", "sv")]:
+    for path, lang in [("play.html", None), ("play.html?m=sn1", None), ("play.html?m=aldol", None), ("play.html?m=appel", None), ("play.html?m=radical_br", None), ("play.html?m=dichlorocarbene", None),
+                       ("play.html?r=reduce", None), ("play.html?r=oxidise", "sv"), ("play.html?r=names", None), ("play.html?r=pka", None), ("play.html", "sv"),
+                       ("play.html?go=analytical", None), ("play.html?go=electrochemistry/cv", None), ("play.html?go=electrochemistry/follow&all=1", "sv"), ("play.html?go=chromatography/resolution&all=1", None), ("play.html?go=organic/reagents", None)]:
+        if PART not in path: continue
         done, n, errs = run(U + path, shots=(path == "play.html" and not lang), lang=lang)
         print(f"{path}{' (' + lang + ')' if lang else ''}: {'finished' if done else 'DID NOT FINISH'} after {n} items, JS errors: {errs or 'none'}")
         ok &= done and not errs

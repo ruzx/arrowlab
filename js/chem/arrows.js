@@ -6,7 +6,7 @@
 
 export const key = (a, b) => (a < b ? [a, b] : [b, a]);
 const sameEnd = (p, q) => p.length === q.length && p.every((v, i) => v === q[i]);
-export const same = (x, y) => sameEnd(x.s, y.s) && sameEnd(x.d, y.d);
+export const same = (x, y) => sameEnd(x.s, y.s) && sameEnd(x.d, y.d) && (x.h || 0) === (y.h || 0);   // h: 1 = fishhook (one electron)
 
 export const VAL = { H: 1, B: 3, C: 4, N: 5, O: 6, F: 7, Si: 4, P: 5, S: 6, Cl: 7, Br: 7, I: 7, Li: 1, Na: 1, K: 1, Mg: 2, Al: 3, Zn: 2, Fe: 3, Cu: 1 };
 const OCTET = { H: 2, B: 8, C: 8, N: 8, O: 8, F: 8 };
@@ -19,11 +19,17 @@ export function index(scene) {
 
 /** Taps -> possible arrows. start: {t:'lp'|'bond'|'atom', a, b?}; end: {t:'atom'|'bond', a, b?}.
  *  Returns {cands:[arrows]} or {err:'noElectrons'|'sameAtom'|'badEnd', atom?} */
-export function fromTaps(start, end, scene) {
+export function fromTaps(start, end, scene, half = false) {
+  const r = taps(start, end, scene);
+  if (r.cands && (half || scene.atoms.some(a => a.rad)))   // radical chemistry: every tap may mean a full arrow or a fishhook
+    r.cands = r.cands.flatMap(c => [c, { ...c, h: 1 }]);
+  return r;
+}
+function taps(start, end, scene) {
   const { atoms, bonds } = index(scene);
   if (start.t === 'atom') {
     const at = atoms.get(start.a);
-    if (!at || !(at.lp > 0)) return { err: 'noElectrons', atom: start.a };
+    if (!at || !(at.lp > 0 || at.rad > 0)) return { err: 'noElectrons', atom: start.a };
     start = { t: 'lp', a: start.a };
   }
   if (start.t === 'lp') {
@@ -74,20 +80,24 @@ export function remaining(step, placed) {
 /** Move the electrons of some arrows and return {atoms: Map(i -> {el, lp, h, c, e}), bonds}. */
 export function apply(scene, arrows) {
   const { atoms: A0, bonds: B0 } = index(scene);
-  const atoms = new Map([...A0].map(([k, a]) => [k, { el: a.el, lp: a.lp || 0, h: a.h || 0 }]));
-  const bonds = new Map(B0);
+  // electrons one by one: a full arrow moves 2, a fishhook 1 (a bond with one electron counts as half a bond)
+  const atoms = new Map([...A0].map(([k, a]) => [k, { el: a.el, ne: 2 * (a.lp || 0) + (a.rad || 0), h: a.h || 0 }]));
+  const be = new Map([...B0].map(([k, o]) => [k, 2 * o]));
   for (const ar of arrows) {
-    if (ar.s[0] === 'lp') { const at = atoms.get(ar.s[1]); if (at) at.lp--; }
-    else { const k = `${ar.s[1]}-${ar.s[2]}`; bonds.set(k, (bonds.get(k) || 0) - 1); if (bonds.get(k) <= 0) bonds.delete(k); }
-    if (ar.d[0] === 'lp') { const at = atoms.get(ar.d[1]); if (at) at.lp++; }
-    else { const k = `${ar.d[1]}-${ar.d[2]}`; bonds.set(k, (bonds.get(k) || 0) + 1); }
+    const u = ar.h ? 1 : 2;
+    if (ar.s[0] === 'lp') { const at = atoms.get(ar.s[1]); if (at) at.ne -= u; }
+    else { const k = `${ar.s[1]}-${ar.s[2]}`; be.set(k, (be.get(k) || 0) - u); }
+    if (ar.d[0] === 'lp') { const at = atoms.get(ar.d[1]); if (at) at.ne += u; }
+    else { const k = `${ar.d[1]}-${ar.d[2]}`; be.set(k, (be.get(k) || 0) + u); }
   }
+  const bonds = new Map([...be].filter(([, e]) => e > 0).map(([k, e]) => [k, e / 2]));
+  for (const at of atoms.values()) { at.lp = Math.floor(at.ne / 2); at.rad = at.ne < 0 ? 0 : at.ne % 2; if (at.ne < 0) at.lp = -1; }
   for (const [k, at] of atoms) {
     let sum = 0;
     for (const [bk, o] of bonds) { const [p, q] = bk.split('-').map(Number); if (p === k || q === k) sum += o; }
     at.bondSum = sum;
-    at.e = 2 * at.lp + 2 * (sum + at.h);
-    at.c = at.el in VAL ? VAL[at.el] - 2 * at.lp - sum - at.h : 0;
+    at.e = Math.max(0, at.ne) + 2 * (sum + at.h);
+    at.c = at.el in VAL ? VAL[at.el] - at.ne - sum - at.h : 0;
   }
   return { atoms, bonds };
 }
