@@ -27,6 +27,16 @@ export const CATALOG = {
     "id": "internal",
     "name": "Internal standard",
     "level": "r"
+   },
+   {
+    "id": "interval",
+    "name": "Confidence interval",
+    "level": "r"
+   },
+   {
+    "id": "compare",
+    "name": "Is the difference real?",
+    "level": "x"
    }
   ]
  },
@@ -59,6 +69,21 @@ export const CATALOG = {
     "level": "r"
    },
    {
+    "id": "gradient",
+    "name": "Gradient elution",
+    "level": "r"
+   },
+   {
+    "id": "gc",
+    "name": "Gas chromatography",
+    "level": "r"
+   },
+   {
+    "id": "modes",
+    "name": "Ion exchange, size and HILIC",
+    "level": "r"
+   },
+   {
     "id": "levers",
     "name": "Which change separates best",
     "level": "x"
@@ -79,6 +104,11 @@ export const CATALOG = {
     "level": "b"
    },
    {
+    "id": "mixture",
+    "name": "Two absorbing species",
+    "level": "b"
+   },
+   {
     "id": "stray",
     "name": "When the line bends",
     "level": "r"
@@ -87,6 +117,16 @@ export const CATALOG = {
     "id": "fluor",
     "name": "Fluorescence",
     "level": "r"
+   },
+   {
+    "id": "atomic",
+    "name": "Measuring metals",
+    "level": "r"
+   },
+   {
+    "id": "quench",
+    "name": "Fluorescence quenching",
+    "level": "x"
    }
   ]
  },
@@ -109,9 +149,24 @@ export const CATALOG = {
     "level": "b"
    },
    {
+    "id": "redox",
+    "name": "Redox titration",
+    "level": "b"
+   },
+   {
     "id": "steps",
     "name": "Acids with several protons",
     "level": "r"
+   },
+   {
+    "id": "edta",
+    "name": "EDTA and metal ions",
+    "level": "r"
+   },
+   {
+    "id": "gran",
+    "name": "Gran plot",
+    "level": "x"
    }
   ]
  },
@@ -142,6 +197,16 @@ export const CATALOG = {
     "id": "source",
     "name": "Choosing the ion source",
     "level": "r"
+   },
+   {
+    "id": "exact",
+    "name": "Exact mass and formula",
+    "level": "r"
+   },
+   {
+    "id": "msms",
+    "name": "Tandem mass spectrometry",
+    "level": "x"
    }
   ]
  },
@@ -155,7 +220,9 @@ export const CATALOG = {
      "half",
      "kinetics",
      "follow",
-     "rate"
+     "rate",
+     "nicholson",
+     "catalysis"
     ]
    },
    "dpv": {
@@ -209,9 +276,29 @@ export const CATALOG = {
     "level": "r"
    },
    {
+    "id": "square",
+    "name": "Square wave voltammetry",
+    "level": "r"
+   },
+   {
     "id": "choose",
     "name": "CV or DPV?",
     "level": "r"
+   },
+   {
+    "id": "nicholson",
+    "name": "Measuring k⁰ from peak separation",
+    "level": "x"
+   },
+   {
+    "id": "catalysis",
+    "name": "Catalytic waves",
+    "level": "x"
+   },
+   {
+    "id": "eis",
+    "name": "Impedance and the Nyquist plot",
+    "level": "x"
    }
   ]
  }

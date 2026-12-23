@@ -29,7 +29,7 @@ except ImportError:
 
 rdDepictor.SetPreferCoordGen(True)
 
-VAL = dict(H=1, B=3, C=4, N=5, O=6, F=7, Si=4, P=5, S=6, Cl=7, Br=7, I=7, Li=1, Na=1, K=1, Mg=2, Al=3, Zn=2, Fe=3, Cu=1, Pd=0, Os=8, Cr=6, Mn=7)
+VAL = dict(H=1, B=3, C=4, N=5, O=6, F=7, Si=4, P=5, S=6, Cl=7, Br=7, I=7, Li=1, Na=1, K=1, Mg=2, Al=3, Zn=2, Fe=3, Cu=1, Pd=0, Os=8, Cr=6, Mn=7, Sn=4)
 OCTET = {"H": 2, "B": 8, "C": 8, "N": 8, "O": 8, "F": 8}
 SCALE = 1.0
 
@@ -44,7 +44,7 @@ def parse(smiles, where):
     if m is None:
         raise Problem(f"{where}: RDKit cannot read SMILES {smiles!r}")
     m.UpdatePropertyCache(strict=False)
-    flags = Chem.SanitizeFlags.SANITIZE_ALL ^ Chem.SanitizeFlags.SANITIZE_SETAROMATICITY ^ Chem.SanitizeFlags.SANITIZE_PROPERTIES
+    flags = Chem.SanitizeFlags.SANITIZE_ALL ^ Chem.SanitizeFlags.SANITIZE_SETAROMATICITY ^ Chem.SanitizeFlags.SANITIZE_PROPERTIES ^ Chem.SanitizeFlags.SANITIZE_CLEANUP   # no charge-separated IO4-
     Chem.SanitizeMol(m, flags, catchErrors=True)
     for a in m.GetAtoms():
         if a.GetIsAromatic():
@@ -748,6 +748,9 @@ def main(argv):
         json.dump(dict(version=1, mechanisms=built), open(os.path.join(OUT, "mechanisms.json"), "w", encoding="utf-8"),
                   ensure_ascii=False, separators=(",", ":"))
         print(f"wrote data/mechanisms.json ({len(built)} mechanisms)")
+        json.dump(dict(version=1, mechanisms=[summary(m) for m in built]), open(os.path.join(OUT, "index.json"), "w", encoding="utf-8"),
+                  ensure_ascii=False, separators=(",", ":"))
+        print("wrote data/index.json (what the home page needs)")
         build_reagents()
         build_pka()
         cur = json.load(open(os.path.join(ROOT, "src", "curriculum.json"), encoding="utf-8"))
@@ -828,6 +831,21 @@ def copy_paths():
             json.dump(P, open(os.path.join(od, f), "w"), separators=(",", ":"))
 
 
+def summary(m):
+    """data/index.json: the few facts the home page needs, so it does not load every structure (see js/core/items.js)"""
+    def spot():
+        for i, st in enumerate(m["steps"]):
+            for w in st.get("wrong", []):
+                if len(w["arrows"]) != 1: continue
+                b = w["arrows"][0]
+                a = next((x for x in m["states"][i]["atoms"] if x["i"] == b["s"][1]), None)
+                if b["s"][0] != "lp" or (a and a.get("lp")): return True
+        return False
+    out = {k: m[k] for k in ("id", "title", "patterns", "level", "family", "stage") if k in m}
+    out.update(n=len(m["steps"]), prod=bool(m.get("product")), ord=len(m["states"]) >= 3, spot=spot())
+    return out
+
+
 def write_file_list():
     """data/files.json: everything the service worker stores for offline use."""
     keep = (".html", ".js", ".css", ".json", ".webmanifest", ".png", ".svg", ".woff2")
@@ -837,6 +855,8 @@ def write_file_list():
         if rel.split("/")[0] in ("src", "tools", "tests", "ideas", ".git", "node_modules"):
             continue
         for f in fs:
+            if rel in ("data/paths", "js/vendor"):          # the 3D viewer: fetched and kept when first opened
+                continue
             if f.endswith(keep) and f != "sw.js" and not f.endswith(".orbitals.json"):
                 files.append((f if rel == "." else f"{rel}/{f}"))
     json.dump(sorted(files), open(os.path.join(OUT, "files.json"), "w"), indent=0)

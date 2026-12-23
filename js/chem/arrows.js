@@ -8,7 +8,7 @@ export const key = (a, b) => (a < b ? [a, b] : [b, a]);
 const sameEnd = (p, q) => p.length === q.length && p.every((v, i) => v === q[i]);
 export const same = (x, y) => sameEnd(x.s, y.s) && sameEnd(x.d, y.d) && (x.h || 0) === (y.h || 0);   // h: 1 = fishhook (one electron)
 
-export const VAL = { H: 1, B: 3, C: 4, N: 5, O: 6, F: 7, Si: 4, P: 5, S: 6, Cl: 7, Br: 7, I: 7, Li: 1, Na: 1, K: 1, Mg: 2, Al: 3, Zn: 2, Fe: 3, Cu: 1 };
+export const VAL = { H: 1, B: 3, C: 4, N: 5, O: 6, F: 7, Si: 4, P: 5, S: 6, Cl: 7, Br: 7, I: 7, Li: 1, Na: 1, K: 1, Mg: 2, Al: 3, Zn: 2, Fe: 3, Cu: 1, Sn: 4 };
 const OCTET = { H: 2, B: 8, C: 8, N: 8, O: 8, F: 8 };
 
 export function index(scene) {

@@ -3,11 +3,8 @@
 "css/style.css",
 "data/curriculum.json",
 "data/files.json",
+"data/index.json",
 "data/mechanisms.json",
-"data/paths/e2.json",
-"data/paths/finkelstein.json",
-"data/paths/sn2.json",
-"data/paths/williamson.json",
 "data/pka.json",
 "data/reagent-pics.json",
 "data/reagents.json",
@@ -36,6 +33,7 @@
 "js/home.js",
 "js/hub.js",
 "js/i18n/sv.js",
+"js/keys.js",
 "js/play.js",
 "js/pwa.js",
 "js/report.js",
@@ -56,7 +54,6 @@
 "js/subjects/spectroscopy.js",
 "js/subjects/state.js",
 "js/subjects/titrations.js",
-"js/vendor/3Dmol-min.js",
 "manifest.webmanifest",
 "play.html"
 ]

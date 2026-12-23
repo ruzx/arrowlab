@@ -10,6 +10,31 @@
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <link rel="stylesheet" href="css/style.css">
+  <!-- preload: written by tools/preload.mjs -->
+  <link rel="modulepreload" href="js/core/data.js">
+  <link rel="modulepreload" href="js/core/dom.js">
+  <link rel="modulepreload" href="js/core/elo.js">
+  <link rel="modulepreload" href="js/core/items.js">
+  <link rel="modulepreload" href="js/core/session.js">
+  <link rel="modulepreload" href="js/core/srs.js">
+  <link rel="modulepreload" href="js/core/stages.js">
+  <link rel="modulepreload" href="js/core/storage.js">
+  <link rel="modulepreload" href="js/home.js">
+  <link rel="modulepreload" href="js/hub.js">
+  <link rel="modulepreload" href="js/pwa.js">
+  <link rel="modulepreload" href="js/settings.js">
+  <link rel="modulepreload" href="js/strings.js">
+  <link rel="modulepreload" href="js/subjects/catalog.js">
+  <link rel="modulepreload" href="js/subjects/fields.js">
+  <link rel="modulepreload" href="js/subjects/kit.js">
+  <link rel="modulepreload" href="js/subjects/on.js">
+  <link rel="modulepreload" href="js/subjects/page.js">
+  <link rel="modulepreload" href="js/subjects/state.js">
+  <link rel="preload" href="data/index.json" as="fetch" crossorigin>
+  <link rel="preload" href="data/reagents.json" as="fetch" crossorigin>
+  <link rel="preload" href="data/curriculum.json" as="fetch" crossorigin>
+  <link rel="preload" href="data/pka.json" as="fetch" crossorigin>
+  <!-- /preload -->
 </head>
 <body>
   <header class="topbar">
@@ -36,8 +61,8 @@
     <div id="map" class="map"></div>
     </section>
     <section class="part-r">
-    <h2 data-t="reagentsH">Reagents, name reactions and pKa</h2>
-    <div id="reagents" class="chips"></div>
+    <details class="fold"><summary><h2 data-t="reagentsH">Reagents, name reactions and pKa</h2></summary>
+    <div id="reagents" class="chips"></div></details>
     </section>
     <div id="organic-foot"></div>
     <p class="foot meta"><a href="https://ruzx.github.io/mechanisms/" data-t="otherSites">Animated mechanisms</a> · <a href="https://ruzx.github.io/" data-t="mainSite">Main site</a></p>

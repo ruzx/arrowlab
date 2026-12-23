@@ -440,16 +440,77 @@ export class Scene {
     return `atom ${at(x.i)}`;
   }
 
-  onTap(fn) {
-    const fire = e => {
+  /** What did the finger mean? All targets near a point of the screen, nearest first, as {t, a, b?, d, el} (d in screen
+   *  pixels). A bond is measured to its middle, so its two atoms keep their own half. While an arrow is being started,
+   *  atoms without electrons to give step back a little: a finger near them more often means the bond. */
+  near(x, y, { phase = 'start', reach = 34 } = {}) {
+    const M = this.svg.getScreenCTM(); if (!M) return [];
+    const k = Math.hypot(M.a, M.b), p = [(x - M.e) / M.a, (y - M.f) / M.d], out = [];
+    this.hitEls ||= [...this.gHit.children];
+    for (const h of this.hitEls) {
+      const t = h.dataset.kind, a = +h.dataset.a, b = h.dataset.b ? +h.dataset.b : undefined;
+      if (phase === 'atom' && t === 'bond') continue;
+      let d;
+      if (t === 'bond') {
+        const A = this.pos.get(a), B = this.pos.get(b), e = phase === 'start' ? 0.3 : 0.45, v = sub(B, A);
+        const u = Math.max(e, Math.min(1 - e, (sub(p, A)[0] * v[0] + sub(p, A)[1] * v[1]) / (v[0] ** 2 + v[1] ** 2)));
+        d = len(sub(p, add(A, mul(v, u))));
+      } else d = len(sub(p, t === 'lp' ? [+h.getAttribute('cx'), +h.getAttribute('cy')] : this.pos.get(a)));
+      d *= k;
+      const at = this.atoms.get(a);
+      if (t === 'atom' && phase === 'start' && !at.lp && !at.rad) d += 8;
+      if (d <= reach) out.push({ t: t === 'atom' && phase === 'start' && (at.lp || at.rad) ? 'lp' : t === 'lp' && phase !== 'start' ? 'atom' : t, a, ...(b != null && { b }), d, el: h });
+    }
+    out.sort((m, n) => m.d - n.d);
+    return out.filter((m, i) => out.findIndex(n => n.t === m.t && n.a === m.a && n.b === m.b) === i);
+  }
+
+  /** fn(tap, alts): alts are the other targets nearly as close as the first. phase() says what is expected now:
+   *  'start' or 'end' of an arrow, or 'atom'. Tap twice, or drag from start to end; the target under the finger lights
+   *  up before it is chosen, so sliding a little corrects a miss. */
+  onTap(fn, phase = () => 'start') {
+    const svg = this.svg;
+    let down = null, handled = 0, line = null;
+    const glow = h => { if (this._glow !== h) { this._glow?.classList.remove('near'); h?.classList.add('near'); this._glow = h; } };
+    const find = e => this.near(e.clientX, e.clientY, { phase: phase(), reach: e.pointerType === 'mouse' ? 24 : 34 });
+    const send = (hits, e) => { const slack = e.pointerType === 'mouse' ? 3 : 8; const c = ({ t, a, b }) => (b == null ? { t, a } : { t, a, b }); fn(c(hits[0]), hits.slice(1).filter(h => h.d - hits[0].d <= slack).map(c)); };
+    const end = () => { line?.remove(); line = null; down = null; glow(null); };
+    svg.addEventListener('pointerdown', e => {
+      if (!e.isPrimary || e.button > 0) return;
+      const hits = find(e); if (!hits.length) return;
+      down = { x: e.clientX, y: e.clientY, hits, drag: false, first: phase() === 'start' };
+      svg.setPointerCapture(e.pointerId); glow(hits[0].el);
+    });
+    svg.addEventListener('pointermove', e => {
+      if (!down) { if (e.pointerType === 'mouse') glow(find(e)[0]?.el); return; }
+      if (down.first && !down.drag && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 14) { down.drag = true; send(down.hits, e); }   // the start is chosen, now pull the arrow
+      const hits = find(e); glow(hits[0]?.el);
+      if (down.drag) {
+        const M = svg.getScreenCTM(), q = (x, y) => [(x - M.e) / M.a, (y - M.f) / M.d], a = q(down.x, down.y), b = q(e.clientX, e.clientY);
+        line ||= mk('line', { class: 'pull', x1: a[0], y1: a[1] }, this.gArrows);
+        line.setAttribute('x2', b[0]); line.setAttribute('y2', b[1]);
+      }
+    });
+    svg.addEventListener('pointerup', e => {
+      if (!down) return;
+      const { drag, hits: h0, first } = down, hits = first && !drag ? h0 : find(e);
+      handled = Date.now(); end();
+      if (!hits.length) return;
+      if (drag && h0[0].a === hits[0].a && h0[0].b === hits[0].b && (h0[0].t === 'bond') === (hits[0].t === 'bond')) return;   // let go where it began: still chosen
+      send(hits, e);
+    });
+    svg.addEventListener('pointercancel', end);
+    svg.addEventListener('pointerleave', () => { if (!down) glow(null); });
+    svg.addEventListener('touchmove', e => { if (down && e.touches.length === 1) e.preventDefault(); }, { passive: false });   // pulling an arrow does not scroll the page
+    const fire = e => {                          // keyboard and screen readers: the target itself is activated
       const h = e.target.closest('[data-kind]');
       if (!h) return;
       const t = { t: h.dataset.kind, a: +h.dataset.a };
       if (h.dataset.b) t.b = +h.dataset.b;
-      fn(t, e);
+      fn(t, []);
     };
-    this.svg.addEventListener('click', fire);
-    this.svg.addEventListener('keydown', e => {          // keyboard play: Tab to a lone pair, bond or atom, Enter or Space to tap it
+    svg.addEventListener('click', e => { if (Date.now() - handled > 600) fire(e); });
+    svg.addEventListener('keydown', e => {          // keyboard play: Tab to a lone pair, bond or atom, Enter or Space to tap it
       if (e.key !== 'Enter' && e.key !== ' ') return;
       e.preventDefault(); fire(e);
     });

@@ -8,7 +8,7 @@ import { stagesNow } from './core/session.js';
 import { progress } from './core/stages.js';
 import { t } from './strings.js';
 
-const D = await loadData();
+const D = await loadData({ lite: true });
 const items = buildItems(D);
 const S = getSettings();
 $('#start-sub').textContent = t('startSub', { min: S.minutes });
@@ -23,8 +23,15 @@ const stName = s => t(`stage.${s.id}.name`, {}, s.name);
 const stages = D.curriculum.stages || [];
 const byStage = Object.fromEntries(stages.map(s => [s.id, s]));
 if (fresh.length) $('#newstage').append(el('p', 'newstage', '★ ' + t('stageOpened', { name: fresh.map(id => stName(byStage[id])).join(', ') })));
+// only the levels you are working on (open, not yet learned) and the next one to open are shown; the rest fold away
+const lv = id => Math.max(srs.level(id), best[id.split(':')[1]] || 0);
+const lvBox = $('#levels'), moreLv = el('details', 'more', el('summary'));
+let nextShown = false;
 for (const s of stages) {
   const its = items.filter(i => i.stage === s.id);
+  let main = false;
+  if (its.length && isOpen(s.id)) main = !progress(items, s.id, lv, srs.seen).done;
+  else if (its.length && !nextShown) main = nextShown = true;
   const n = its.filter(i => i.kind === 'draw').length, f = its.filter(i => ['reagentFn', 'nameFn', 'pkaValue'].includes(i.kind)).length;
   let status;
   if (!its.length) status = t('stageSoon');
@@ -35,10 +42,11 @@ for (const s of stages) {
       [p.draws && t('stageNeedM', { d: p.drawsDone, dn: p.draws }), p.facts && t('stageNeedF', { f: p.factsSeen, fn: Math.ceil(0.8 * p.facts) })].filter(Boolean).join(', ') + '.';
   }
   const what = [n && t('stageMechs', { n }), f && t('stageFacts', { n: f })].filter(Boolean).join(' · ');
-  $('#levels').append(el('div', 'level' + (isOpen(s.id) && its.length ? '' : ' closed'),
+  (main ? lvBox : moreLv).append(el('div', 'level' + (isOpen(s.id) && its.length ? '' : ' closed'),
     el('b', null, stName(s), s.track ? el('span', 'meta', ' · ' + t('stageTrack')) : null),
     el('p', 'meta', t(`stage.${s.id}.text`, {}, s.text)), el('p', 'meta small', [what, status].filter(Boolean).join(' · '))));
 }
+if (moreLv.children.length > 1) { moreLv.firstChild.textContent = t('otherLevels', { n: moreLv.children.length - 1 }); lvBox.append(moreLv); }
 const map = $('#map');
 // each mechanism appears once, under its most distinctive pattern (the one fewest mechanisms share)
 const freq = {}; D.mechs.forEach(m => m.patterns.forEach(p => { freq[p] = (freq[p] || 0) + 1; }));
@@ -47,7 +55,9 @@ for (const p of D.curriculum.patterns) {
   const ms = D.mechs.filter(m => home(m) === p.id && (isOpen(items.find(i => i.id === `m:${m.id}:draw`).stage) || srs.seen(`m:${m.id}:draw`)));
   if (!ms.length) continue;
   const tr = k => t(`pat.${p.id}.${k}`, {}, p[k]);
-  const card = el('section', 'pat', el('h3', null, tr('name'), el('span', 'short', ' · ' + tr('short'))), el('p', 'meta', tr('text')));
+  const learned = ms.filter(m => shown(m.id, srs.level(`m:${m.id}:draw`)) >= 2).length;   // folded: one line per pattern
+  const card = el('details', 'pat', el('summary', null, el('h3', null, tr('name'), el('span', 'short', ' · ' + tr('short'))),
+    el('span', 'meta count', t('learnedOf', { k: learned, n: ms.length }))), el('p', 'meta', tr('text')));
   const list = el('div', 'mlist');
   for (const m of ms) {
     const a = el('a', 'mrow', el('span', null, m.title), dots(shown(m.id, srs.level(`m:${m.id}:draw`))));

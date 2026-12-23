@@ -17,7 +17,7 @@ export function runChoice(host, spec) {
     const list = el('div', 'opts' + (spec.options.some(o => o.scene) ? ' opts-mol' : ''));
     const opts = shuffle(spec.options);
     let pick = null;
-    const conf = el('div', 'row conf');
+    const conf = el('div', 'row conf dock');
     const fb = el('div', 'say'); fb.setAttribute('aria-live', 'polite');
     opts.forEach(o => {
       const b = button('', 'opt', () => {

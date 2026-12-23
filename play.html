@@ -7,7 +7,36 @@
   <meta name="theme-color" content="#1f6f5c">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <script>/* organic practice needs the mechanisms: start fetching them with the code */ if (!/[?&]go=(?!organic)/.test(location.search)) { const l = document.createElement('link'); l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = 'anonymous'; l.href = 'data/mechanisms.json'; document.head.append(l); }</script>
   <link rel="stylesheet" href="css/style.css">
+  <!-- preload: written by tools/preload.mjs -->
+  <link rel="modulepreload" href="js/chem/arrows.js">
+  <link rel="modulepreload" href="js/chem/scene.js">
+  <link rel="modulepreload" href="js/chem/view3d.js">
+  <link rel="modulepreload" href="js/core/data.js">
+  <link rel="modulepreload" href="js/core/dom.js">
+  <link rel="modulepreload" href="js/core/elo.js">
+  <link rel="modulepreload" href="js/core/items.js">
+  <link rel="modulepreload" href="js/core/session.js">
+  <link rel="modulepreload" href="js/core/srs.js">
+  <link rel="modulepreload" href="js/core/stages.js">
+  <link rel="modulepreload" href="js/core/storage.js">
+  <link rel="modulepreload" href="js/games/choice.js">
+  <link rel="modulepreload" href="js/games/confirm.js">
+  <link rel="modulepreload" href="js/games/draw.js">
+  <link rel="modulepreload" href="js/games/index.js">
+  <link rel="modulepreload" href="js/games/order.js">
+  <link rel="modulepreload" href="js/games/spot.js">
+  <link rel="modulepreload" href="js/keys.js">
+  <link rel="modulepreload" href="js/play.js">
+  <link rel="modulepreload" href="js/pwa.js">
+  <link rel="modulepreload" href="js/strings.js">
+  <link rel="modulepreload" href="js/subjects/catalog.js">
+  <link rel="modulepreload" href="js/subjects/fields.js">
+  <link rel="modulepreload" href="js/subjects/kit.js">
+  <link rel="modulepreload" href="js/subjects/on.js">
+  <link rel="modulepreload" href="js/subjects/state.js">
+  <!-- /preload -->
 </head>
 <body class="playing">
   <header class="topbar">

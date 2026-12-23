@@ -1,7 +1,7 @@
 // Service worker: the whole site works offline (every page and data file is pre-cached).
-// Code & data: network first (always fresh when online). Media: cache first.
 // Bump VERSION after publishing changes.
-const VERSION = 'arrowlab-v15';
+const VERSION = 'arrowlab-v19';
+const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);   // while editing: always the file on disk
 const fresh = (u) => fetch(new Request(u, { cache: 'reload' }));
 
 self.addEventListener('install', (e) => {
@@ -19,20 +19,21 @@ self.addEventListener('activate', (e) => {
     await self.clients.claim();
   })());
 });
-const isMedia = (p) => /\.(svg|png|woff2?)$/i.test(p);
+// Cache first: every page opens at once from the stored copy, even on a slow connection. A new version arrives when
+// VERSION changes: the browser notices the new sw.js, stores all files again, and the page offers a reload.
+// Files not in data/files.json (the 3D viewer) are fetched the first time they are needed and kept.
 self.addEventListener('fetch', (e) => {
   const req = e.request; const url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin || req.headers.has('range')) return;
+  if (url.pathname.endsWith('/sw.js')) return;
   e.respondWith((async () => {
     const cache = await caches.open(VERSION);
-    const net = () => fetch(req, { cache: 'no-cache' }).then((r) => { if (r.ok && r.status === 200) cache.put(req, r.clone()); return r; });
-    if (isMedia(url.pathname)) {
-      const hit = await cache.match(req);
-      if (hit) return hit;
-      return net().catch(() => new Response('', { status: 504 }));
-    }
-    try { return await net(); } catch {
-      return (await cache.match(req, { ignoreSearch: req.mode === 'navigate' })) || new Response('Offline', { status: 503 });
-    }
+    const hit = await cache.match(req, { ignoreSearch: req.mode === 'navigate' });
+    if (hit && !LOCAL) return hit;
+    try {
+      const r = await fetch(req);
+      if (r.ok && r.status === 200) cache.put(req, r.clone());
+      return r;
+    } catch { return hit || new Response('Offline', { status: 503 }); }
   })());
 });

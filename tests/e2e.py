@@ -57,7 +57,7 @@ def run(url, shots=False, lang=None):
 
 if __name__ == "__main__":
     ok = True
-    for path, lang in [("play.html", None), ("play.html?m=sn1", None), ("play.html?m=aldol", None), ("play.html?m=appel", None), ("play.html?m=radical_br", None), ("play.html?m=dichlorocarbene", None),
+    for path, lang in [("play.html", None), ("play.html?m=sn1", None), ("play.html?m=aldol", None), ("play.html?m=appel", None), ("play.html?m=radical_br", None), ("play.html?m=dichlorocarbene", None), *[(f"play.html?m={m}", None) for m in "swern periodate reductive_amination hwe arbuzov diazomethane boc_removal peterson barton_mccombie favorskii mitsunobu gabriel tbs wolff_kishner dess_martin cannizzaro hofmann_rearr corey_winter julia_kocienski sulfonium corey_chaykovsky sulfoxonium dithiane pummerer sulfoxide_elim mislow_evans brook_dithiane martin_sulfurane".split()],
                        ("play.html?r=reduce", None), ("play.html?r=oxidise", "sv"), ("play.html?r=names", None), ("play.html?r=pka", None), ("play.html", "sv"),
                        ("play.html?go=analytical", None), ("play.html?go=electrochemistry/cv", None), ("play.html?go=electrochemistry/follow&all=1", "sv"), ("play.html?go=chromatography/resolution&all=1", None), ("play.html?go=organic/reagents", None)]:
         if PART not in path: continue

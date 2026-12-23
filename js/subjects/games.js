@@ -23,7 +23,7 @@ function runTap(host, q) {
     const fmt = q.fmt || volt, c = q.curves[0], P = plot(q.curves, { ylab: q.ylab, ...q.opts }), read = el('p', 'meta center', t(q.snap ? 'tapCurve' : 'tapLine'));
     const fb = el('div', 'say'); fb.setAttribute('aria-live', 'polite');
     let at = null, k = null, m = null, over = false;
-    const conf = confidenceRow(submit), go = button(t('check'), 'btn primary', () => submit(2)), goRow = el('div', 'row mid', go); goRow.hidden = true;
+    const conf = confidenceRow(submit), go = button(t('check'), 'btn primary', () => submit(2)), goRow = el('div', 'row mid dock', go); goRow.hidden = true;
     const put = () => { m?.remove(); m = P.mark(at.E, q.snap ? at.i : null, '', 'mine'); read.textContent = (q.fmt ? '' : 'E = ') + fmt(at.E); P.svg.setAttribute('aria-valuetext', fmt(at.E) + (q.snap ? `, height ${at.i.toFixed(1)}` : '')); if (askSure()) conf.hidden = false; else goRow.hidden = false; };
     const snap = p => { let b = 1e9; for (let j = 0; j < c.E.length; j++) { const d = (P.X(c.E[j]) - p.x) ** 2 + (P.Y(c.i[j]) - p.y) ** 2; if (d < b) { b = d; k = j; } } at = { E: c.E[k], i: c.i[k] }; };
     const move = ev => { if (over) return; const p = P.at(ev); if (q.snap) snap(p); else at = { E: p.E }; put(); };
@@ -67,17 +67,18 @@ function runTune(host, q) {
     const sl = slider(q.label || t('labRate'), q.lo, q.hi, v, q.fmt || speed, x => { v = x; draw(); }, q.lin && q.step);
     const go = button(t('check'), 'btn primary', () => {
       if (!r.ok) { tries++; fb.replaceChildren(el('p', 'bad', tries === 1 ? t('tuneAgain') : `${t('tuneNot')} ${q.explain}`)); return; }
-      go.hidden = true; sl.input.disabled = true;
+      goRow.hidden = true; sl.input.disabled = true;
       fb.replaceChildren(el('p', 'ok', el('b', null, t('right') + '. '), q.explain)); proceed(fb, true, () => resolve({ correct: tries === 0, conf: 2 }));
     });
-    host.replaceChildren(el('h2', 'q', q.prompt), pic, read, ...(q.note ? [el('p', 'meta center', q.note)] : []), sl, el('div', 'row mid', go), fb); draw();
+    const goRow = el('div', 'row mid dock', go);
+    host.replaceChildren(el('h2', 'q', q.prompt), pic, read, ...(q.note ? [el('p', 'meta center', q.note)] : []), sl, goRow, fb); draw();
   });
 }
 
 export function lesson(host, c) {
   return new Promise(resolve => {
     const L = c.lesson(), go = button(t('tryIt'), 'btn primary', resolve);
-    host.replaceChildren(el('p', 'meta', el('span', 'tag', t('tier.' + c.level))), el('h2', null, c.name), ...(L.prog ? [box(program(L.prog))] : []), box(plot(L.curves, L.opts).svg), ...(L.legend ? [el('p', 'meta center', L.legend)] : []), ...L.text.map(x => el('p', null, x)), el('div', 'row', go));
+    host.replaceChildren(el('p', 'meta', el('span', 'tag', t('tier.' + c.level))), el('h2', null, c.name), ...(L.prog ? [box(program(L.prog))] : []), box(plot(L.curves, L.opts).svg), ...(L.legend ? [el('p', 'meta center', L.legend)] : []), ...L.text.map(x => el('p', null, x)), el('div', 'row dock', go));
     go.focus({ preventScroll: true });
   });
 }

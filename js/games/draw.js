@@ -2,7 +2,7 @@
 // last step to the student, level 2 the last two, level 3 everything. Each tap pair is checked as an electron move.
 import { Scene } from '../chem/scene.js';
 import { fromTaps, check, diagnose, remaining, newCharges } from '../chem/arrows.js';
-import { el, button, shuffle, wait } from '../core/dom.js';
+import { el, button, shuffle, wait, reveal } from '../core/dom.js';
 import { t } from '../strings.js';
 import { view3d } from '../chem/view3d.js';
 
@@ -19,7 +19,7 @@ export function runDraw(host, mech, { level = 0, note = '' } = {}) {
     if (note) head.append(el('p', 'meta small testout', note));
     const stage = el('div', 'stage-mol');
     const say = el('div', 'say', ''); say.setAttribute('aria-live', 'polite');
-    const tools = el('div', 'row tools');
+    const tools = el('div', 'row tools dock');
     host.append(head, stage, say, tools);
 
     for (let i = 0; i < n; i++) {
@@ -54,7 +54,7 @@ export function runDraw(host, mech, { level = 0, note = '' } = {}) {
     resolve(res);
 
     function next(label) {
-      return new Promise(r => { tools.replaceChildren(button(label, 'btn primary', () => r())); tools.querySelector('button').focus(); });
+      return new Promise(r => { tools.replaceChildren(button(label, 'btn primary', () => r())); tools.querySelector('button').focus({ preventScroll: true }); reveal(say); });
     }
 
     async function worked(sc, step) {
@@ -73,10 +73,10 @@ export function runDraw(host, mech, { level = 0, note = '' } = {}) {
     function solve(sc, step, state, i) {
       return new Promise(done => {
         const placed = [];
-        let start = null, hintLevel = 0;
+        let start = null, starts = [], hintLevel = 0;
         const prompt = () => say.replaceChildren(el('p', 'meta', start ? t('drawTap2') : t('drawTap1')));
         prompt();
-        const hintBtn = button(t('hint'), 'btn ghost', () => {
+        const hintBtn = button(t('hint'), 'btn hintbtn', () => {
           hintLevel++; res.hints++;
           const nextA = remaining(step, placed)[0];
           if (hintLevel === 1) say.replaceChildren(el('p', 'hint', step.hint || t('feedback.notThis')));
@@ -90,24 +90,28 @@ export function runDraw(host, mech, { level = 0, note = '' } = {}) {
           if (!remaining(step, placed).length) { sc.svg.classList.remove('interactive'); say.replaceChildren(el('p', 'ok', t('stepDone'))); setTimeout(done, 450); }
           else { say.replaceChildren(el('p', 'ok', t('moreArrows', { n: remaining(step, placed).length }))); hintLevel = 0; hintBtn.textContent = t('hint'); }
         };
-        sc.onTap(tap => {
+        sc.onTap((tap, alts) => {
           if (!remaining(step, placed).length) return;
           if (!start) {
-            start = tap; sc.mark(tap.t === 'lp' ? { t: 'atom', a: tap.a } : tap); prompt(); return;
+            start = tap; starts = [tap, ...alts]; sc.mark(tap.t === 'lp' ? { t: 'atom', a: tap.a } : tap); prompt(); return;
           }
-          if (tap.t === start.t && tap.a === start.a && tap.b === start.b) { start = null; sc.mark(null); prompt(); return; }
+          // a finger that lands between two targets gets the benefit of the doubt
+          for (const s of starts) for (const e of [tap, ...alts]) {
+            const r = fromTaps(s, e.t === 'lp' ? { t: 'atom', a: e.a } : e, state, step.arrows.some(a => a.h)), c = r.cands && check(step, placed, r.cands);
+            if (c?.ok) { placed.push(c.arrow); sc.arrow(c.arrow, 'arrow ok'); finish(); return; }
+          }
+          if ((tap.t === 'bond') === (start.t === 'bond') && tap.a === start.a && tap.b === start.b) { start = null; sc.mark(null); prompt(); return; }
           const end = tap.t === 'lp' ? { t: 'atom', a: tap.a } : tap;
           const r = fromTaps(start, end, state, step.arrows.some(a => a.h));
           if (r.err) { res.errors++; feedback({ kind: r.err }); return; }
           const c = check(step, placed, r.cands);
-          if (c.ok) { placed.push(c.arrow); sc.arrow(c.arrow, 'arrow ok'); finish(); return; }
           if (c.already) { feedback({ kind: 'already' }, false); return; }
           res.errors++;
           const d = diagnose(step, placed, r.cands, start, state);
           const ghost = sc.arrow(r.cands[0], 'arrow bad');
           setTimeout(() => ghost.g.remove(), 1400);
           feedback(d);
-        });
+        }, () => (start ? 'end' : 'start'));
         function feedback(d, isErr = true) {
           const el2 = state.atoms.find(a => a.i === d.atom);
           const msg = d.say || t('feedback.' + d.kind, { el: el2 ? el2.el : '' });
@@ -128,10 +132,10 @@ export function runDraw(host, mech, { level = 0, note = '' } = {}) {
           ev.currentTarget.classList.add(ok ? 'is-ok' : 'is-bad');
           if (!ok) [...list.children][opts.findIndex(x => x.ok)].classList.add('is-ok');
           box.append(el('p', ok ? 'ok' : 'bad', (ok ? t('right') : t('wrong')) + '. ' + q.explain));
-          r();
+          reveal(box); r();
         })));
         box.append(list);
-        say.append(box);
+        say.append(box); reveal(box);
       });
     }
 
@@ -150,7 +154,7 @@ export function runDraw(host, mech, { level = 0, note = '' } = {}) {
           stage.querySelector(`.atom[data-i="${target.i}"]`)?.classList.add('sel');
           say.append(el('p', ok ? 'ok' : 'bad', ok ? t('chargeRight') : t('chargeWrong')));
           r();
-        });
+        }, () => 'atom');
       });
     }
   });

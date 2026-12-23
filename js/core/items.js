@@ -16,10 +16,11 @@ export function buildItems(D) {
   const items = [];
   D.mechs.forEach((m, order) => {
     const base = { mech: m.id, patterns: m.patterns, order, b0: B0(m.level || 1), stage: stageOf(m, 'mech') };
-    items.push({ ...base, id: `m:${m.id}:draw`, kind: 'draw', secs: 25 + 25 * m.steps.length, b0: B0(m.level || 1) + 0.3 * (m.steps.length - 1) });
-    if (m.product) items.push({ ...base, id: `m:${m.id}:prod`, kind: 'product', secs: 25, needs: `m:${m.id}:draw` });
-    if (m.states.length >= 3) items.push({ ...base, id: `m:${m.id}:order`, kind: 'order', secs: 30, needs: `m:${m.id}:draw`, b0: base.b0 + 0.2 });
-    if (spotCases(m).length) items.push({ ...base, id: `m:${m.id}:spot`, kind: 'spot', secs: 35, needs: `m:${m.id}:draw`, b0: base.b0 + 0.4 });
+    const n = m.n ?? m.steps.length;                    // m.n, m.prod, m.ord, m.spot: the short form in data/index.json
+    items.push({ ...base, id: `m:${m.id}:draw`, kind: 'draw', secs: 25 + 25 * n, b0: B0(m.level || 1) + 0.3 * (n - 1) });
+    if (m.prod ?? m.product) items.push({ ...base, id: `m:${m.id}:prod`, kind: 'product', secs: 25, needs: `m:${m.id}:draw` });
+    if (m.ord ?? m.states.length >= 3) items.push({ ...base, id: `m:${m.id}:order`, kind: 'order', secs: 30, needs: `m:${m.id}:draw`, b0: base.b0 + 0.2 });
+    if (m.spot ?? spotCases(m).length) items.push({ ...base, id: `m:${m.id}:spot`, kind: 'spot', secs: 35, needs: `m:${m.id}:draw`, b0: base.b0 + 0.4 });
   });
   const R = D.reagents;
   R.reagents.forEach((r, k) => {

@@ -5,21 +5,23 @@ import { buildItems } from './core/items.js';
 import { buildSession, fade, stagesNow, recordRecent } from './core/session.js';
 import * as srs from './core/srs.js';
 import * as elo from './core/elo.js';
-import { getSettings, applyTheme } from './core/storage.js';
+import { getSettings, applyTheme, store } from './core/storage.js';
 import { play } from './games/index.js';
 import { el, button, $, shuffle } from './core/dom.js';
 import { t, applyStrings } from './strings.js';
 import { registerSW } from './pwa.js';
 import { resolve, load, SUBJECTS } from './subjects/fields.js';
-import { mode, active, remember } from './subjects/state.js';
+import { mode, active, remember, topicDots } from './subjects/state.js';
+import { setupKeys } from './keys.js';
 
-applyTheme(); applyStrings(); registerSW();
+applyTheme(); applyStrings(); registerSW(); setupKeys();
 const q = new URLSearchParams(location.search);
 const scope = q.get('go') ? resolve(q.get('go')) || { home: true } : { home: true };
 const single = q.get('m') || q.get('r');                      // one mechanism or group: organic only
+const early = single || !q.get('go') || /^organic/.test(q.get('go')) ? loadData() : null;   // fetched while the subjects load
 const subs = await load(single || scope.organic ? [] : scope.subjects || SUBJECTS.filter(active));
 const wantOrganic = single || scope.organic || (scope.home && (active('org') || !subs.length));
-const D = wantOrganic ? await loadData() : null;               // a link to another subject does not load the mechanisms
+const D = wantOrganic ? await (early || loadData()) : null;               // a link to another subject does not load the mechanisms
 const every = D ? buildItems(D) : [];
 const items = every.filter(i => single || !scope.organic || scope.organic === 'all' || (scope.organic === 'mechanisms') === !!i.mech);
 const byId = new Map(items.map(i => [i.id, i]));
@@ -45,6 +47,7 @@ queue = queue.filter(e => e.item || e.lesson);
 const host = $('#stage'), bar = $('#bar');
 let k = 0, firstRight = 0, total = 0;
 const requeued = new Set();
+const gained = new Map(); let facts = 0;                       // for the card at the end: only what went right is listed
 if (!queue.length) host.replaceChildren(el('p', 'say', t('nothing')));
 while (k < queue.length) {
   bar.style.width = (100 * k / queue.length) + '%';
@@ -73,11 +76,21 @@ while (k < queue.length) {
 }
 bar.style.width = '100%';
 host.replaceChildren(el('div', 'done-box', el('h2', null, t('sessionDone')),
-  total ? el('p', null, t('sessionStats', { total })) : null,
-  el('p', 'meta', t('sessionDoneSub')), el('div', 'row', button(t('home'), 'btn primary', () => { location.href = back; }))));
+  total ? el('p', null, t('sessionStats', { total })) : null, stronger(),
+  el('p', 'meta', t('sessionDoneSub')), el('div', 'row dock', button(t('home'), 'btn primary', () => { location.href = back; }))));
+
+/** dots as on the home page: they never go down */
+function dotsOf(it) { return it.concept ? topicDots(it.subject, it.concept) : Math.max(srs.level(`m:${it.mech}:draw`), store.get('best', {})[it.mech] || 0); }
+function stronger() {
+  if (!gained.size && !facts) return null;
+  const rows = [...gained.values()].map(({ name, it, before }) => { const now = dotsOf(it);
+    return el('div', 'mrow', el('span', null, name), el('span', 'dots', ...[1, 2, 3, 4].map(k => el('i', k <= now ? 'on' + (k > before ? ' new' : '') : null)))); });
+  if (facts) rows.push(el('div', 'mrow', el('span', null, t('strongFacts')), el('b', null, facts)));
+  return el('section', 'pat strong', el('h3', null, t('strongH')), ...rows);
+}
 
 function record(e, r) {
-  const it = e.item;
+  const it = e.item, before = it.mech || it.concept ? dotsOf(it) : 0;
   if (r.learn) return;                                          // a worked example is study, not retrieval
   if (!e.again) { total++; if (r.correct) firstRight++; recordRecent(r.correct); }
   let g;
@@ -88,4 +101,8 @@ function record(e, r) {
     g = !r.correct ? 1 : r.conf === 1 ? 2 : r.conf === 3 && (srs.card(it.id)?.reps || 0) >= 2 ? 4 : 3;
   }
   if (!e.again) { srs.grade(it.id, g, { overconfident: !!r.overconfident }); elo.update(it, r.correct); if (it.concept) remember(subs.find(s => s.id === it.subject), it.concept); }
+  if (e.again || !r.correct) return;
+  const key = it.mech || (it.concept && `${it.subject}:${it.concept}`);
+  if (!key) { facts++; return; }
+  if (!gained.has(key)) gained.set(key, { it, before, name: it.mech ? D.byId.get(it.mech).title : subs.find(s => s.id === it.subject).concepts.find(c => c.id === it.concept).name });
 }

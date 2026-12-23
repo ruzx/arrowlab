@@ -1,6 +1,6 @@
 // "How sure are you?" row shared by the games that are not plain multiple choice (order, spot the mistake).
 // The confidence tap submits the answer, so confidence is always given before the feedback.
-import { el, button } from '../core/dom.js';
+import { el, button, reveal } from '../core/dom.js';
 import { t } from '../strings.js';
 import { getSettings } from '../core/storage.js';
 
@@ -8,8 +8,9 @@ import { getSettings } from '../core/storage.js';
  *  moment, shown as a bar that empties. Any tap on the feedback stops the timer so it can be read. */
 export function proceed(fb, ok, done) {
   const go = button(t('continue'), 'btn primary', () => { clearTimeout(timer); done(); });
-  const row = el('div', 'row', go);
-  fb.append(row); go.focus();
+  const row = el('div', 'row dock', go);
+  fb.append(row); go.focus({ preventScroll: true });
+  setTimeout(() => reveal(fb));                 // after the caller has added its pictures
   let timer = null;
   if (ok && getSettings().autoNext) {
     const bar = el('span', 'autobar'); row.append(bar);
@@ -22,7 +23,7 @@ export function proceed(fb, ok, done) {
 export const askSure = () => getSettings().askSure !== false;
 
 export function confidenceRow(onSubmit) {
-  const conf = el('div', 'row conf');
+  const conf = el('div', 'row conf dock');
   conf.hidden = true;
   conf.append(el('span', 'meta', t('howSure')),
     ...[['sure', 3], ['think', 2], ['guess', 1]].map(([k, v]) => button(t(k), 'btn conf-' + k, () => { conf.hidden = true; onSubmit(v); })));
