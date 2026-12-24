@@ -1,5 +1,18 @@
 // Analytical chemistry: titration curves, solved exactly from the charge balance.
 import { subject, rnd, pick, int, fix, choices, curve } from './kit.js';
+import { el } from '../core/dom.js';
+
+// phenolphthalein: colourless lactone, pink quinoid dianion, colourless again when OH⁻ adds
+let PICS = null;
+const pics = () => (PICS ||= fetch(new URL('../../data/reagent-pics.json', import.meta.url)).then(r => r.json()).catch(() => ({})));
+const phthForm = p => (p < 8.2 ? 'phth_acid' : p < 12 ? 'phth_pink' : 'phth_base');
+const PHTH = { phth_acid: ['colourless', '#f3f1ec'], phth_pink: ['pink', '#d6338a'], phth_base: ['colourless again', '#f3f1ec'] };
+function phthPic(p) {
+  const id = phthForm(p), box = el('div', 'phth'), mol = el('div', 'stage-mol small'), tube = el('div', 'tube');
+  tube.style.background = PHTH[id][1]; box.append(mol, tube);
+  (async () => { const [P, { picture }] = await Promise.all([pics(), import('../chem/scene.js')]); if (P[id]) picture(mol, P[id]); })();
+  return box;
+}
 /** pH when Vb mL of strong base (Cb) is added to Va mL of an acid (Ca) with these pKa values */
 export function pH(Vb, { pKa, Ca = 0.1, Cb = 0.1, Va = 25 }) {
   const V = Va + Vb, na = Cb * Vb / V, ca = Ca * Va / V; let lo = 0, hi = 14;
@@ -31,6 +44,13 @@ add('equiv', 'tap', 'tap', () => { const Ca = rnd(0.06, 0.13), o = { pKa: [pick(
 add('equiv', 'calc', 'choice', () => { const v = pick([15, 20, 30]), c = +(0.1 * v / 25).toFixed(3); return { prompt: `25 mL of a one-proton acid needs ${v} mL of 0.10 M NaOH. What is the acid concentration?`, options: choices(`${fix(c, 3)} M`, [[`${fix(0.1 * 25 / v, 3)} M`, 'The volumes are swapped. '], ['0.100 M', 'That would need exactly 25 mL. '], [`${fix(c / 2, 3)} M`, 'One proton needs one hydroxide. ']]), explain: `0.10 × ${v} / 25 = ${fix(c, 3)} M.` }; }, { b0: -0.4 });
 add('halfway', 'tap', 'tap', () => { const Ca = rnd(0.07, 0.13), q = rnd(3.8, 6.5), o = { pKa: [q], Ca }, v = 25 * Ca / 0.1, c = curveOf(o, 45); return { prompt: 'Tap the point on the curve where the pH equals the pKa of this weak acid', curves: [c], opts: OX, snap: true, fmt: mL, goal: { k: Math.round(v / 2 / 45 * 500), tolE: 1.8 }, near: p => (Math.abs(p.E - v) < 1.5 ? 'That is the equivalence point: the acid is already gone. ' : ''), explain: `Equivalence is at ${mL(v)}, so half-way is ${mL(v / 2)}. The pH there, ${fix(q, 1)}, is the pKa.` }; }, { b0: 0.1 });
 add('halfway', 'buffer', 'choice', () => { const p = pick([4.8, 7.2, 9.2]), A = { 4.8: 'Acetic acid (pKa 4.8)', 7.2: 'Dihydrogen phosphate (pKa 7.2)', 9.2: 'Ammonium (pKa 9.2)' }; return { prompt: `You need a buffer at pH ${fix(p + pick([-0.2, 0.2]), 1)}. Which acid do you pick?`, options: choices(A[p], [...[4.8, 7.2, 9.2].filter(x => x !== p).map(x => [A[x], 'Its pKa is more than a unit away. ']), ['Hydrochloric acid', 'A strong acid has no conjugate pair in useful balance. ']]), explain: 'Take an acid with a pKa within one unit of the pH you want, and closer is better.' }; }, { b0: -0.1 });
+add('indicator', 'phth', 'tune', () => ({
+  prompt: 'Move the pH until the solution turns pink',
+  label: 'pH', lo: 2, hi: 14, start: pick([2.5, 3.5, 13.5]), lin: true, step: 0.1, fmt: v => fix(v, 1),
+  run: v => ({ pic: () => phthPic(v), read: PHTH[phthForm(v)][0], ok: v >= 8.4 && v <= 11.5 }),
+  note: 'The drawing is the form of phenolphthalein that the solution holds at this pH.',
+  explain: 'Below about 8.2 the dye is a colourless lactone. Losing the two phenol protons opens the ring to a flat, fully conjugated dianion, and that is the pink colour. Above about 12 hydroxide adds to the middle carbon, the conjugation is cut, and the colour fades again.' }), { b0: 0.2 });
+add('indicator', 'fade', 'choice', () => ({ prompt: 'A phenolphthalein end point slowly fades in strongly alkaline solution. Why?', options: choices('Hydroxide adds to the central carbon and breaks the conjugation', [['The dye is oxidised by air', 'It fades just as fast without air. '], ['The solution is no longer basic', 'More base makes it fade faster, not slower. '], ['The dye falls out of solution', 'It stays dissolved as an ion. ']]), explain: 'The pink form is a flat conjugated dianion. Adding OH⁻ at the middle carbon makes it tetrahedral again, which breaks the conjugation.' }), { b0: 0.3 });
 add('indicator', 'pick', 'choice', () => pick([
   { prompt: 'Which indicator suits a weak acid titrated with NaOH?', fig: { curves: [curveOf({ pKa: [rnd(4.4, 5.2)] }, 50)], opts: OX }, options: choices('Phenolphthalein (8.2 to 10)', [['Methyl orange (3.1 to 4.4)', 'It changes long before the jump. '], ['Methyl red (4.4 to 6.2)', 'It changes slowly in the flat buffer region. ']]), explain: 'The equivalence point of a weak acid lies above 7, near pH 8.7 here.' },
   { prompt: 'Which indicator suits 0.1 M ammonia titrated with HCl?', options: choices('Methyl red (4.4 to 6.2)', [['Phenolphthalein (8.2 to 10)', 'It changes in the buffer region, long before the end. '], ['Thymolphthalein (9.3 to 10.5)', 'It changes almost at once. ']]), explain: 'At the end the solution contains ammonium, a weak acid, so the pH is about 5.' }]), { b0: 0 });

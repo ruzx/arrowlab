@@ -5,6 +5,7 @@ const S = 46;                      // pixels per bond length
 const SUB = { 1: '', 2: '₂', 3: '₃', 4: '₄' };
 
 import { flow } from './arrows.js';
+const DEGS = [35, 45, 55, 70, 85, 100, 115, 130, 150];       // how far an arc may bend; the gentler ones are preferred
 
 const mk = (tag, attrs = {}, parent) => {
   const e = document.createElementNS(NS, tag);
@@ -22,7 +23,7 @@ const perp = p => [-p[1], p[0]];
 const angDiff = (a, b) => { let d = Math.abs(a - b) % (2 * Math.PI); return d > Math.PI ? 2 * Math.PI - d : d; };
 
 export class Scene {
-  /** opts: {interactive, showCharges=true, showLp=true, compact} */
+  /** opts: {interactive, showCharges=true, showLp=true, compact, lpKeep} ; lpKeep: only these atoms show their lone pairs */
   constructor(host, scene, opts = {}) {
     this.host = host; this.data = scene; this.opts = { showCharges: true, showLp: true, ...opts };
     this.pos = new Map(); this.atoms = new Map(scene.atoms.map(a => [a.i, a]));
@@ -239,7 +240,7 @@ export class Scene {
     const lps = [];
     let lpAngs = [];
     const lpN = a.el === 'Pd' ? (a.lp === 5 ? 1 : 0) : a.lp;   // Pd(0): one of its five d pairs is drawn, Pd(II): none
-    if (this.opts.showLp && lpN) {
+    if (this.opts.showLp && lpN && (!this.opts.lpKeep || this.opts.lpKeep.includes(a.i))) {
       const angs = a._lab ? this.lpSlots(a, lpN, cAng == null ? hTaken : [...hTaken, cAng], supCharge)
                           : this.freeAngles(a, lpN, taken, -Math.PI / 2, true);
       lpAngs = angs;
@@ -273,6 +274,12 @@ export class Scene {
   }
 
   // ---------- arrows (circular arcs like ChemDraw, notched heads; bulge to the freer side)
+  /** a long way round is hard to follow: a mild cost above about two and a half bond lengths */
+  lengthCost(pts) {
+    let L = 0;
+    for (let k = 1; k < pts.length; k++) L += len(sub(pts[k], pts[k - 1]));
+    return Math.max(0, L / 46 - 2.6) * 8;
+  }
   obstacles() {
     if (this._obs) return this._obs;
     const o = [];
@@ -334,10 +341,25 @@ export class Scene {
     return this.labelBoxes().some(b => (only == null || b.i === only) && p[0] > b.x - m && p[0] < b.x + b.w + m && p[1] > b.y - m && p[1] < b.y + b.h + m);
   }
 
-  score(pts, skip, ends) {                 // higher is better: clear of atoms and lone pairs, no crossings, not through letters
+  score(pts, skip, ends) {                 // higher is better: clear of atoms and lone pairs, no crossings, not along or through anything
     const c = this.crossings(pts, ends);
     const inText = pts.slice(2).filter(p => this.inLabel(p)).length;
-    return Math.min(this.clearance(pts, skip), 12) - 14 * c.n - (c.near < 8 ? (8 - c.near) * 1.5 : 0) - 3 * inText;
+    return Math.min(this.clearance(pts, skip), 12) - 14 * c.n - (c.near < 8 ? (8 - c.near) * 1.5 : 0) - 5 * inText - this.alongCost(pts, ends);
+  }
+
+  /** an arc that runs on top of a bond for a stretch reads as part of the structure */
+  alongCost(pts, ends) {
+    const mid = pts.slice(4, -4);
+    let n = 0;
+    for (const b of this.data.bonds) {
+      if (ends.includes(b.a) && ends.includes(b.b)) continue;
+      const A = this.pos.get(b.a), B = this.pos.get(b.b), v = sub(B, A), L2 = v[0] * v[0] + v[1] * v[1];
+      for (const p of mid) {
+        const t = L2 ? Math.max(0, Math.min(1, ((p[0] - A[0]) * v[0] + (p[1] - A[1]) * v[1]) / L2)) : 0;
+        if (len(sub(p, add(A, mul(v, t)))) < 5) n++;
+      }
+    }
+    return Math.min(n, 12) * 0.7;
   }
 
   headCover(pts) {                         // an arrowhead drawn on top of lone-pair dots is hard to read: 6 per pair it covers
@@ -383,32 +405,34 @@ export class Scene {
       else { const t = src.includes(d[1]) ? d[2] : d[1]; tgt = P(t); rr = lab(t) ? 15 : 7; }
     }
     const cands = [];
-    for (const sg of [1, -1]) {
+    const ends2 = [ar.s[1], ar.s[2], d[1], d[2]].filter(v => v != null);
+    const tAtom = d[0] === 'lp' ? d[1] : null, lt = tAtom ?? (ar.to && ar.to[0] === 'atom' ? ar.to[1] : null);
+    const tailsFor = sg => {
       const tails = [];
       if (ar.s[0] === 'lp') {                // any lone pair may start the arrow; the nearest one is preferred
         const lps = (ar.h && this.radPos?.get(ar.s[1]) ? [this.radPos.get(ar.s[1])] : this.lpPos.get(ar.s[1]) || []).slice().sort((p, q) => len(sub(p, tgt)) - len(sub(q, tgt)));
         if (!lps.length) lps.push(P(ar.s[1]));
         lps.slice(0, 3).forEach((lp, k) => tails.push({ t: add(lp, mul(unit(sub(lp, P(ar.s[1]))), 2.5)), pen: k ? 3 + (len(sub(lp, tgt)) - len(sub(lps[0], tgt))) / 4 : 0 }));
-      } else {
+      } else {                               // a bond pair: from the middle, or a little along the bond when the middle is blocked
         const A = P(ar.s[1]), B = P(ar.s[2]), u = unit(sub(B, A));
-        tails.push({ t: add(mul(add(A, B), 0.5), mul([u[1], -u[0]], sg * 3)), pen: 0 });
+        for (const f of [0.5, 0.35, 0.65]) tails.push({ t: add(add(A, mul(sub(B, A), f)), mul([u[1], -u[0]], sg * 3)), pen: f === 0.5 ? 0 : 1.5 });
       }
-      for (const { t: tail, pen } of tails) for (const deg of [45 * sg, 70 * sg, 100 * sg, 130 * sg]) {
-        let head = tgt;
-        const tAtom = d[0] === 'lp' ? d[1] : null;
-        for (let k = 0; k < 3; k++) {       // pull the head back from the target along the arc's end direction
-          const pts = this.arc(tail, head, deg, 30);
-          const dir = unit(sub(pts[pts.length - 1], pts[pts.length - 2]));
-          let r = rr;
-          const lt = tAtom ?? (ar.to && ar.to[0] === 'atom' ? ar.to[1] : null);
-          while (lt != null && r < 40 && this.inLabel(sub(tgt, mul(dir, r)), 3, lt)) r += 2;   // wide labels (OH₂⁺, H₃B⁻)
-          head = sub(tgt, mul(dir, r));
-        }
-        const pts = this.arc(tail, head, deg);
-        const ends = [ar.s[1], ar.s[2], d[1], d[2]].filter(v => v != null);
-        cands.push({ pts, score: this.score(pts, [tgt], ends) - Math.abs(Math.abs(deg) - 70) / 15 - pen - this.headCover(pts) });
+      return tails;
+    };
+    const tryArc = (tail, pen, deg) => {
+      let head = tgt;
+      for (let k = 0; k < 3; k++) {         // pull the head back from the target along the arc's end direction
+        const a = this.arc(tail, head, deg, 30);
+        const dir = unit(sub(a[a.length - 1], a[a.length - 2]));
+        let r = rr;
+        while (lt != null && r < 40 && this.inLabel(sub(tgt, mul(dir, r)), 3, lt)) r += 2;     // wide labels (OH₂⁺, H₃B⁻)
+        head = sub(tgt, mul(dir, r));
       }
-    }
+      const pts = this.arc(tail, head, deg);
+      const c = { pts, deg, tail, pen, score: this.score(pts, [tgt], ends2) - Math.abs(Math.abs(deg) - 70) / 15 - pen - this.headCover(pts) - this.lengthCost(pts) };
+      cands.push(c); return c;
+    };
+    for (const sg of [1, -1]) for (const { t: tail, pen } of tailsFor(sg)) for (const deg of DEGS) tryArc(tail, pen, deg * sg);
     return best(cands).pts;
   }
 

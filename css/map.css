@@ -1,0 +1,8 @@
+.mchips{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+.mchips .btn{padding:6px 12px;min-height:38px}
+.mchips .btn.picked{border-color:var(--acc);background:var(--acc2);box-shadow:0 0 0 1px var(--acc) inset}
+.medges{display:flex;flex-direction:column;gap:8px;margin:8px 0 18px}
+.medge{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;min-height:44px;text-decoration:none;color:inherit}
+a.medge:hover,a.medge:focus{border-color:var(--acc)}
+.medge b{display:block}.medge .meta{display:block}
+.medge .soon{font-style:italic}

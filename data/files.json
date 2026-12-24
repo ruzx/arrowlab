@@ -1,12 +1,14 @@
 [
 "./",
 "css/listen.css",
+"css/map.css",
 "css/style.css",
 "data/curriculum.json",
 "data/files.json",
 "data/index.json",
 "data/listen-music.json",
 "data/listen.json",
+"data/map.json",
 "data/mechanisms.json",
 "data/moves.json",
 "data/pka.json",
@@ -47,6 +49,7 @@
 "js/listen/mix.js",
 "js/listen/mp3.js",
 "js/listen/programs.js",
+"js/map/map.js",
 "js/play.js",
 "js/pwa.js",
 "js/report.js",
@@ -78,5 +81,6 @@
 "js/subjects/titrations.js",
 "listen.html",
 "manifest.webmanifest",
-"play.html"
+"play.html",
+"reactions.html"
 ]

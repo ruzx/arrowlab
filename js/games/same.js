@@ -29,7 +29,7 @@ export async function runSame(host, it, D) {
   const get = async ([id, k]) => { const m = await loadMech(id); return { m, k, st: m.steps[k], s: m.states[k] }; };
   const H = await get(here), C = shuffle(await Promise.all([same, ...others].map(async (x, i) => ({ ...await get(x), ok: !i }))));
   return new Promise(resolve => {
-    const draw = (box, x) => { const sc = new Scene(box, x.s, {}); return { sc, arrows: x.st.arrows.map(a => sc.arrow(a)) }; };
+    const draw = (box, x) => { const sc = new Scene(box, x.s, { lpKeep: x.m.lpKeep }); return { sc, arrows: x.st.arrows.map(a => sc.arrow(a)) }; };
     const top = el('div', 'stage-mol small'), list = el('div', 'opts spot'), fb = el('div', 'say'), conf = confidenceRow(submit); fb.setAttribute('aria-live', 'polite');
     let pick = null;
     host.replaceChildren(el('p', 'meta', t('sameQ')), el('h2', 'q', H.m.title), el('p', 'meta', t('sameHere') + ' · ' + H.st.title), top, el('p', null, t('sameHelp')), list, conf, fb);

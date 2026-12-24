@@ -21,7 +21,7 @@ export function runSpot(host, mech, bad) {
       });
       b.append(el('span', 'meta', t('stepOf', { k: i + 1, n: mech.steps.length }) + ' · ' + st.title));
       const box = el('div', 'spotmol'); b.append(box);
-      const sc = new Scene(box, mech.states[i], {});
+      const sc = new Scene(box, mech.states[i], { lpKeep: mech.lpKeep });
       for (const a of (i === bad.step ? bad.arrows : st.arrows)) sc.arrow(a);
       list.append(b);
       return b;
@@ -34,7 +34,7 @@ export function runSpot(host, mech, bad) {
       cards[pick].classList.add(ok ? 'is-ok' : 'is-bad');
       if (!ok) cards[bad.step].classList.add('is-ok');
       const fixed = el('div', 'stage-mol small');
-      const sc = new Scene(fixed, mech.states[bad.step], {});
+      const sc = new Scene(fixed, mech.states[bad.step], { lpKeep: mech.lpKeep });
       const drawn = mech.steps[bad.step].arrows.map(a => sc.arrow(a, 'arrow ok'));
       finish(fb, ok, cf, [ok ? t('spotRight') + ' ' : t('spotWrong', { k: bad.step + 1 }) + ' ', bad.say], resolve);
       fb.insertBefore(fixed, fb.lastChild); sc.number(drawn);

@@ -65,6 +65,21 @@ for (const p of D.curriculum.patterns) {
   }
   card.append(list); map.append(card);
 }
+// search: filter the rows that are already on the map, so nothing unopened is given away
+const box = $('#msearch'), rows = [...map.querySelectorAll('.mrow')].map(a => ({ a, card: a.closest('.pat'), key: (a.textContent + ' ' + a.closest('.pat').querySelector('h3').textContent).toLowerCase() }));
+const shownIds = new Set(rows.map(r => r.a.href.split('m=')[1]));
+const hidden = D.mechs.filter(m => !shownIds.has(m.id)).map(m => (m.title + ' ' + (m.named || '')).toLowerCase());
+if (box) {
+  const note = el('p', 'meta'); note.hidden = true; map.before(note);
+  box.oninput = () => {
+    const q = box.value.trim().toLowerCase();
+    let n = 0;
+    for (const r of rows) { const hit = !q || q.split(/\s+/).every(w => r.key.includes(w)); r.a.hidden = !hit; if (hit) n++; }
+    for (const c of map.querySelectorAll('.pat')) { const any = [...c.querySelectorAll('.mrow')].some(a => !a.hidden); c.hidden = !any; if (q && any) c.open = true; }
+    const later = q ? hidden.filter(k => q.split(/\s+/).every(w => k.includes(w))).length : 0;
+    note.hidden = !q; note.textContent = t('searchFound', { n }) + (later ? ' · ' + t('searchLater', { n: later }) : '');
+  };
+}
 const ready = items.filter(i => i.kind === 'same' && srs.seen(i.needs));
 if (ready.length > 1) { const a = el('a', 'chip', t('sameQ'), el('span', 'meta', ' ' + t('sameSub'))); a.href = 'play.html?r=same'; map.before(el('p', null, a)); }
 const rbox = $('#reagents');

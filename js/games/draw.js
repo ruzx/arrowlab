@@ -30,7 +30,7 @@ export function runDraw(host, mech, { level = 0, note = '' } = {}) {
       meta.replaceChildren(el('span', 'tag' + (mine ? ' tag-you' : ''), mine ? t('yourTurn') : t('worked')), ' ',
         t('stepOf', { k: i + 1, n }), ' · ', el('b', null, step.title),
         i === 0 && mech.conditions ? el('span', 'cond', ' · ' + mech.conditions) : '');
-      const sc = new Scene(stage, state, { interactive: mine });
+      const sc = new Scene(stage, state, { interactive: mine, lpKeep: mech.lpKeep });
       stage.firstChild?.classList.add('fade-in');
       const drawn = mine ? await solve(sc, step, state, i) : await show(sc, step), numbered = sc.number(drawn);
       say.replaceChildren(el('p', null, step.explain), ...(numbered && !told ? [el('p', 'meta', t('arrowOrder'))] : []), arrowList(sc, drawn, state));
@@ -42,7 +42,7 @@ export function runDraw(host, mech, { level = 0, note = '' } = {}) {
     }
     // final structure
     meta.replaceChildren(el('b', null, t('mechDone')));
-    new Scene(stage, mech.states[n], {});
+    new Scene(stage, mech.states[n], { lpKeep: mech.lpKeep });
     stage.firstChild?.classList.add('fade-in');
     say.replaceChildren(el('p', null, mech.summary || ''), mech.states[n].label ? el('p', 'meta', mech.states[n].label) : '');
     const map = el('details', 'more', el('summary', null, t('mapShow')));       // the whole mechanism at a glance, made when opened
@@ -158,13 +158,13 @@ export function runDraw(host, mech, { level = 0, note = '' } = {}) {
       if (!ch.length) return Promise.resolve();
       const target = ch[Math.floor(Math.random() * ch.length)];
       return new Promise(r => {
-        const sc = new Scene(stage, mech.states[i + 1], { interactive: true, showCharges: false });
+        const sc = new Scene(stage, mech.states[i + 1], { interactive: true, showCharges: false, lpKeep: mech.lpKeep });
         say.append(el('p', 'q', t('chargeQ', { sign: target.c > 0 ? t('plus') : t('minus') })));
         sc.onTap(tap => {
           if (tap.t === 'bond') return;
           const ok = tap.a === target.i;
           if (!ok) res.errors++;
-          new Scene(stage, mech.states[i + 1], {});
+          new Scene(stage, mech.states[i + 1], { lpKeep: mech.lpKeep });
           stage.querySelector(`.atom[data-i="${target.i}"]`)?.classList.add('sel');
           say.append(el('p', ok ? 'ok' : 'bad', ok ? t('chargeRight') : t('chargeWrong')));
           r();

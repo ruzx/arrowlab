@@ -72,6 +72,28 @@ export function talkPlan(D, state, id) {
   s.lines.forEach(([, , c], i) => { items.push({ story: { lines: s.lines }, lines: [i] }); steps.push({ c, item: i, first: true, phase: 'tell' }, { gap: 0.35, item: i, phase: 'tell' }); });
   return { steps, items, talk: s };
 }
+/** "Chemists": a short life, with the source it comes from. Questions on the way, but nothing to rate. */
+export function peoplePlan(D, state, id, pause = 1) {
+  const s = D.people.find(x => x.id === id) || [...D.people].sort((a, b) => (state.story[a.id] || 0) - (state.story[b.id] || 0))[0];
+  return { ...fromLines(D, s.lines, pause), talk: s };
+}
+/** "Everything": the trainings one after another, with a short spoken link in front of each. */
+export function everythingPlan(D, state, minutes, pause = 1, rnd = Math.random) {
+  const steps = [], items = [], dur = p => p.steps.reduce((a, x) => a + (x.gap ?? secs(D, x.c)), 0);
+  const join = plan => { const n = items.length; plan.steps.forEach(x => steps.push({ ...x, item: x.item + n })); plan.items.forEach(x => items.push(x)); };
+  const link = k => { const l = D.links[k]; return l ? { steps: [{ c: l[1], item: 0, first: true, phase: 'tell' }, { gap: 0.9, item: 0, phase: 'tell' }], items: [{ story: { lines: [['n', l[0], l[1]]] }, lines: [0] }] } : { steps: [], items: [] }; };
+  const budget = minutes * 60, parts = [];
+  for (const [k, make] of [['story', () => storyPlan(D, state, '', pause)], ['build', () => buildPlan(D, state, '', pause)], ['talk', () => talkPlan(D, state, '')], ['people', () => peoplePlan(D, state, '', pause)]]) {
+    const plan = make(), used = parts.reduce((a, p) => a + dur(p[1]), 0);
+    if (used + dur(plan) < budget * 0.75) parts.push([k, plan]);          // the trainings take up to three quarters
+  }
+  const rest = budget - parts.reduce((a, p) => a + dur(p[1]), 0) - 25;    // the questions fill what is left
+  [link('start'), link('recall'), recallPlan(D, state, Math.max(1, rest) / 60, pause, '', rnd)].forEach(join);
+  for (const [k, plan] of parts) { join(link(k)); join(plan); }
+  join(link('over'));
+  return { steps, items };
+}
+
 function fromLines(D, lines, pause) {
   const steps = [], items = [];
   lines.forEach(([k, , c], i) => {

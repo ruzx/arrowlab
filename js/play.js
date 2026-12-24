@@ -80,8 +80,21 @@ while (k < queue.length) {
 }
 bar.style.width = '100%';
 host.replaceChildren(el('div', 'done-box', el('h2', null, t('sessionDone')),
-  total ? el('p', null, t('sessionStats', { total })) : null, stronger(),
+  total ? el('p', null, t('sessionStats', { total })) : null, stronger(), family(),
   el('p', 'meta', t('sessionDoneSub')), el('div', 'row dock', button(t('home'), 'btn primary', () => { location.href = back; }))));
+
+/** after one mechanism: its neighbours in the same family, so a family can be walked through */
+function family() {
+  const id = q.get('m'); if (!id || !D) return null;
+  const me = D.byId.get(id); if (!me || !me.family) return null;
+  const opened = stagesNow(D, every, getSettings()).open;        // a Set of stage ids, or null when there are no stages
+  const open = i => i && (srs.seen(i.id) || !opened || opened.has(i.stage));
+  const sibs = D.mechs.filter(m => m.family === me.family && (m.id === id || open(byId.get(`m:${m.id}:draw`))));
+  const k = sibs.findIndex(m => m.id === id);
+  const chip = (m, arrow) => { const a = el('a', 'chip', arrow, el('span', null, ' ' + m.title)); a.href = `play.html?m=${m.id}`; return a; };
+  const near = [k > 0 && chip(sibs[k - 1], '←'), k >= 0 && k < sibs.length - 1 && chip(sibs[k + 1], '→')].filter(Boolean);
+  return near.length ? el('section', 'pat', el('h3', null, t('familyH', { name: me.family })), el('div', 'chips', ...near)) : null;
+}
 
 /** dots as on the home page: they never go down */
 function dotsOf(it) { return it.concept ? topicDots(it.subject, it.concept) : Math.max(srs.level(`m:${it.mech}:draw`), store.get('best', {})[it.mech] || 0); }

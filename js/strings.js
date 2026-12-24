@@ -46,6 +46,7 @@ export const STRINGS = {
     reagentSee: 'Know it by its structure', reagentSeeQ: 'Which reagent is this?', thatIs: 'That is {x}.',
     // home page and settings dialog (index.html, play.html)
     pageHome: 'Arrow Lab · practise organic mechanisms', pagePlay: 'Arrow Lab · practice',
+    searchMech: 'Search mechanisms', familyH: 'More in {name}', searchFound: '{n} found', searchLater: '{n} more open later',
     mapH: 'Your map', mapText: 'Mechanisms grouped by how the electrons move. Tap one to see it as a worked example; the dots fill as you practise over several days.',
     reagentsH: 'Reagents, name reactions and pKa', otherSites: 'Animated mechanisms', mainSite: 'Main site',
     sLang: 'Language', sLangAuto: 'Same as this device', min: '{n} min', sResetBtn: 'Reset', notProgress: 'Not a progress file',
@@ -74,11 +75,15 @@ export const STRINGS = {
     practise: 'Practise this', practiseSub: 'Only this. What you learn also joins your daily practice.', buildsOn: 'New to this? It builds on', draftNote: 'New: these lessons are still being checked. If something looks wrong, please use “Found a mistake?”.',
     onlyThis: 'Only {name}', allOf: 'All of {name}', moreSubjects: 'More subjects', linkTo: 'Link to this page', noPage: 'That address does not exist, so here is the start page.', ofFour: '{n} of 4', tryIt: 'Try it',
     listenBtn: 'Listen', listenSub: 'Questions, stories and step-by-step drills, hands-free',
+    rmapBtn: 'Reaction map', rmapSub: 'What makes each group, and what it can become',
+    rmap: {
+      page: 'Arrow Lab · reaction map', title: 'Reaction map', intro: 'Pick a group. On one side is what makes it, on the other what it becomes. Tap a line to draw that mechanism.',
+      made: 'Made from', becomes: 'What it becomes', none: 'Nothing here yet.', soon: 'no lesson yet',
+    },
     listen: {
       page: 'Arrow Lab · listen', title: 'Listen', intro: 'For a walk, the bus or the lab bench. You don’t need to look at the screen.', recall: 'Ask and recall', recallD: 'A question, a pause for your answer, then the answer. What is hard for you comes first.', missed: 'What you missed', missedD: '{n} questions from your practice that did not stick yet. Each one comes back twice.',
-      story: 'Mechanism stories', storyD: 'One reaction told step by step, with short questions on the way.', build: 'Build the mechanism', buildD: 'Say the next step before the voice does. Every round starts again from the beginning and adds one step.', talk: 'Two chemists', talkD: 'A short conversation about one question. Nothing to answer, only to listen to.', which: 'Story:', auto: 'Choose for me', topic: 'Topic:', allTopics: 'All topics',
-      length: 'Length', min: '{n} min', pause: 'Time to think', short: 'Short', normal: 'Normal', long: 'Long', music: 'Background music', m: { off: 'Off', quiet: 'Quiet', rhythm: 'Rhythmic' }, style: 'Which one:', turns: 'Take turns', s: { lofi: 'Lo-fi', musicbox: 'Music box', bossa: 'Bossa', pop: 'Pop', funk: 'Funk' }, saveVoice: 'Save as MP3, voice only ({mb} MB)', go: 'Start', getAll: 'Download all audio ({mb} MB)', gotAll: 'Ready to use without internet', voice: 'The voices are made by a computer, with Kokoro (Apache 2.0) and Pocket TTS by Kyutai (CC BY 4.0). The music was made for this site.',
-      loading: 'Getting the audio …', failed: 'The audio could not be loaded. Check your connection.', again: 'Try again', ph: { ask: 'Question', think: 'Your turn: say it', answer: 'Answer', tell: 'Listen' },
+      story: 'Mechanism stories', storyD: 'One reaction told step by step, with short questions on the way.', build: 'Build the mechanism', buildD: 'Say the next step before the voice does. Every round starts again from the beginning and adds one step.', talk: 'Two chemists', talkD: 'A short conversation about one question. Nothing to answer, only to listen to.', people: 'Chemists', peopleD: 'A short life behind one of the names, with a fun fact and a question. Where the facts come from is shown on the card.', src: 'Source:', all: 'Everything', allD: 'One long session: questions, a story, build the mechanism, a conversation and a chemist, one after another.', which: 'Story:', auto: 'Choose for me', topic: 'Topic:', allTopics: 'All topics',
+      length: 'Length', min: '{n} min', pause: 'Time to think', short: 'Short', normal: 'Normal', long: 'Long', music: 'Background music', m: { off: 'Off', quiet: 'Quiet', rhythm: 'Rhythmic' }, style: 'Which one:', turns: 'Take turns', s: { lofi: 'Lo-fi', musicbox: 'Music box', bossa: 'Bossa', pop: 'Pop', funk: 'Funk' }, saveVoice: 'Save as MP3, voice only ({mb} MB)', go: 'Start', getAll: 'Download all audio ({mb} MB)', gotAll: 'Ready to use without internet', failed: 'The audio could not be loaded. Check your connection.', again: 'Try again', ph: { ask: 'Question', think: 'Your turn: say it', answer: 'Answer', tell: 'Listen' },
       hard: 'Hard for me', easy: 'I know this', back: 'Back', next: 'Next', speed: 'Speed', playB: 'Play', pauseB: 'Pause', lock: 'It is one track, so it should keep playing when the screen is off.', save: 'Save as MP3 ({mb} MB)', finish: 'Finish',
       done: 'Well done', look: 'When you have time to look, see it on the page:', draw: 'Draw it: {name}', another: 'Listen to more'
     },
@@ -140,5 +145,6 @@ export function applyStrings(root = document) {
   document.documentElement.lang = lang;
   root.querySelectorAll('[data-t]').forEach(e => { e.textContent = t(e.dataset.t); });
   root.querySelectorAll('[data-t-aria]').forEach(e => { e.setAttribute('aria-label', t(e.dataset.tAria)); });
+  root.querySelectorAll('[data-t-ph]').forEach(e => { e.placeholder = t(e.dataset.tPh); e.setAttribute('aria-label', t(e.dataset.tPh)); });
   const tt = document.querySelector('[data-t-title]'); if (tt) document.title = t(tt.dataset.tTitle);
 }

@@ -13,7 +13,9 @@
   "halogen": "Halogens and halides",
   "acid": "Acids and Lewis acids",
   "evidence": "Experiments: rates and isotopes",
-  "faster": "Which is faster?"
+  "faster": "Which is faster?",
+  "workup": "Where did everything go?",
+  "lab": "What went wrong?"
  },
  "reagents": [
   {
@@ -1548,6 +1550,246 @@
    "answer": 0,
    "explain": "Meldrum's acid (pKa about 5) is about 10⁸ times stronger. In the ring the C–H bond lines up with the C=O π* orbitals.",
    "source": "Nakamura, Hirao & Ohwada, J. Org. Chem. 2004, 69, 4309"
+  },
+  {
+   "id": "gone_wittig",
+   "stage": "rec",
+   "level": 2,
+   "cat": "workup",
+   "q": "A Wittig reaction is finished. Besides the alkene, what is in the flask, and how do you get rid of it?",
+   "options": [
+    "Triphenylphosphine oxide, taken out on silica or by crystallising it from the mixture",
+    "Triphenylphosphine, which boils away",
+    "Phosphoric acid, washed out with water",
+    "Nothing: the ylide is used up completely"
+   ],
+   "answer": 0,
+   "explain": "The driving force is the P=O bond, so one equivalent of Ph₃P=O is always left. It is solid, fairly polar and streaks on TLC; most people filter the mixture through silica, or let the oxide crystallise out of ether or ethyl acetate and filter it off."
+  },
+  {
+   "id": "gone_mitsunobu",
+   "stage": "rec",
+   "level": 3,
+   "cat": "workup",
+   "q": "A Mitsunobu reaction leaves two by-products from the reagents. Which two?",
+   "options": [
+    "Triphenylphosphine oxide and the reduced azodicarboxylate (the hydrazine)",
+    "Triphenylphosphine and nitrogen gas",
+    "Only triphenylphosphine oxide",
+    "The alcohol and the acid, unchanged"
+   ],
+   "answer": 0,
+   "explain": "The phosphine ends as Ph₃P=O and DIAD or DEAD ends as the hydrazine dicarboxylate. Both have to come off by chromatography, which is why the Mitsunobu is easy to run and tiresome to purify."
+  },
+  {
+   "id": "gone_stille",
+   "stage": "rec",
+   "level": 3,
+   "cat": "workup",
+   "q": "A Stille coupling is done. How do you remove the tin by-product?",
+   "options": [
+    "Stir with aqueous KF: the tin becomes Bu₃SnF, which is insoluble and is filtered off",
+    "Wash with dilute acid",
+    "Distil the product away from it",
+    "It is not toxic, so it is left in"
+   ],
+   "answer": 0,
+   "explain": "Bu₃SnX stays with the product on silica and is toxic. Fluoride gives Bu₃SnF, a solid that filters off, so a KF stir is the usual first step of the work-up."
+  },
+  {
+   "id": "gone_lah",
+   "stage": "rec",
+   "level": 2,
+   "cat": "workup",
+   "q": "A reduction with LiAlH₄ is complete. What makes the thick grey mess when you add water, and how is it handled?",
+   "options": [
+    "Aluminium salts: the Fieser work-up (water, then NaOH, then more water) turns them into a granular solid you can filter",
+    "Lithium metal, which is quenched with acid",
+    "Hydrogen gas, which is vented",
+    "The product itself, which has precipitated"
+   ],
+   "answer": 0,
+   "explain": "Aluminium hydroxides form a gel that holds the product. The Fieser quantities (n mL water, n mL 15% NaOH, 3n mL water per gram of LiAlH₄), or a stir with Rochelle salt, give a filterable solid instead."
+  },
+  {
+   "id": "gone_dcc",
+   "stage": "rec",
+   "level": 2,
+   "cat": "workup",
+   "q": "An amide coupling with DCC leaves a solid by-product. What is it, and why do many people use EDC instead?",
+   "options": [
+    "Dicyclohexylurea, which is filtered off but never quite completely; the urea from EDC washes out with water or dilute acid",
+    "Dicyclohexylamine, which is washed out with base",
+    "Carbon dioxide, which bubbles away",
+    "Cyclohexene, which evaporates"
+   ],
+   "answer": 0,
+   "explain": "The carbodiimide ends as a urea. DCU is a solid that keeps appearing in later fractions; the urea from EDC carries a basic side chain, so a water or dilute-acid wash takes it away."
+  },
+  {
+   "id": "gone_swern",
+   "stage": "rec",
+   "level": 3,
+   "cat": "workup",
+   "q": "After a Swern oxidation the fume hood smells of cabbage. Which by-product is that, and what else comes out of the reagents?",
+   "options": [
+    "Dimethyl sulfide; the oxalyl chloride ends as carbon monoxide and carbon dioxide",
+    "Hydrogen sulfide; the rest stays in solution",
+    "Thionyl chloride, which did not react",
+    "Methanol and formaldehyde"
+   ],
+   "answer": 0,
+   "explain": "DMSO ends as volatile Me₂S, which is why the Swern is run in a good hood and why some people pick Dess–Martin instead. The oxalyl chloride leaves as CO and CO₂, which is the gas you see at the start."
+  },
+  {
+   "id": "gone_grignard",
+   "stage": "rec",
+   "level": 1,
+   "cat": "workup",
+   "q": "A Grignard addition is finished. What is quenched, and with what?",
+   "options": [
+    "The magnesium alkoxide, with saturated ammonium chloride, which is mild enough to leave sensitive products alone",
+    "The ketone, with sodium hydroxide",
+    "The ether, with water",
+    "Nothing: the product is already free"
+   ],
+   "answer": 0,
+   "explain": "The product leaves the reaction as its magnesium alkoxide. Saturated NH₄Cl is a weak acid, so it gives the alcohol without the strong acid that would dehydrate a tertiary one."
+  },
+  {
+   "id": "gone_dess",
+   "stage": "rec",
+   "level": 3,
+   "cat": "workup",
+   "q": "Dess–Martin periodinane has oxidised your alcohol. What has to be washed out?",
+   "options": [
+    "Iodine(III) and iodine(V) by-products and acetic acid: a wash with sodium thiosulfate and sodium bicarbonate takes them out",
+    "Chromium salts, washed out with water",
+    "Dimethyl sulfide, which evaporates",
+    "Nothing: the reagent is destroyed completely"
+   ],
+   "answer": 0,
+   "explain": "The reagent ends as iodinane by-products plus three acetates. Stirring with sodium thiosulfate and saturated NaHCO₃ until both layers are clear is the usual work-up, and it is why Dess–Martin is pleasant to purify but expensive."
+  },
+  {
+   "id": "lab_lah_ratio",
+   "stage": "rec",
+   "level": 2,
+   "cat": "lab",
+   "q": "A LiAlH₄ reduction is quenched with water alone and turns into a grey gel that holds the product and will not filter. What should have been done?",
+   "options": [
+    "The Fieser quantities: per gram of LiAlH₄, 1 mL water, then 1 mL 15% NaOH, then 3 mL water",
+    "More water, until the gel thins out",
+    "Concentrated HCl straight away",
+    "Nothing: the gel always forms and you must centrifuge"
+   ],
+   "answer": 0,
+   "explain": "The hydroxide step turns the aluminium hydroxide gel into a granular solid that filters and lets the product go. Stirring with Rochelle salt (potassium sodium tartrate) does the same job."
+  },
+  {
+   "id": "lab_tlc_2d",
+   "stage": "rec",
+   "level": 2,
+   "cat": "lab",
+   "q": "You spot a sample, run the plate, turn it 90° and run it again in the same solvent. The spot is off the diagonal. What does that mean?",
+   "options": [
+    "The compound changes on the silica while the plate is standing",
+    "The solvent was mixed badly",
+    "The sample is simply impure",
+    "The plate was overloaded"
+   ],
+   "answer": 0,
+   "explain": "A stable compound ends on the diagonal, because it travels the same distance both times. Off the diagonal means something happened in between: acid-sensitive compounds often need a little triethylamine in the eluent, or a different stationary phase."
+  },
+  {
+   "id": "lab_tlc_stain",
+   "stage": "rec",
+   "level": 1,
+   "cat": "lab",
+   "q": "You ran a plate with triethylamine in the eluent, dipped it in permanganate, and the whole plate went yellow. Why?",
+   "options": [
+    "The amine left on the plate is oxidised by permanganate, so everything stains",
+    "Permanganate only works on alkenes",
+    "The plate was too hot",
+    "Triethylamine destroys silica"
+   ],
+   "answer": 0,
+   "explain": "Permanganate is a general oxidant and the amine is an easy target. Dry the plate well first, or stain with something else (UV, ceric ammonium molybdate, vanillin)."
+  },
+  {
+   "id": "lab_bisulfite",
+   "stage": "rec",
+   "level": 2,
+   "cat": "lab",
+   "q": "An aldehyde and a by-product run together on silica and nothing separates them. Which trick uses the aldehyde's own chemistry?",
+   "options": [
+    "Shake with sodium bisulfite: the aldehyde becomes a water-soluble salt, which is washed out and then broken again with base",
+    "Distil the mixture",
+    "Add bromine to the mixture",
+    "Run the column faster"
+   ],
+   "answer": 0,
+   "explain": "Bisulfite adds to an aldehyde (and to a few unhindered methyl ketones) to give a salt that goes into the water layer. Base or acid releases the aldehyde again afterwards. It is the oldest purification in the book and it still works."
+  },
+  {
+   "id": "lab_phosphine_oxide",
+   "stage": "rec",
+   "level": 2,
+   "cat": "lab",
+   "q": "Triphenylphosphine oxide from a Wittig keeps appearing in your fractions. Besides a silica plug, what else can take it out?",
+   "options": [
+    "Stir with zinc chloride: the oxide forms a complex that precipitates and is filtered off",
+    "Wash with dilute acid",
+    "Extract with hexane, in which it is very soluble",
+    "Heat the mixture: the oxide boils away"
+   ],
+   "answer": 0,
+   "explain": "Ph₃P=O is a good ligand for zinc, and the complex drops out of solution. Crystallising the oxide from ether or ethyl acetate is the other standard route."
+  },
+  {
+   "id": "lab_boron",
+   "stage": "rec",
+   "level": 2,
+   "cat": "lab",
+   "q": "After a borohydride reduction or a boronic acid coupling the NMR still shows boron residues. What takes them away?",
+   "options": [
+    "Evaporate the sample from methanol several times: boron leaves as volatile trimethyl borate",
+    "Wash with brine",
+    "Add more borohydride",
+    "Dry over magnesium sulfate"
+   ],
+   "answer": 0,
+   "explain": "Methanol turns the boron residues into B(OMe)₃, which boils at 68 °C and goes with the solvent. Two or three evaporations usually clear it."
+  },
+  {
+   "id": "lab_lda_order",
+   "stage": "rec",
+   "level": 2,
+   "cat": "lab",
+   "q": "You make the enolate by dripping LDA into a flask of ketone, and get a mixture with aldol products in it. What was wrong?",
+   "options": [
+    "The order: the ketone goes into the base, so no free ketone ever meets the enolate",
+    "The temperature: LDA needs room temperature",
+    "The solvent: LDA needs ether, not THF",
+    "Nothing: aldol products are unavoidable"
+   ],
+   "answer": 0,
+   "explain": "While base is still being added there is a flask full of ketone, and every enolate made meets one. That gives aldol products and swaps protons between the two sites, which ruins the kinetic selectivity too."
+  },
+  {
+   "id": "lab_debenzyl",
+   "stage": "rec",
+   "level": 2,
+   "cat": "lab",
+   "q": "A \"mild\" hydrogenation over palladium reduced the alkene, and also took away a benzylic OH. Why?",
+   "options": [
+    "Benzylic C–O bonds are cut by palladium under hydrogen, which is the same reaction that removes a benzyl protecting group",
+    "The alcohol was oxidised first",
+    "The catalyst was poisoned",
+    "The pressure was too low"
+   ],
+   "answer": 0,
+   "explain": "Hydrogenolysis of a benzylic C–O bond is easy on palladium: it is how Cbz and benzyl ethers come off. Platinum oxide, or a poisoned catalyst, keeps the alcohol."
   }
  ],
  "names": [
@@ -2470,6 +2712,182 @@
    ],
    "answer": 0,
    "explain": "Protonating the oxygen makes the C–O bond break ahead of the attack, so the carbon that holds a charge better is attacked. Under basic conditions sterics decide instead."
+  },
+  {
+   "id": "wi_electro6_light",
+   "mech": "electro_6",
+   "cat": "olefin",
+   "level": 3,
+   "base": "(2E,4Z,6E)-Octa-2,4,6-triene, heated: the ring closes and both methyl groups end up on the same face (cis).",
+   "change": "You shine ultraviolet light on it at room temperature instead of heating it. What changes?",
+   "options": [
+    "The same ring forms, but now with the methyl groups trans",
+    "Nothing changes: the ring is the same",
+    "No ring forms at all",
+    "Benzene forms, with loss of hydrogen"
+   ],
+   "answer": 0,
+   "explain": "Light lifts one electron into the next orbital up, and that orbital has its end lobes on opposite sides. The ends now turn the same way (conrotatory), so one methyl goes up and the other down."
+  },
+  {
+   "id": "wi_electro4_light",
+   "mech": "electro_4",
+   "cat": "olefin",
+   "level": 3,
+   "base": "cis-3,4-Dimethylcyclobutene, heated to 175 °C: the ring opens to the (2E,4Z) diene.",
+   "change": "You use light instead of heat. What changes?",
+   "options": [
+    "The ends turn the other way, so the (2E,4E) diene forms",
+    "The same diene forms, only faster",
+    "The ring stays shut",
+    "The ring opens to the (2Z,4Z) diene"
+   ],
+   "answer": 0,
+   "explain": "Four electrons and heat means both ends turn the same way; with light they turn in opposite directions, which sends both methyl groups outwards and gives the (E,E) diene."
+  },
+  {
+   "id": "wi_electro4_trans",
+   "mech": "electro_4",
+   "cat": "olefin",
+   "level": 3,
+   "base": "cis-3,4-Dimethylcyclobutene opens on heating to the (2E,4Z) diene.",
+   "change": "You start from the trans ring instead, still with heat. What do you get?",
+   "options": [
+    "The (2E,4E) diene",
+    "The same (2E,4Z) diene",
+    "The (2Z,4Z) diene",
+    "No reaction: trans rings do not open"
+   ],
+   "answer": 0,
+   "explain": "Both ends still turn the same way. From the trans ring that sends both methyl groups outwards, so the (E,E) diene forms, and it is also the one you would draw as the most stable."
+  },
+  {
+   "id": "wi_stille_ligand",
+   "mech": "stille",
+   "cat": "carbon",
+   "level": 3,
+   "base": "An aryl triflate + a vinylstannane, Pd(PPh₃)₄ in NMP: the coupling runs at a useful rate.",
+   "change": "You change the ratio of palladium to phosphine from 1 : 4 to 1 : 2, and in another flask to 1 : 6. What happens to the rate?",
+   "options": [
+    "1 : 2 is much faster; 1 : 6 almost stops the reaction",
+    "Both are slower: four phosphines are the best number",
+    "Both are faster: phosphine is only a spectator",
+    "Nothing: the ligand does not touch the rate-determining step"
+   ],
+   "answer": 0,
+   "explain": "Transmetallation needs a free site on palladium, and loose phosphine fills it. Taking phosphine away speeds the coupling up by a large factor; adding more slows it to a crawl. Very little ligand is not safe either: the catalyst then falls out as palladium black."
+  },
+  {
+   "id": "wi_stille_cui",
+   "mech": "stille",
+   "cat": "carbon",
+   "level": 3,
+   "base": "The same Stille coupling, still slow in NMP.",
+   "change": "You add a copper(I) iodide co-catalyst. Why does it help?",
+   "options": [
+    "It mops up free phosphine, so palladium gets its empty site; in NMP or DMF the tin may also hand its group to copper first",
+    "It reduces palladium(II) to palladium(0)",
+    "It makes the stannane more electrophilic",
+    "It dries the solvent"
+   ],
+   "answer": 0,
+   "explain": "The main job of copper is to take the loose phosphine out of solution, which is the same problem as in the ligand question. In polar amide solvents a tin-to-copper exchange can also come first, giving an organocopper that transmetallates faster."
+  },
+  {
+   "id": "wi_suzuki_bf3k",
+   "mech": "suzuki",
+   "cat": "carbon",
+   "level": 3,
+   "base": "A Suzuki coupling with an aryl boronic acid, which needs base and water.",
+   "change": "Someone says: a potassium trifluoroborate already has four groups on boron, so it needs neither water nor base. Where is the mistake?",
+   "options": [
+    "The trifluoroborate is first hydrolysed to the boronic acid, and that is what transmetallates",
+    "There is no mistake: ArBF₃K transfers its group directly",
+    "The fluorides attack palladium first",
+    "The trifluoroborate only works with nickel"
+   ],
+   "answer": 0,
+   "explain": "ArBF₃K is a protected form that releases the boronic acid slowly in the water that is there. That slow release is its advantage: little of the free acid is present at any moment, so it has less chance to fall apart."
+  },
+  {
+   "id": "wi_enolate_dike",
+   "mech": "lda_alkylation",
+   "cat": "base",
+   "level": 3,
+   "base": "2-Methylcyclohexanone + LDA at −78 °C: the less hindered side is deprotonated, which is kinetic control.",
+   "change": "You use pentane-2,4-dione instead, with one equivalent of LDA. Which hydrogen is taken?",
+   "options": [
+    "The CH₂ between the two carbonyls: it is far more acidic than any methyl",
+    "A methyl, because LDA is bulky and the middle is crowded",
+    "Neither: LDA is not basic enough",
+    "Both at once"
+   ],
+   "answer": 0,
+   "explain": "Kinetic control only decides between sites of similar acidity, as in 2-methylcyclohexanone. Here the central CH₂ wins by many pK units, so there is nothing to choose. With a second equivalent of strong base you get the dianion, and that one reacts at the terminal CH₃: the most reactive carbon is the one deprotonated last."
+  },
+  {
+   "id": "wi_arbuzov_label",
+   "mech": "arbuzov",
+   "cat": "carbon",
+   "level": 3,
+   "base": "Trimethyl phosphite + methyl iodide: the Arbuzov reaction gives dimethyl methylphosphonate.",
+   "change": "You use only a catalytic amount of CD₃I. Is the methyl group on phosphorus mostly CD₃?",
+   "options": [
+    "No: nearly all of it is CH₃, because each turn releases a fresh CH₃I from the phosphite",
+    "Yes: the methyl always comes from the iodide",
+    "Half and half",
+    "No reaction happens with a catalytic amount"
+   ],
+   "answer": 0,
+   "explain": "The iodide that leaves in the second step is cut off a methoxy group of the phosphite, so it is CH₃I. That iodide carries on the chain, so a trace of CD₃I is enough to start it and almost none of the label survives in the product."
+  },
+  {
+   "id": "wi_nef_acid",
+   "mech": "nef",
+   "cat": "oxidise",
+   "level": 3,
+   "base": "A nitroalkane is deprotonated to the nitronate, then poured into strong acid: the Nef reaction gives the carbonyl compound.",
+   "change": "You acidify slowly with a weak acid instead. What do you get?",
+   "options": [
+    "The nitro compound back again",
+    "The carbonyl compound, only more slowly",
+    "The oxime",
+    "The nitrile"
+   ],
+   "answer": 0,
+   "explain": "The nitronate simply takes a proton on carbon and you are back where you started. The carbonyl needs the doubly protonated species, which only forms in excess strong acid, so the nitronate must be poured into the acid and not the other way round."
+  },
+  {
+   "id": "wi_bromonium_adam",
+   "mech": "br2_add",
+   "cat": "alkene",
+   "level": 3,
+   "base": "An alkene + Br₂: the bromonium ion is opened by bromide, which attacks from the far side.",
+   "change": "With adamantylideneadamantane the bromonium ion can be put in a bottle. Why does it stop there?",
+   "options": [
+    "The two cages block both back sides, so bromide cannot reach the ring carbons",
+    "The bromonium ion is aromatic",
+    "Bromide is not formed in this case",
+    "The alkene is too electron-poor to react further"
+   ],
+   "answer": 0,
+   "explain": "Opening the ring needs attack from behind, at a carbon. Here every approach runs into a cage, so the ion sits there as a salt and can even be crystallised. It is the clearest proof that the bromonium ion is real."
+  },
+  {
+   "id": "wi_sn2_agcn",
+   "mech": "sn2",
+   "cat": "halogen",
+   "level": 3,
+   "base": "1-Bromobutane + NaCN: the carbon of cyanide attacks and gives the nitrile.",
+   "change": "You use silver cyanide instead and get the isocyanide. Why does the other end attack?",
+   "options": [
+    "Silver holds the carbon end, so only nitrogen is free to attack",
+    "Cyanide turns around when it meets silver",
+    "Silver makes the carbon end harder",
+    "The isocyanide is simply the more stable product"
+   ],
+   "answer": 0,
+   "explain": "In silver cyanide the metal is bound through carbon. The nitrogen lone pair is the one left over, so that is the atom that reaches the electrophile. Both ends of free cyanide are nucleophilic; it is the silver, not any hard-soft rule, that chooses."
   }
  ]
 }

@@ -40,6 +40,7 @@ export default {
   namesGroup: 'Namnreaktioner', pkaGroup: 'pKa',
   reagentSee: 'Känn igen det på strukturen', reagentSeeQ: 'Vilket reagens är det här?', thatIs: 'Det är {x}.',
   pageHome: 'Arrow Lab · öva organiska mekanismer', pagePlay: 'Arrow Lab · övning',
+  searchMech: 'Sök mekanismer', familyH: 'Mer i {name}', searchFound: '{n} träffar', searchLater: '{n} till öppnas senare',
   mapH: 'Din karta', mapText: 'Mekanismer ordnade efter hur elektronerna rör sig. Tryck på en för att se den som ett löst exempel; prickarna fylls i när du övar under flera dagar.',
   reagentsH: 'Reagens, namnreaktioner och pKa', otherSites: 'Animerade mekanismer', mainSite: 'Huvudsidan',
   sLang: 'Språk', sLangAuto: 'Samma som enheten', min: '{n} min', sResetBtn: 'Nollställ', notProgress: 'Inte en framstegsfil',
@@ -68,11 +69,15 @@ export default {
   practise: 'Öva på det här', practiseSub: 'Bara det här. Det du lär dig kommer också med i din dagliga övning.', buildsOn: 'Nytt för dig? Det bygger på', draftNote: 'Nytt: lektionerna granskas fortfarande. Om något ser fel ut, använd knappen för att rapportera fel.',
   onlyThis: 'Bara {name}', allOf: 'Allt i {name}', moreSubjects: 'Fler ämnen', linkTo: 'Länk till den här sidan', noPage: 'Den adressen finns inte, så här är startsidan.', ofFour: '{n} av 4', tryIt: 'Prova',
   listenBtn: 'Lyssna', listenSub: 'Frågor, berättelser och steg för steg, utan att titta',
+  rmapBtn: 'Reaktionskarta', rmapSub: 'Vad som gör varje grupp, och vad den kan bli',
+  rmap: {
+    page: 'Arrow Lab · reaktionskarta', title: 'Reaktionskarta', intro: 'Välj en grupp. På ena sidan står vad som gör den, på andra vad den blir. Tryck på en rad för att rita mekanismen.',
+    made: 'Görs av', becomes: 'Vad den blir', none: 'Inget här än.', soon: 'ingen lektion än',
+  },
   listen: {
     page: 'Arrow Lab · lyssna', title: 'Lyssna', intro: 'För promenaden, bussen eller labbet. Du behöver inte titta på skärmen.', recall: 'Fråga och minns', recallD: 'En fråga, en paus för ditt svar och sedan svaret. Det som är svårt för dig kommer först.', missed: 'Det du missade', missedD: '{n} frågor från din träning som inte har fastnat än. Var och en kommer tillbaka två gånger.',
-    story: 'Berättade mekanismer', storyD: 'En reaktion berättad steg för steg, med korta frågor på vägen.', build: 'Bygg mekanismen', buildD: 'Säg nästa steg innan rösten gör det. Varje runda börjar om från början och lägger till ett steg.', talk: 'Två kemister', talkD: 'Ett kort samtal om en fråga. Inget att svara på, bara att lyssna på.', which: 'Berättelse:', auto: 'Välj åt mig', topic: 'Ämne:', allTopics: 'Alla ämnen',
-    length: 'Längd', min: '{n} min', pause: 'Tid att tänka', short: 'Kort', normal: 'Normal', long: 'Lång', music: 'Musik i bakgrunden', m: { off: 'Av', quiet: 'Lugn', rhythm: 'Rytmisk' }, style: 'Vilken:', turns: 'Turas om', s: { lofi: 'Lo-fi', musicbox: 'Speldosa', bossa: 'Bossa', pop: 'Pop', funk: 'Funk' }, saveVoice: 'Spara som MP3, bara röst ({mb} MB)', go: 'Starta', getAll: 'Ladda ner allt ljud ({mb} MB)', gotAll: 'Klart att använda utan internet', voice: 'Rösterna är gjorda av en dator, med Kokoro (Apache 2.0) och Pocket TTS från Kyutai (CC BY 4.0). Musiken är gjord för den här sidan. Ljudet är på engelska.',
-    loading: 'Hämtar ljudet …', failed: 'Ljudet kunde inte laddas. Kontrollera din anslutning.', again: 'Försök igen', ph: { ask: 'Fråga', think: 'Din tur: säg det', answer: 'Svar', tell: 'Lyssna' },
+    story: 'Berättade mekanismer', storyD: 'En reaktion berättad steg för steg, med korta frågor på vägen.', build: 'Bygg mekanismen', buildD: 'Säg nästa steg innan rösten gör det. Varje runda börjar om från början och lägger till ett steg.', talk: 'Två kemister', talkD: 'Ett kort samtal om en fråga. Inget att svara på, bara att lyssna på.', people: 'Kemister', peopleD: 'Ett kort liv bakom ett av namnen, med ett roligt faktum och en fråga. Var fakta kommer ifrån visas på kortet.', src: 'Källa:', all: 'Allt', allD: 'En lång omgång: frågor, en berättelse, bygg mekanismen, ett samtal och en kemist, ett efter ett.', which: 'Berättelse:', auto: 'Välj åt mig', topic: 'Ämne:', allTopics: 'Alla ämnen',
+    length: 'Längd', min: '{n} min', pause: 'Tid att tänka', short: 'Kort', normal: 'Normal', long: 'Lång', music: 'Musik i bakgrunden', m: { off: 'Av', quiet: 'Lugn', rhythm: 'Rytmisk' }, style: 'Vilken:', turns: 'Turas om', s: { lofi: 'Lo-fi', musicbox: 'Speldosa', bossa: 'Bossa', pop: 'Pop', funk: 'Funk' }, saveVoice: 'Spara som MP3, bara röst ({mb} MB)', go: 'Starta', getAll: 'Ladda ner allt ljud ({mb} MB)', gotAll: 'Klart att använda utan internet', failed: 'Ljudet kunde inte laddas. Kontrollera din anslutning.', again: 'Försök igen', ph: { ask: 'Fråga', think: 'Din tur: säg det', answer: 'Svar', tell: 'Lyssna' },
     hard: 'Svårt för mig', easy: 'Det här kan jag', back: 'Tillbaka', next: 'Nästa', speed: 'Hastighet', playB: 'Spela', pauseB: 'Pausa', lock: 'Det är ett enda spår, så det bör fortsätta när skärmen är släckt.', save: 'Spara som MP3 ({mb} MB)', finish: 'Avsluta',
     done: 'Bra jobbat', look: 'När du har tid att titta, se det på sidan:', draw: 'Rita den: {name}', another: 'Lyssna på mer'
   },
@@ -111,7 +116,7 @@ export default {
   about: 'Övningen blandar mekanismer, reagens och förutsägelser. Det du tycker är svårt kommer tillbaka tidigare, det du kan kommer senare. Framstegen sparas i den här webbläsaren. Kemitexterna är än så länge på engelska.',
   // reagenskategorier (src/reagents.json "categories")
   cats: { reduce: 'Reduktion', oxidise: 'Oxidation', carbon: 'C–C-bindningar', base: 'Baser', oh_lg: 'OH → lämnande grupp', olefin: 'Bilda C=C',
-    alkene: 'Alkener och alkyner', couple: 'Amid- och esterkoppling', protect: 'Skyddsgrupper', arom: 'Aromatisk substitution', halogen: 'Halogener och halider', acid: 'Syror och Lewissyror', evidence: 'Experiment: hastigheter och isotoper', faster: 'Vilken går snabbast?' },
+    alkene: 'Alkener och alkyner', couple: 'Amid- och esterkoppling', protect: 'Skyddsgrupper', arom: 'Aromatisk substitution', halogen: 'Halogener och halider', acid: 'Syror och Lewissyror', evidence: 'Experiment: hastigheter och isotoper', faster: 'Vilken går snabbast?', workup: 'Vart tog allt vägen?', lab: 'Vad gick fel?' },
   // mönster på kartan (src/curriculum.json "patterns")
   stage: {
     m1: { name: 'Substitution och eliminering', text: 'SN1, SN2, E1 och E2, baser och lämnande grupper.' },

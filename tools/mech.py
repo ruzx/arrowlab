@@ -29,7 +29,7 @@ except ImportError:
 
 rdDepictor.SetPreferCoordGen(True)
 
-VAL = dict(H=1, B=3, C=4, N=5, O=6, F=7, Si=4, P=5, S=6, Cl=7, Br=7, I=7, Li=1, Na=1, K=1, Mg=2, Al=3, Zn=2, Fe=3, Cu=1, Pd=10, Os=8, Cr=6, Mn=5, Sn=4, Sm=3, Ti=4, Ru=2)
+VAL = dict(H=1, B=3, C=4, N=5, O=6, F=7, Si=4, P=5, S=6, Cl=7, Br=7, I=7, Li=1, Na=1, K=1, Mg=2, Al=3, Zn=2, Fe=3, Cu=1, Pd=10, Os=8, Cr=6, Mn=5, Sn=4, Sm=3, Ti=4, Ru=2, Se=6)
 OCTET = {"H": 2, "B": 8, "C": 8, "N": 8, "O": 8, "F": 8}
 SCALE = 1.0
 
@@ -699,6 +699,17 @@ def build_one(path):
         states.append(sc)
     out = {k: src[k] for k in ("id", "title", "patterns", "level", "family", "summary", "conditions", "conventions", "refs", "named", "path3d", "video", "evidence", "stage") if k in src}
     out["states"], out["steps"] = states, steps
+    # Which lone pairs the pictures draw. A pair is shown when some arrow of the mechanism (right, alternative or
+    # wrong) touches that atom, when the atom carries a charge somewhere, or when its number of pairs changes.
+    # The rest are true but say nothing here, and they make a picture hard to read (Lawesson, Mitsunobu...).
+    keep, seen = set(), {}
+    for sp in steps: keep |= arrow_atoms(sp)
+    for sc in states:
+        for a in sc["atoms"]:
+            if a.get("c") or a.get("rad"): keep.add(a["i"])
+            if a["i"] in seen and seen[a["i"]] != a.get("lp", 0): keep.add(a["i"]); keep.add(a["i"])
+            seen[a["i"]] = a.get("lp", 0)
+    out["lpKeep"] = sorted(keep)
     if src.get("product"):
         pr = src["product"]
         out["product"] = dict(q=pr.get("q", ""), options=[
@@ -817,6 +828,11 @@ def build_reagents():
             except Problem as e:
                 bad.append(str(e))
         r.pop("smiles", None); r.pop("groups", None)
+    pf = os.path.join(ROOT, "src", "pics.json")                   # structures the subject pages draw (src/pics.json)
+    if os.path.exists(pf):
+        for k, v in json.load(open(pf, encoding="utf-8")).items():
+            try: pics[k] = small(v["smiles"], "picture " + k, v.get("groups"))
+            except Problem as e: bad.append(str(e))
     if bad:
         sys.exit("reagents.json:\n  " + "\n  ".join(bad))
     json.dump(R, open(os.path.join(OUT, "reagents.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
