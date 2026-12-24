@@ -12,15 +12,16 @@ export function levels(segs) {
   segs.forEach((s, i) => { const quiet = !!s.c || s.end - s.t < 1; if (quiet === up) { up = !quiet; out.push([s.t, up ? ALONE : UNDER]); } });
   return out;
 }
-/** track: {blob, segs, dur}; music: {file, loop, rms}. Returns the mixed Blob. */
+/** track: {blob, segs, dur}; music: {file, loop, rms, start}. Returns the mixed Blob. */
 export async function withMusic(track, music) {
   const C = window.OfflineAudioContext || window.webkitOfflineAudioContext, ctx = new C(1, Math.ceil(track.dur * RATE), RATE);
   const [voice, song] = await Promise.all([track.blob.arrayBuffer(), fetch('audio/listen/' + music.file).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })].map(async p => ctx.decodeAudioData(await p)));
   const v = ctx.createBufferSource(), m = ctx.createBufferSource(), g = ctx.createGain(), dip = ctx.createBiquadFilter(), k = x => x / music.rms;
-  v.buffer = voice; v.connect(ctx.destination); m.buffer = song; m.loop = true; m.loopStart = 0.75; m.loopEnd = 0.75 + music.loop; m.connect(dip).connect(g).connect(ctx.destination);
+  v.buffer = voice; v.connect(ctx.destination); const s0 = music.start ?? 0.75;                                 // the older loops carry half a second of lead-in
+  m.buffer = song; m.loop = true; m.loopStart = s0; m.loopEnd = Math.min(s0 + music.loop, song.duration); m.connect(dip).connect(g).connect(ctx.destination);
   dip.type = 'peaking'; dip.frequency.value = 2000; dip.Q.value = 0.7; dip.gain.value = -6;      // room for the consonants of the voice
   g.gain.setValueAtTime(0, 0); g.gain.linearRampToValueAtTime(k(UNDER), 0.6);
   for (const [t, x] of levels(track.segs)) if (t > 0.7) g.gain.setTargetAtTime(k(x), Math.max(0.7, t - (x === UNDER ? 0.25 : 0)), x === UNDER ? 0.09 : 0.35);
   if (track.dur > 6) g.gain.setTargetAtTime(0, track.dur - 1.5, 0.4);
-  v.start(0); m.start(0, 0.75); return wav((await ctx.startRendering()).getChannelData(0));
+  v.start(0); m.start(0, s0); return wav((await ctx.startRendering()).getChannelData(0));
 }

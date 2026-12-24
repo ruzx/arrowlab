@@ -46,18 +46,24 @@ export function recallPlan(D, state, minutes, pause = 1, group = '', rnd = Math.
 }
 export function storyPlan(D, state, mech, pause = 1) {
   const s = D.stories.find(x => x.mech === mech) || [...D.stories].sort((a, b) => (state.story[a.mech] || 0) - (state.story[b.mech] || 0))[0];
-  return { ...fromLines(D, s.lines, pause), story: s };
+  const plan = fromLines(D, s.lines, pause), at = [];
+  let last = 0;                                                    // a marker stays until the next one
+  s.lines.forEach((l, i) => { if (l[3] != null) last = l[3]; at[i] = last; });
+  if (s.lines.some(l => l[3] != null)) plan.items.forEach(it => { it.show = { mech: s.mech, step: at[it.lines[0]], arrows: true }; });
+  return { ...plan, story: s };
 }
 /** "Build the mechanism": round k plays steps 1 to k-1, then asks for step k. */
 export function buildPlan(D, state, mech, pause = 1) {
   const b = D.builds.find(x => x.mech === mech) || [...D.builds].sort((x, y) => (state.story[x.mech] || 0) - (state.story[y.mech] || 0))[0];
-  const lines = [['n', ...b.intro]];
+  const lines = [['n', ...b.intro, 0]];                       // the last entry is the step the screen shows
   b.steps.forEach((step, k) => {
-    for (let j = 0; j < k; j++) lines.push(['n', ...b.steps[j]]);
-    lines.push(['q', ...D.prompts[Math.min(k, D.prompts.length - 1)]], ['a', ...step]);
+    for (let j = 0; j < k; j++) lines.push(['n', ...b.steps[j], j + 1]);
+    lines.push(['q', ...D.prompts[Math.min(k, D.prompts.length - 1)], k + 1], ['a', ...step, k + 1]);
   });
-  lines.push(['n', ...D.end]);
-  return { ...fromLines(D, lines, pause), story: { mech: b.mech, title: b.title, lines } };
+  lines.push(['n', ...D.end, 0]);
+  const plan = fromLines(D, lines, pause);
+  plan.items.forEach(it => { it.show = { mech: b.mech, step: lines[it.lines[0]][3], arrows: it.lines.some(i => lines[i][0] === 'a') }; });
+  return { ...plan, story: { mech: b.mech, title: b.title, lines } };
 }
 /** "Two chemists": a conversation, nothing to answer. One line at a time on the card. */
 export function talkPlan(D, state, id) {

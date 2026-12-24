@@ -794,6 +794,14 @@ def build_reagents():
         if q["id"] in ids: bad.append(f"question id {q['id']} used twice")
         ids.add(q["id"])
     mech_ids = {os.path.splitext(f)[0] for f in os.listdir(SRC) if f.endswith(".json")}
+    for w in R.get("whatif", []):
+        for k in ("id", "base", "change", "explain", "cat", "level"):
+            if not w.get(k): bad.append(f"what-if {w.get('id', '?')}: missing {k}")
+        if not (0 <= w.get("answer", -1) < len(w.get("options", []))): bad.append(f"what-if {w.get('id')}: answer index out of range")
+        if w.get("cat") not in cats: bad.append(f"what-if {w['id']}: unknown category {w.get('cat')}")
+        if w.get("mech") and w["mech"] not in mech_ids: bad.append(f"what-if {w['id']}: no mechanism {w['mech']}")
+        if w["id"] in ids: bad.append(f"what-if id {w['id']} used twice")
+        ids.add(w["id"])
     for nm in R.get("names", []):
         for k in ("id", "name", "does", "level"):
             if not nm.get(k): bad.append(f"name reaction {nm.get('id', '?')}: missing {k}")

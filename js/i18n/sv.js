@@ -71,11 +71,13 @@ export default {
   listen: {
     page: 'Arrow Lab · lyssna', title: 'Lyssna', intro: 'För promenaden, bussen eller labbet. Du behöver inte titta på skärmen.', recall: 'Fråga och minns', recallD: 'En fråga, en paus för ditt svar och sedan svaret. Det som är svårt för dig kommer först.', missed: 'Det du missade', missedD: '{n} frågor från din träning som inte har fastnat än. Var och en kommer tillbaka två gånger.',
     story: 'Berättade mekanismer', storyD: 'En reaktion berättad steg för steg, med korta frågor på vägen.', build: 'Bygg mekanismen', buildD: 'Säg nästa steg innan rösten gör det. Varje runda börjar om från början och lägger till ett steg.', talk: 'Två kemister', talkD: 'Ett kort samtal om en fråga. Inget att svara på, bara att lyssna på.', which: 'Berättelse:', auto: 'Välj åt mig', topic: 'Ämne:', allTopics: 'Alla ämnen',
-    length: 'Längd', min: '{n} min', pause: 'Tid att tänka', short: 'Kort', normal: 'Normal', long: 'Lång', music: 'Musik i bakgrunden', m: { off: 'Av', quiet: 'Lugn', rhythm: 'Rytmisk' }, saveVoice: 'Spara som MP3, bara röst ({mb} MB)', go: 'Starta', getAll: 'Ladda ner allt ljud ({mb} MB)', gotAll: 'Klart att använda utan internet', voice: 'Rösterna är gjorda av en dator, med Kokoro (Apache 2.0) och Pocket TTS från Kyutai (CC BY 4.0). Musiken är gjord för den här sidan. Ljudet är på engelska.',
+    length: 'Längd', min: '{n} min', pause: 'Tid att tänka', short: 'Kort', normal: 'Normal', long: 'Lång', music: 'Musik i bakgrunden', m: { off: 'Av', quiet: 'Lugn', rhythm: 'Rytmisk' }, style: 'Vilken:', turns: 'Turas om', s: { lofi: 'Lo-fi', musicbox: 'Speldosa', bossa: 'Bossa', pop: 'Pop', funk: 'Funk' }, saveVoice: 'Spara som MP3, bara röst ({mb} MB)', go: 'Starta', getAll: 'Ladda ner allt ljud ({mb} MB)', gotAll: 'Klart att använda utan internet', voice: 'Rösterna är gjorda av en dator, med Kokoro (Apache 2.0) och Pocket TTS från Kyutai (CC BY 4.0). Musiken är gjord för den här sidan. Ljudet är på engelska.',
     loading: 'Hämtar ljudet …', failed: 'Ljudet kunde inte laddas. Kontrollera din anslutning.', again: 'Försök igen', ph: { ask: 'Fråga', think: 'Din tur: säg det', answer: 'Svar', tell: 'Lyssna' },
     hard: 'Svårt för mig', easy: 'Det här kan jag', back: 'Tillbaka', next: 'Nästa', speed: 'Hastighet', playB: 'Spela', pauseB: 'Pausa', lock: 'Det är ett enda spår, så det bör fortsätta när skärmen är släckt.', save: 'Spara som MP3 ({mb} MB)', finish: 'Avsluta',
     done: 'Bra jobbat', look: 'När du har tid att titta, se det på sidan:', draw: 'Rita den: {name}', another: 'Lyssna på mer'
   },
+  whatifQ: 'Tänk om? En betingelse ändras',
+  backQ: 'Baklänges', backPrompt: 'Vilket utgångsämne ger den här produkten under de här betingelserna?', backThatIs: 'Den ger något annat: {x}.',
   arrowWords: 'Vad varje pil gör', mapShow: 'Se hela mekanismen',
   say: {                                  // one sentence per arrow (chem/words.js)
     giveOne: '{a} ger en elektron till {x}.',

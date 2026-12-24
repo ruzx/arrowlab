@@ -35,8 +35,15 @@ export async function play(host, entry, D, fadeLevel) {
     const m = await loadMech(it.mech), cases = spotCases(m);
     return runSpot(host, m, cases[Math.floor(Math.random() * cases.length)]);
   }
+  if (it.kind === 'back') return (await import('./back.js')).runBack(host, it, D);
   if (it.kind === 'same') return (await import('./same.js')).runSame(host, it, D);
   const R = D.reagents;
+  if (it.kind === 'whatif') {
+    const w = it.w, opts = w.options.map((o, k) => ({ text: o, ok: k === w.answer }));
+    return runChoice(host, { kicker: t('whatifQ'), big: w.base, prompt: w.change,
+      options: pickOptions(opts.find(o => o.ok), opts.filter(o => !o.ok), Math.max(2, optionCount(it, opts.length))),
+      explain: w.explain, source: w.source, link: w.mech && `play.html?m=${w.mech}` });
+  }
   if (it.kind === 'nameFn' || it.kind === 'namePick') {
     const N = R.names, nr = N.find(x => x.id === it.name);
     const n = optionCount(it, 4);

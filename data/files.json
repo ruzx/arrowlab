@@ -30,6 +30,7 @@
 "js/core/stages.js",
 "js/core/storage.js",
 "js/games/arrowlist.js",
+"js/games/back.js",
 "js/games/choice.js",
 "js/games/confirm.js",
 "js/games/draw.js",

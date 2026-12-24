@@ -1,6 +1,6 @@
 // Service worker: the whole site works offline (every page and data file is pre-cached).
 // Bump VERSION after publishing changes.
-const VERSION = 'arrowlab-v41';
+const VERSION = 'arrowlab-v47';
 const AUDIO = 'arrowlab-audio';   // recordings, kept over updates: their names change when the sound changes
 const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);   // while editing: always the file on disk
 const fresh = (u) => fetch(new Request(u, { cache: 'reload' }));
