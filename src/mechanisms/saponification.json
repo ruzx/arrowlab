@@ -164,5 +164,22 @@
         "say": "Hydroxide attacks the carbonyl carbon; no ether forms."
       }
     ]
+  },
+  "evidence": {
+    "question": "Which step decides the rate?",
+    "predict": "Put different groups on the ring of an ethyl benzoate and compare the rates. If the slow step is the attack of HO⁻ on the C=O, which groups should make it faster: donors or acceptors?",
+    "data": [
+      [
+        "slope of the Hammett plot (ρ)",
+        "+2.5"
+      ],
+      [
+        "so p-NO₂ compared with H",
+        "about 100 times faster"
+      ]
+    ],
+    "detail": "Ethyl benzoates, 85 % ethanol, 25 °C. ρ is the slope of log(k/kH) against σ, the electron-withdrawing power of the group.",
+    "meaning": "Acceptors help a lot, so negative charge builds up next to the ring in the slow step. This fits the attack of HO⁻ on the C=O.",
+    "source": "ρ values: Hammett, J. Am. Chem. Soc. 1937, 59, 96"
   }
 }

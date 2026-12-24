@@ -5,7 +5,7 @@ import { el, button, shuffle } from '../core/dom.js';
 import { t } from '../strings.js';
 import { proceed, askSure } from './confirm.js';
 
-/** spec: {kicker, prompt, big?, pic? (scene), cond?, options: [{text?, scene?, ok, say?, name?}], explain?, link?, after? (scene shown with the feedback)} */
+/** spec: {kicker, prompt, big?, pic? (scene), cond?, options: [{text?, scene?, ok, say?, name?}], plotEl? (svg), source?, explain?, link?, after? (scene shown with the feedback)} */
 export function runChoice(host, spec) {
   return new Promise(resolve => {
     host.replaceChildren();
@@ -13,6 +13,7 @@ export function runChoice(host, spec) {
     if (spec.big) host.append(el('p', 'big', spec.big));
     host.append(el('h2', 'q', spec.prompt));
     if (spec.pic) { const p = el('div', 'stage-mol small'); host.append(p); picture(p, spec.pic); }
+    if (spec.plotEl) host.append(el('div', 'stage-mol small', spec.plotEl));
     if (spec.cond) host.append(el('p', 'cond center', spec.cond));
     const list = el('div', 'opts' + (spec.options.some(o => o.scene) ? ' opts-mol' : ''));
     const opts = shuffle(spec.options);
@@ -47,6 +48,7 @@ export function runChoice(host, spec) {
       if (spec.link) { const a = el('a', 'textlink', ' ' + t('openMech')); a.href = spec.link; a.target = '_blank'; parts.push(a); }
       fb.replaceChildren(el('p', ok ? 'ok' : 'bad', ...parts));
       if (spec.after) { const p = el('div', 'stage-mol small'); fb.append(p); picture(p, spec.after); }   // e.g. the reagent's structure
+      if (spec.source) fb.append(el('p', 'meta small', spec.source));
       const over = !ok && c === 3;
       if (over) fb.append(el('p', 'meta', t('overconfident')));
       proceed(fb, ok, () => resolve({ correct: ok, conf: c, overconfident: over }));

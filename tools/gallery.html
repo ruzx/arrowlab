@@ -19,7 +19,7 @@ for (const m of D.mechanisms) {
     const box = document.createElement('div'); box.className = 'stage-mol'; box.style.flexDirection = 'column'; box.dataset.k = window.__scenes.length; g.append(box);
     const host = document.createElement('div'); box.append(host);
     const sc = new Scene(host, st, {});
-    const step = m.steps[i]; if (step) step.arrows.forEach(a => sc.arrow(a));
+    const step = m.steps[i]; if (step) sc.number(step.arrows.map(a => sc.arrow(a)));
     window.__scenes.push({ id: m.id, i, sc, arrows: step ? step.arrows : [] });
     const cap = document.createElement('p'); cap.className = 'meta'; cap.textContent = `${i + 1}. ${st.label || ''}${step ? ' → ' + step.title : ''}`; box.append(cap);
   });

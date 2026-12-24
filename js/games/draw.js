@@ -4,6 +4,7 @@ import { Scene } from '../chem/scene.js';
 import { fromTaps, check, diagnose, remaining, newCharges } from '../chem/arrows.js';
 import { el, button, shuffle, wait, reveal } from '../core/dom.js';
 import { t } from '../strings.js';
+import { arrowList } from './arrowlist.js';
 import { view3d } from '../chem/view3d.js';
 
 export function runDraw(host, mech, { level = 0, note = '' } = {}) {
@@ -22,6 +23,7 @@ export function runDraw(host, mech, { level = 0, note = '' } = {}) {
     const tools = el('div', 'row tools dock');
     host.append(head, stage, say, tools);
 
+    let told = false;                       // what the arrow numbers mean is said once per mechanism
     for (let i = 0; i < n; i++) {
       const step = mech.steps[i], state = mech.states[i];
       const mine = i >= from;
@@ -30,9 +32,9 @@ export function runDraw(host, mech, { level = 0, note = '' } = {}) {
         i === 0 && mech.conditions ? el('span', 'cond', ' · ' + mech.conditions) : '');
       const sc = new Scene(stage, state, { interactive: mine });
       stage.firstChild?.classList.add('fade-in');
-      if (mine) await solve(sc, step, state, i);
-      else await worked(sc, step);
-      say.replaceChildren(el('p', null, step.explain));
+      const drawn = mine ? await solve(sc, step, state, i) : await show(sc, step), numbered = sc.number(drawn);
+      say.replaceChildren(el('p', null, step.explain), ...(numbered && !told ? [el('p', 'meta', t('arrowOrder'))] : []), arrowList(sc, drawn, state));
+      told ||= numbered;
       if (step.why && level === 0) await why(step.why);
       if (mine && step.charge !== false && level >= 1) await chargeQ(i);
       tools.replaceChildren();
@@ -43,6 +45,12 @@ export function runDraw(host, mech, { level = 0, note = '' } = {}) {
     new Scene(stage, mech.states[n], {});
     stage.firstChild?.classList.add('fade-in');
     say.replaceChildren(el('p', null, mech.summary || ''), mech.states[n].label ? el('p', 'meta', mech.states[n].label) : '');
+    const map = el('details', 'more', el('summary', null, t('mapShow')));       // the whole mechanism at a glance, made when opened
+    map.addEventListener('toggle', async () => {
+      if (!map.open || map.made) return; map.made = true;
+      const { overview } = await import('./overview.js'), o = overview(mech, stage, worked); map.append(o.list); o.draw();
+    });
+    say.append(map);
     if (mech.evidence) say.append(evidence(mech.evidence));
     if (mech.path3d) view3d(say, mech.path3d);
     if (mech.video) {                       // the same reaction animated on Arrow by Arrow (same site, /mechanisms/)
@@ -57,22 +65,28 @@ export function runDraw(host, mech, { level = 0, note = '' } = {}) {
       return new Promise(r => { tools.replaceChildren(button(label, 'btn primary', () => r())); tools.querySelector('button').focus({ preventScroll: true }); reveal(say); });
     }
 
-    async function worked(sc, step) {
+    async function show(sc, step) {
       say.replaceChildren(el('p', 'meta', t('watch')));
       tools.replaceChildren();
+      return worked(sc, step);
+    }
+
+    async function worked(sc, step) {
+      const drawn = [];
       for (const a of step.arrows) {
-        const { path } = sc.arrow(a, 'arrow given');
+        const one = sc.arrow(a, 'arrow given'), { path } = one; drawn.push(one);
         const L = path.getTotalLength?.() || 200;
         path.style.strokeDasharray = L; path.style.strokeDashoffset = L;
         path.getBoundingClientRect();
         path.style.transition = 'stroke-dashoffset .7s ease'; path.style.strokeDashoffset = 0;
         await wait(800);
       }
+      return drawn;
     }
 
     function solve(sc, step, state, i) {
       return new Promise(done => {
-        const placed = [];
+        const placed = [], drawn = [];
         let start = null, starts = [], hintLevel = 0;
         const prompt = () => say.replaceChildren(el('p', 'meta', start ? t('drawTap2') : t('drawTap1')));
         prompt();
@@ -81,13 +95,13 @@ export function runDraw(host, mech, { level = 0, note = '' } = {}) {
           const nextA = remaining(step, placed)[0];
           if (hintLevel === 1) say.replaceChildren(el('p', 'hint', step.hint || t('feedback.notThis')));
           else if (hintLevel === 2 && nextA) { sc.mark(nextA.s[0] === 'lp' ? { t: 'atom', a: nextA.s[1] } : { t: 'bond', a: nextA.s[1], b: nextA.s[2] }); say.replaceChildren(el('p', 'hint', t('hint2'))); }
-          else if (nextA) { placed.push(nextA); res.given++; sc.arrow(nextA, 'arrow given'); finish(); }
+          else if (nextA) { placed.push(nextA); res.given++; drawn.push(sc.arrow(nextA, 'arrow given')); finish(); }
           hintBtn.textContent = hintLevel === 1 ? t('hint2') : t('hint3');
         });
         tools.replaceChildren(hintBtn);
         const finish = () => {
           sc.mark(null); start = null;
-          if (!remaining(step, placed).length) { sc.svg.classList.remove('interactive'); say.replaceChildren(el('p', 'ok', t('stepDone'))); setTimeout(done, 450); }
+          if (!remaining(step, placed).length) { sc.svg.classList.remove('interactive'); say.replaceChildren(el('p', 'ok', t('stepDone'))); setTimeout(() => done(drawn), 450); }
           else { say.replaceChildren(el('p', 'ok', t('moreArrows', { n: remaining(step, placed).length }))); hintLevel = 0; hintBtn.textContent = t('hint'); }
         };
         sc.onTap((tap, alts) => {
@@ -98,7 +112,7 @@ export function runDraw(host, mech, { level = 0, note = '' } = {}) {
           // a finger that lands between two targets gets the benefit of the doubt
           for (const s of starts) for (const e of [tap, ...alts]) {
             const r = fromTaps(s, e.t === 'lp' ? { t: 'atom', a: e.a } : e, state, step.arrows.some(a => a.h)), c = r.cands && check(step, placed, r.cands);
-            if (c?.ok) { placed.push(c.arrow); sc.arrow(c.arrow, 'arrow ok'); finish(); return; }
+            if (c?.ok) { placed.push(c.arrow); drawn.push(sc.arrow(c.arrow, 'arrow ok')); finish(); return; }
           }
           if ((tap.t === 'bond') === (start.t === 'bond') && tap.a === start.a && tap.b === start.b) { start = null; sc.mark(null); prompt(); return; }
           const end = tap.t === 'lp' ? { t: 'atom', a: tap.a } : tap;

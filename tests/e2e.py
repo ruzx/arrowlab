@@ -20,7 +20,7 @@ def run(url, shots=False, lang=None):
             pg.add_init_script(f"localStorage.setItem('arrowlab:settings', JSON.stringify({{lang: '{lang}'}}))")
         pg.goto(url); pg.wait_for_timeout(1200)
         seen, n = set(), 0
-        for _ in range(400):
+        for _ in range(900):
             pg.wait_for_timeout(120)
             if pg.locator(".done-box").count(): break
             ent = pg.evaluate("window.__arrowlab && window.__arrowlab.entry && {id: window.__arrowlab.entry.item.id, k: window.__arrowlab.k}")
@@ -43,7 +43,13 @@ def run(url, shots=False, lang=None):
                 pg.locator("svg.vg.tappable").focus(); pg.keyboard.press("ArrowRight"); continue
             if pg.locator("#stage input[type=range]:not([disabled])").count():          # slider: change it until the answer is right
                 r = pg.locator("#stage input[type=range]"); lo, hi = float(r.get_attribute("min")), float(r.get_attribute("max"))
-                r.fill(str(round(random.uniform(lo, hi), 1))); pg.locator(".mid .btn.primary").first.click(); continue
+                r.fill(str(round(random.uniform(lo, hi), 3))); pg.locator(".mid .btn.primary").first.click(); continue
+            if pg.locator("svg.fill").count():                                          # electrons in orbitals: tap until the number is right
+                have, want = map(int, re.findall(r"\d+", pg.locator(".read").inner_text())[:2])
+                if have < want: pg.locator('svg.fill .orb').nth(random.randrange(5)).click(); continue
+                if have > want: pg.locator('svg.fill .orb').nth(random.randrange(5)).press("Enter"); continue
+            if pg.locator('.cell:not([disabled])', has_text='?').count():                 # a table: fill in every box
+                pg.locator('.cell:not([disabled])', has_text='?').first.click(); continue
             opts = pg.locator(".opt:not([disabled])")
             if opts.count():
                 opts.nth(random.randrange(opts.count())).click()
@@ -57,9 +63,9 @@ def run(url, shots=False, lang=None):
 
 if __name__ == "__main__":
     ok = True
-    for path, lang in [("play.html", None), ("play.html?m=sn1", None), ("play.html?m=aldol", None), ("play.html?m=appel", None), ("play.html?m=radical_br", None), ("play.html?m=dichlorocarbene", None), *[(f"play.html?m={m}", None) for m in "swern periodate reductive_amination hwe arbuzov diazomethane boc_removal peterson barton_mccombie favorskii mitsunobu gabriel tbs wolff_kishner dess_martin cannizzaro hofmann_rearr corey_winter julia_kocienski sulfonium corey_chaykovsky sulfoxonium dithiane pummerer sulfoxide_elim mislow_evans brook_dithiane martin_sulfurane".split()],
-                       ("play.html?r=reduce", None), ("play.html?r=oxidise", "sv"), ("play.html?r=names", None), ("play.html?r=pka", None), ("play.html", "sv"),
-                       ("play.html?go=analytical", None), ("play.html?go=electrochemistry/cv", None), ("play.html?go=electrochemistry/follow&all=1", "sv"), ("play.html?go=chromatography/resolution&all=1", None), ("play.html?go=organic/reagents", None)]:
+    for path, lang in [("play.html", None), ("play.html?m=sn1", None), ("play.html?m=aldol", None), ("play.html?m=appel", None), ("play.html?m=radical_br", None), ("play.html?m=dichlorocarbene", None), *[(f"play.html?m={m}", None) for m in "bischler_napieralski skraup hantzsch biginelli passerini ugi perkin stobbe stevens swern periodate reductive_amination hwe arbuzov diazomethane boc_removal peterson barton_mccombie favorskii mitsunobu gabriel tbs wolff_kishner dess_martin cannizzaro hofmann_rearr corey_winter julia_kocienski sulfonium corey_chaykovsky sulfoxonium dithiane pummerer sulfoxide_elim mislow_evans brook_dithiane martin_sulfurane alkyne_na birch suzuki heck sonogashira buchwald stille negishi tsuji_trost smi2_pinacol smi2_lactone disulfide thiol_ene chugaev ramberg_backlund sommelet_hauser eschenmoser_contraction cuaac sharpless evans_aldol mukaiyama crotylboration syn_reduction anti_reduction ireland_claisen wolff curtius shi cbs noyori proline_aldol ellman ddq_pmb andersen sharpless_ad jacobsen trost_aaa neighbour_group e1cb_carbamate benzoin shapiro nazarov baylis_hillman chromic_acid stetter benzilic tiffeneau dienone_phenol oxy_cope smiles_rearr payne overman wittig23 ritter vilsmeier fbw isoborneol bamford_stevens nef pictet_spengler aza_cope fischer_indole von_richter henry knoevenagel darzens strecker prins lossen polonovski schmidt paal_knorr friedlander".split()],
+                       ("play.html?r=reduce", None), ("play.html?r=oxidise", "sv"), ("play.html?r=names", None), ("play.html?r=evidence", None), ("play.html?r=evidence", "sv"), ("play.html?r=faster", None), ("play.html?r=pka", None), ("play.html", "sv"),
+                       ("play.html?go=stereochemistry", "sv"), ("play.html?go=shape&all=1", None), ("play.html?go=analytical", None), ("play.html?go=electrochemistry/cv", None), ("play.html?go=electrochemistry/follow&all=1", "sv"), ("play.html?go=chromatography/resolution&all=1", None), ("play.html?go=organic/reagents", None), ("play.html?go=physical", "sv"), ("play.html?go=rates&all=1", None), ("play.html?go=thermodynamics&all=1", None), ("play.html?go=quantum&all=1", None), ("play.html?go=polymer", "sv"), ("play.html?go=polymerization&all=1", None), ("play.html?go=polymer-properties&all=1", None), ("play.html?go=inorganic", "sv"), ("play.html?go=complexes&all=1", None), ("play.html?go=organometallic&all=1", None)]:
         if PART not in path: continue
         done, n, errs = run(U + path, shots=(path == "play.html" and not lang), lang=lang)
         print(f"{path}{' (' + lang + ')' if lang else ''}: {'finished' if done else 'DID NOT FINISH'} after {n} items, JS errors: {errs or 'none'}")

@@ -25,7 +25,7 @@ export function grade(id, g, { overconfident = false } = {}, now = Date.now()) {
     c.d = clampD(w[7] * d0(4) + (1 - w[7]) * (c.d - w[6] * (g - 3)));
   }
   if (overconfident) { c.s *= 0.5; c.oc = (c.oc || 0) + 1; }   // a confident error comes back sooner (hypercorrection)
-  c.reps++; c.last = now;
+  c.reps++; c.last = now; if (g === 1) c.miss = now;            // when it last went wrong (the training "What you missed")
   c.due = g === 1 ? now + 10 * MIN : now + ivl(c.s) * DAY;
   load()[id] = c; save();
   return c;

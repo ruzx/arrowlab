@@ -168,5 +168,18 @@
         "say": "Loss of H⁺ restores aromaticity; arenes substitute, they do not add."
       }
     ]
+  },
+  "evidence": {
+    "question": "Is the C–H bond broken in the slow step?",
+    "predict": "Compare C₆H₆ with C₆D₆. C–D is harder to break than C–H. If losing H⁺ were the slow step, what would you see?",
+    "data": [
+      [
+        "kH/kD for the nitration of benzene",
+        "about 1"
+      ]
+    ],
+    "detail": "A C–H bond that breaks in the slow step would give a ratio of about 2 to 8.",
+    "meaning": "No effect: H⁺ is lost after the slow step. The slow step is the attack of NO₂⁺, which breaks the aromatic ring's stability.",
+    "source": "First shown with tritium by L. Melander, around 1950."
   }
 }

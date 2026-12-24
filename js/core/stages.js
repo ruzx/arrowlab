@@ -1,4 +1,4 @@
-// Stages ("levels"): Foundations first, then Toolkit, Selectivity ... (src/curriculum.json "stages").
+// Stages ("levels"): six first-year levels (m1, m1b ... m1f), then Toolkit, Selectivity ... (src/curriculum.json "stages").
 // A stage opens when the stage it follows is learned: every mechanism in it has at least 2 of its 4 dots and
 // at least 80 % of its facts (reagents, name reactions, pKa) have been met. An opened stage stays open, and
 // "Everything open" in Settings opens all of them. Only NEW items wait for their stage; reviews always continue.
@@ -34,4 +34,9 @@ export function openStages(stages, items, level, seen, everything, opened = []) 
     }
   }
   return { open, fresh };
+}
+
+/** Levels saved before the first level was split (v24), as one 'm1': whoever had started keeps all six parts open. */
+export function splitFirst(saved, started) {
+  return started && saved.includes('m1') ? [...new Set([...saved, 'm1b', 'm1c', 'm1d', 'm1e', 'm1f'])] : saved;
 }

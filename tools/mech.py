@@ -29,7 +29,7 @@ except ImportError:
 
 rdDepictor.SetPreferCoordGen(True)
 
-VAL = dict(H=1, B=3, C=4, N=5, O=6, F=7, Si=4, P=5, S=6, Cl=7, Br=7, I=7, Li=1, Na=1, K=1, Mg=2, Al=3, Zn=2, Fe=3, Cu=1, Pd=0, Os=8, Cr=6, Mn=7, Sn=4)
+VAL = dict(H=1, B=3, C=4, N=5, O=6, F=7, Si=4, P=5, S=6, Cl=7, Br=7, I=7, Li=1, Na=1, K=1, Mg=2, Al=3, Zn=2, Fe=3, Cu=1, Pd=10, Os=8, Cr=6, Mn=5, Sn=4, Sm=3, Ti=4, Ru=2)
 OCTET = {"H": 2, "B": 8, "C": 8, "N": 8, "O": 8, "F": 8}
 SCALE = 1.0
 
@@ -83,9 +83,9 @@ def graph(m, where, groups):
         if v is None:
             raise Problem(f"{where}: element {a['el']} is not in the valence table in tools/mech.py")
         n = v - a["c"] - sum(o for (p, q), o in bonds.items() if k in (p, q)) - a["h"]
-        if a["el"] in ("Fe", "Pd", "Cu", "Os", "Cr", "Mn"):              # metals: no lone pairs drawn
+        if a["el"] in ("Fe", "Cu", "Ru"):                    # metals: no lone pairs (Pd counts its ten d electrons)
             n = 0
-        rad = m.GetAtomWithIdx(a["idx"]).GetNumRadicalElectrons() % 2     # an unpaired electron: write [CH3] or [Br]
+        rad = m.GetAtomWithIdx(a["idx"]).GetNumRadicalElectrons() % 2 or a["el"] in ("Sm", "Mn")     # Sm(II) always has one to give; an unpaired electron: write [CH3] or [Br]
         if n < 0 or (n % 2 and not rad):
             raise Problem(f"{where}: atom {a['el']}{k} has {n} non-bonding electrons (charge or H count wrong?)")
         a["lp"], a["rad"] = n // 2, n % 2
@@ -129,7 +129,10 @@ def canon(arrow, atoms_now, bonds_now, bonds_next, where):
             raise Problem(f"{where}: arrow starts at atom {s[1]}, which is not in this structure")
         out["s"] = ["lp", s[1]]
         a = s[1]
-        if d[0] in ("atom", "lp"):
+        if d[0] == "lp" and half and d[1] != a:             # electron transfer: ["lp:20", "lp:1", "half"] = one electron
+            out["d"] = ["lp", d[1]]                         # jumps from a metal to atom 1, no bond forms
+            out["to"] = ["atom", d[1]]
+        elif d[0] in ("atom", "lp"):
             out["d"] = ["b", *key(a, d[1])]
             out["to"] = ["atom", d[1]]
         else:
@@ -480,6 +483,8 @@ def layout(src, mols, vis=None, steps=None):
             cmap = {a.GetIdx(): Point2D(P[str(a.GetAtomMapNum())][0], -P[str(a.GetAtomMapNum())][1]) for a in m.GetAtoms() if str(a.GetAtomMapNum()) in P}
             rdDepictor.Compute2DCoords(m, coordMap=cmap)
             final[i] = {k: v for k, v in coords_noreset(m).items() if k in vis[i]}
+        for k, v in (src["states"][i].get("xy") or {}).items():     # exact positions, for perspective drawings of bicyclic rings
+            if int(k) in final[i]: final[i][int(k)] = list(v)
     for i in range(n):
         for k, (dx, dy) in (src["states"][i].get("move") or {}).items():   # shift one molecule: "move": {"5": [1.2, 0]}
             fr = next((f for f in vfrags(mols[i], vis[i]) if int(k) in f), ())
@@ -748,12 +753,27 @@ def main(argv):
         json.dump(dict(version=1, mechanisms=built), open(os.path.join(OUT, "mechanisms.json"), "w", encoding="utf-8"),
                   ensure_ascii=False, separators=(",", ":"))
         print(f"wrote data/mechanisms.json ({len(built)} mechanisms)")
-        json.dump(dict(version=1, mechanisms=[summary(m) for m in built]), open(os.path.join(OUT, "index.json"), "w", encoding="utf-8"),
+        md = os.path.join(OUT, "mech")                                  # one file per mechanism: what a practice session fetches
+        os.makedirs(md, exist_ok=True)
+        for f in os.listdir(md):
+            if f.endswith(".json") and f[:-5] not in ids:
+                os.remove(os.path.join(md, f))
+        for m in built:
+            json.dump(m, open(os.path.join(md, m["id"] + ".json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+        stages = json.load(open(os.path.join(ROOT, "src", "curriculum.json"), encoding="utf-8"))["stages"]
+        level = {i: s["id"] for s in stages for i in s.pop("mechs", [])}          # the six first levels list their mechanisms
+        lost = [i for i in level if i not in ids] + [m["id"] for m in built if not m.get("stage") and m["id"] not in level]
+        if lost:
+            sys.exit(f"level of {lost}? Give it \"stage\", or list it under a stage's \"mechs\" in src/curriculum.json")
+        same = write_moves(built)
+        json.dump(dict(version=1, mechanisms=[{**summary(m, level), **({"same": 1} if m["id"] in same else {})} for m in built]), open(os.path.join(OUT, "index.json"), "w", encoding="utf-8"),
                   ensure_ascii=False, separators=(",", ":"))
         print("wrote data/index.json (what the home page needs)")
         build_reagents()
         build_pka()
         cur = json.load(open(os.path.join(ROOT, "src", "curriculum.json"), encoding="utf-8"))
+        for s in cur["stages"]:
+            s.pop("mechs", None)
         json.dump(cur, open(os.path.join(OUT, "curriculum.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
         copy_paths()
         write_file_list()
@@ -831,7 +851,7 @@ def copy_paths():
             json.dump(P, open(os.path.join(od, f), "w"), separators=(",", ":"))
 
 
-def summary(m):
+def summary(m, level):
     """data/index.json: the few facts the home page needs, so it does not load every structure (see js/core/items.js)"""
     def spot():
         for i, st in enumerate(m["steps"]):
@@ -842,8 +862,51 @@ def summary(m):
                 if b["s"][0] != "lp" or (a and a.get("lp")): return True
         return False
     out = {k: m[k] for k in ("id", "title", "patterns", "level", "family", "stage") if k in m}
+    out.setdefault("stage", level.get(m["id"]))
     out.update(n=len(m["steps"]), prod=bool(m.get("product")), ord=len(m["states"]) >= 3, spot=spot())
     return out
+
+
+def move_key(st, state):
+    """what the arrows of a step do, without the names of the atoms: two steps with the same key move their electrons in the same way.
+    Cl, Br and I count as one element. Atoms are numbered in the order in which the arrows meet them; the smallest text over all
+    arrow orders is the key."""
+    from itertools import permutations
+    el = {a["i"]: "X" if a["el"] in ("Cl", "Br", "I") else a["el"] for a in state["atoms"]}
+    order = {key(b["a"], b["b"]): b["o"] for b in state["bonds"]}
+    ends = lambda x: [x[1:]] if x[0] == "lp" else [x[1:], x[1:][::-1]]
+    best = None
+    for p in permutations(st["arrows"]):
+        def walk(k, no, txt):
+            nonlocal best
+            if k == len(p):
+                best = txt if best is None or txt < best else best; return
+            a = p[k]
+            for s in ends(a["s"]):
+                for d in ends(a["d"]):
+                    n = dict(no); t = "h" if a.get("h") else ""
+                    for side in (a["s"], s), (a["d"], d):
+                        for i in side[1]: n.setdefault(i, len(n))
+                        t += side[0][0] + ".".join(f"{el.get(i, '?')}{n[i]}" for i in side[1])
+                        if side[0][0] == "b": t += str(order.get(key(*side[1]), 0))
+                        t += ">"
+                    walk(k + 1, n, txt + t + " ")
+        walk(0, {}, "")
+    return best
+
+
+def write_moves(built):
+    """data/moves.json for "Same move?": groups of steps with the same key, from at least two mechanisms. Single arrows, plain proton
+    transfers and steps with more than 5 arrows are left out. Returns the ids of the mechanisms that have such a step."""
+    by = {}
+    for m in built:
+        for i, st in enumerate(m["steps"]):
+            if st["pattern"] != "proton" and 2 <= len(st["arrows"]) <= 5:
+                by.setdefault(move_key(st, m["states"][i]), []).append([m["id"], i, st["pattern"]])
+    G = [g for g in by.values() if len({x[0] for x in g}) > 1]
+    json.dump(G, open(os.path.join(OUT, "moves.json"), "w", encoding="utf-8"), separators=(",", ":"))
+    print(f"wrote data/moves.json ({len(G)} moves)")
+    return {x[0] for g in G for x in g}
 
 
 def write_file_list():
@@ -855,7 +918,7 @@ def write_file_list():
         if rel.split("/")[0] in ("src", "tools", "tests", "ideas", ".git", "node_modules"):
             continue
         for f in fs:
-            if rel in ("data/paths", "js/vendor"):          # the 3D viewer: fetched and kept when first opened
+            if rel in ("data/paths", "js/vendor", "data/mech"):          # the 3D viewer: kept when first opened; data/mech: sw.js makes it from mechanisms.json
                 continue
             if f.endswith(keep) and f != "sw.js" and not f.endswith(".orbitals.json"):
                 files.append((f if rel == "." else f"{rel}/{f}"))

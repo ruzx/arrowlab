@@ -7,6 +7,7 @@ import { spotCases } from '../core/items.js';
 import { optionCount } from '../core/elo.js';
 import { shuffle } from '../core/dom.js';
 import { t } from '../strings.js';
+import { loadMech } from '../core/data.js';
 
 let pics = null;                         // reagent structures: fetched the first time a reagent question needs one
 const reagentPics = () => (pics ||= fetch(new URL('../../data/reagent-pics.json', import.meta.url)).then(r => r.json()).catch(() => ({})));
@@ -17,23 +18,24 @@ export async function play(host, entry, D, fadeLevel) {
   const it = entry.item;
   if (it.gen) return (await import('../subjects/games.js')).play(host, it);      // analytical chemistry and other subjects
   if (it.kind === 'draw') {
-    const m = D.byId.get(it.mech);
+    const m = await loadMech(it.mech);
     const level = entry.mode === 'learn' ? 0 : entry.level ?? fadeLevel;
     const r = await runDraw(host, m, { level, note: entry.testOut ? t('testOut') : '' });
     return { ...r, level, learn: entry.mode === 'learn' };
   }
   if (it.kind === 'product') {
-    const m = D.byId.get(it.mech), P = m.product;
+    const m = await loadMech(it.mech), P = m.product;
     const opts = P.options.map(o => ({ scene: o.s, ok: o.ok, say: o.say, name: o.name }));
     const n = optionCount(it, opts.length);
     return runChoice(host, { kicker: t('productQ'), prompt: P.q, pic: m.states[0], cond: m.conditions,
       options: pickOptions(opts.find(o => o.ok), opts.filter(o => !o.ok), Math.max(2, n)) });
   }
-  if (it.kind === 'order') return runOrder(host, D.byId.get(it.mech));
+  if (it.kind === 'order') return runOrder(host, await loadMech(it.mech));
   if (it.kind === 'spot') {
-    const m = D.byId.get(it.mech), cases = spotCases(m);
+    const m = await loadMech(it.mech), cases = spotCases(m);
     return runSpot(host, m, cases[Math.floor(Math.random() * cases.length)]);
   }
+  if (it.kind === 'same') return (await import('./same.js')).runSame(host, it, D);
   const R = D.reagents;
   if (it.kind === 'nameFn' || it.kind === 'namePick') {
     const N = R.names, nr = N.find(x => x.id === it.name);
@@ -77,7 +79,8 @@ export async function play(host, entry, D, fadeLevel) {
     const q = it.q;
     const opts = q.options.map((o, k) => ({ text: o, ok: k === q.answer }));
     const n = Math.max(2, optionCount(it, opts.length));
-    return runChoice(host, { kicker: R.categories[q.cat] || '', prompt: q.q, options: pickOptions(opts.find(o => o.ok), opts.filter(o => !o.ok), n), explain: q.explain });
+    const plotEl = q.plot ? (await import('../subjects/plot.js')).hammett(q.plot) : null;
+    return runChoice(host, { kicker: t(`cats.${q.cat}`, {}, R.categories[q.cat] || ''), prompt: q.q, plotEl, cond: q.hint, source: q.source, options: pickOptions(opts.find(o => o.ok), opts.filter(o => !o.ok), n), explain: q.explain });
   }
   throw new Error('unknown item kind ' + it.kind);
 }

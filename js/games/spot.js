@@ -35,9 +35,9 @@ export function runSpot(host, mech, bad) {
       if (!ok) cards[bad.step].classList.add('is-ok');
       const fixed = el('div', 'stage-mol small');
       const sc = new Scene(fixed, mech.states[bad.step], {});
-      for (const a of mech.steps[bad.step].arrows) sc.arrow(a, 'arrow ok');
+      const drawn = mech.steps[bad.step].arrows.map(a => sc.arrow(a, 'arrow ok'));
       finish(fb, ok, cf, [ok ? t('spotRight') + ' ' : t('spotWrong', { k: bad.step + 1 }) + ' ', bad.say], resolve);
-      fb.insertBefore(fixed, fb.lastChild);
+      fb.insertBefore(fixed, fb.lastChild); sc.number(drawn);
     }
   });
 }

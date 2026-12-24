@@ -8,7 +8,7 @@ import { stagesNow } from './core/session.js';
 import { progress } from './core/stages.js';
 import { t } from './strings.js';
 
-const D = await loadData({ lite: true });
+const D = await loadData();
 const items = buildItems(D);
 const S = getSettings();
 $('#start-sub').textContent = t('startSub', { min: S.minutes });
@@ -65,9 +65,12 @@ for (const p of D.curriculum.patterns) {
   }
   card.append(list); map.append(card);
 }
+const ready = items.filter(i => i.kind === 'same' && srs.seen(i.needs));
+if (ready.length > 1) { const a = el('a', 'chip', t('sameQ'), el('span', 'meta', ' ' + t('sameSub'))); a.href = 'play.html?r=same'; map.before(el('p', null, a)); }
 const rbox = $('#reagents');
 for (const [cat, name] of Object.entries(D.reagents.categories)) {
-  const its = items.filter(i => i.cat === cat && i.kind === 'reagentFn');
+  let its = items.filter(i => i.cat === cat && i.kind === 'reagentFn');
+  if (!its.length) its = items.filter(i => i.cat === cat && i.kind === 'question');      // e.g. Experiments: questions only
   if (!its.length) continue;
   const known = its.filter(i => srs.level(i.id) >= 2).length;
   const a = el('a', 'chip', t(`cats.${cat}`, {}, name), el('span', 'meta', ` ${known}/${its.length}`));

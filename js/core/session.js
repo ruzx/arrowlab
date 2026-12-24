@@ -5,16 +5,25 @@ import * as srs from './srs.js';
 import * as elo from './elo.js';
 import { store } from './storage.js';
 import { shuffle } from './dom.js';
-import { openStages } from './stages.js';
+import { openStages, splitFirst } from './stages.js';
 import { LEVELS } from '../subjects/kit.js';
+
+/** the levels opened so far. 'stagesOpen' is how they were saved until v23; an old backup can bring it back */
+function openedBefore(items) {
+  const now = store.get('levelsOpen', []), old = store.get('stagesOpen', null);
+  if (!old) return now;
+  const all = [...new Set([...now, ...splitFirst(old, items.some(i => srs.seen(i.id)))])];
+  store.set('levelsOpen', all); store.del('stagesOpen');
+  return all;
+}
 
 /** stages open now (remembered, so they stay open) and the ones that opened just now */
 export function stagesNow(D, items, settings) {
   const best = store.get('best', {});
   const level = id => Math.max(srs.level(id), best[id.split(':')[1]] || 0);
-  const r = openStages(D.curriculum.stages || [], items, level, srs.seen, settings.start === 'adv', store.get('stagesOpen', []));
+  const r = openStages(D.curriculum.stages || [], items, level, srs.seen, settings.start === 'adv', openedBefore(items));
   if (!(D.curriculum.stages || []).length) return { open: null, fresh: [] };
-  if (settings.start !== 'adv') store.set('stagesOpen', [...r.open]);
+  if (settings.start !== 'adv') store.set('levelsOpen', [...r.open]);
   return r;
 }
 

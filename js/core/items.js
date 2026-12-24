@@ -7,6 +7,7 @@
 //   q:<id>        extra reagent / chemoselectivity question
 //   m:<id>:order  put the structures of a mechanism in order (after the mechanism was drawn once)
 //   m:<id>:spot   spot the mistake: a typical wrong arrow is swapped into the worked example (needs authored "wrong" arrows)
+//   m:<id>:same   one step is shown: which step of another mechanism moves its electrons in the same way? (data/moves.json)
 //   n:<id>:fn     name reaction -> what it does   n:<id>:pick  what it does -> name reaction
 //   k:<id>:val    roughly what is the pKa of ...   k:<id>:base  can this base deprotonate that acid?
 import { stageOf } from './stages.js';
@@ -21,6 +22,7 @@ export function buildItems(D) {
     if (m.prod ?? m.product) items.push({ ...base, id: `m:${m.id}:prod`, kind: 'product', secs: 25, needs: `m:${m.id}:draw` });
     if (m.ord ?? m.states.length >= 3) items.push({ ...base, id: `m:${m.id}:order`, kind: 'order', secs: 30, needs: `m:${m.id}:draw`, b0: base.b0 + 0.2 });
     if (m.spot ?? spotCases(m).length) items.push({ ...base, id: `m:${m.id}:spot`, kind: 'spot', secs: 35, needs: `m:${m.id}:draw`, b0: base.b0 + 0.4 });
+    if (m.same) items.push({ ...base, id: `m:${m.id}:same`, kind: 'same', cat: 'same', secs: 35, needs: `m:${m.id}:draw`, b0: base.b0 + 0.3 });
   });
   const R = D.reagents;
   R.reagents.forEach((r, k) => {

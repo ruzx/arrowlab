@@ -5,9 +5,13 @@
 // The field name can be left out: #/electrochemistry/cv
 import { CATALOG } from './catalog.js';          // names, levels and topics, written by tools/subjects.mjs
 import { STATUS } from './on.js';
-export const SLUG = { cal: 'calibration', chr: 'chromatography', spe: 'spectroscopy', tit: 'titrations', ms: 'mass-spectrometry', ec: 'electrochemistry' };
-const FILE = { cal: 'calibration', chr: 'chromatography', spe: 'spectroscopy', tit: 'titrations', ms: 'massspec', ec: 'echem' };
-const ALL = [{ id: 'analytical', name: 'Analytical chemistry', subjects: ['cal', 'chr', 'spe', 'tit', 'ms', 'ec'] }];
+export const SLUG = { ste: 'shape', cal: 'calibration', chr: 'chromatography', spe: 'spectroscopy', tit: 'titrations', ms: 'mass-spectrometry', ec: 'electrochemistry', kin: 'rates', thm: 'thermodynamics', qua: 'quantum', pmk: 'polymerization', pmp: 'polymer-properties', cpx: 'complexes', omc: 'organometallic' };
+const FILE = { ste: 'shape', cal: 'calibration', chr: 'chromatography', spe: 'spectroscopy', tit: 'titrations', ms: 'massspec', ec: 'echem', kin: 'kinetics', thm: 'thermo', qua: 'quantum', pmk: 'polymerization', pmp: 'polymers', cpx: 'complexes', omc: 'organomet' };
+const ALL = [{ id: 'stereochemistry', name: 'Stereochemistry', subjects: ['ste'] },
+  { id: 'analytical', name: 'Analytical chemistry', subjects: ['cal', 'chr', 'spe', 'tit', 'ms', 'ec'] },
+  { id: 'physical', name: 'Physical chemistry', subjects: ['kin', 'thm', 'qua'] },
+  { id: 'polymer', name: 'Polymer chemistry', subjects: ['pmk', 'pmp'] },
+  { id: 'inorganic', name: 'Inorganic chemistry', subjects: ['cpx', 'omc'] }];
 const shown = id => STATUS[id] === 'on' || STATUS[id] === 'draft';
 export const FIELDS = ALL.map(f => ({ ...f, subjects: f.subjects.filter(shown) })).filter(f => f.subjects.length);
 export const SUBJECTS = FIELDS.flatMap(f => f.subjects);

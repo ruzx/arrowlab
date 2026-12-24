@@ -18,7 +18,7 @@ export function plot(curves, o = {}) {
   if (o.yr) [y0, y1] = o.yr;
   if (o.xr) [x0, x1] = o.xr;
   const X = e => L + (e - x0) / (x1 - x0) * (W - L - Rr), Y = i => T + (y1 - i) / (y1 - y0) * (H - T - B);
-  const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, class: 'vg', role: 'img', 'aria-label': o.alt || 'Voltammogram: current against potential' });
+  const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, class: 'vg', role: 'img', 'aria-label': o.alt || (o.xlab != null ? `${o.ylab} against ${o.xlab}` : 'Voltammogram: current against potential') });
   const tx = ticks(x0, x1, 5), ty = ticks(y0, y1, 4);
   for (const v of tx.out) svg.append(s('line', { x1: X(v), x2: X(v), y1: T, y2: H - B, class: 'grid' }), s('text', { x: X(v), y: H - B + 15, 'text-anchor': 'middle' }, num(v, tx.d)));
   for (const v of ty.out) svg.append(s('line', { x1: L, x2: W - Rr, y1: Y(v), y2: Y(v), class: v === 0 ? 'zero' : 'grid' }), s('text', { x: L - 5, y: Y(v) + 4, 'text-anchor': 'end' }, num(v, ty.d)));
@@ -47,6 +47,14 @@ export function plot(curves, o = {}) {
   for (const m of o.marks || []) mark(m.E, m.i ?? null, m.text, m.cls || '', m.below ?? (m.i < 0), m.side);
   const at = ev => { const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(svg.getScreenCTM().inverse()); return { x: p.x, y: p.y, E: Math.max(x0, Math.min(x1, x0 + (p.x - L) / (W - L - Rr) * (x1 - x0))) }; };
   return { svg, X, Y, mark, at, x0, x1 };
+}
+
+/** Hammett plot: {pts: [[group, σ, log(k/kH)]], line: [[σ, y], ...], yr?} (src/reagents.json questions) */
+export function hammett(q) {
+  const ys = [...q.pts.map(p => p[2]), ...q.line.map(p => p[1])], lo = Math.min(...ys), hi = Math.max(...ys), pad = (hi - lo) * 0.15 || 1;
+  const rises = x => { const k = Math.max(1, q.line.findIndex(p => p[0] >= x)); return q.line[k][1] > q.line[k - 1][1]; };      // keep the label off the line
+  return plot([{ E: q.line.map(p => p[0]), i: q.line.map(p => p[1]) }], { xlab: 'σ', ylab: 'log(k / kH)', xr: [-0.5, 1], yr: q.yr || [lo - pad, hi + pad],
+    marks: q.pts.map(([text, E, i]) => ({ E, i, text, below: rises(E), side: 'r' })), alt: 'Hammett plot. ' + q.pts.map(p => `${p[0]}: σ ${p[1]}, log(k/kH) ${p[2]}`).join('; ') }).svg;
 }
 
 /** Potential against time: the triangle of a CV, or the staircase with pulses of a DPV. */

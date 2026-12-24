@@ -4,6 +4,8 @@ const NS = 'http://www.w3.org/2000/svg';
 const S = 46;                      // pixels per bond length
 const SUB = { 1: '', 2: '₂', 3: '₃', 4: '₄' };
 
+import { flow } from './arrows.js';
+
 const mk = (tag, attrs = {}, parent) => {
   const e = document.createElementNS(NS, tag);
   for (const [k, v] of Object.entries(attrs)) if (v != null) e.setAttribute(k, v);
@@ -15,6 +17,7 @@ const add = (p, q) => [p[0] + q[0], p[1] + q[1]];
 const mul = (p, k) => [p[0] * k, p[1] * k];
 const len = p => Math.hypot(p[0], p[1]) || 1;
 const unit = p => mul(p, 1 / len(p));
+const toSegment = (p, a, b) => { const d = sub(b, a), L = d[0] * d[0] + d[1] * d[1], k = L ? Math.max(0, Math.min(1, ((p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1]) / L)) : 0; return len(sub(p, add(a, mul(d, k)))); };
 const perp = p => [-p[1], p[0]];
 const angDiff = (a, b) => { let d = Math.abs(a - b) % (2 * Math.PI); return d > Math.PI ? 2 * Math.PI - d : d; };
 
@@ -235,9 +238,10 @@ export class Scene {
     if (showC && !supCharge && !chargeLast) { [cAng] = this.freeAngles(a, 1, taken, -Math.PI / 4); taken.push(cAng); }
     const lps = [];
     let lpAngs = [];
-    if (this.opts.showLp && a.lp) {
-      const angs = a._lab ? this.lpSlots(a, a.lp, cAng == null ? hTaken : [...hTaken, cAng], supCharge)
-                          : this.freeAngles(a, a.lp, taken, -Math.PI / 2, true);
+    const lpN = a.el === 'Pd' ? (a.lp === 5 ? 1 : 0) : a.lp;   // Pd(0): one of its five d pairs is drawn, Pd(II): none
+    if (this.opts.showLp && lpN) {
+      const angs = a._lab ? this.lpSlots(a, lpN, cAng == null ? hTaken : [...hTaken, cAng], supCharge)
+                          : this.freeAngles(a, lpN, taken, -Math.PI / 2, true);
       lpAngs = angs;
       for (const ang of angs) {
         const hw = a._lab ? (a._lab.length > 1 && !a.lab ? 10.5 : a.lab ? 4.5 * a.lab.length : 5.5) : 0;
@@ -274,6 +278,7 @@ export class Scene {
     const o = [];
     for (const a of this.data.atoms) o.push({ p: this.pos.get(a.i), r: a._lab ? 12 : 5 });
     for (const lp of this.lpPos.values()) for (const c of lp) o.push({ p: c, r: 4 });
+    this.svg.querySelectorAll('.charge circle').forEach(c => o.push({ p: [+c.getAttribute('cx'), +c.getAttribute('cy')], r: 6, charge: true }));
     for (const b of this.data.bonds) { const P = this.pos.get(b.a), Q = this.pos.get(b.b); for (const t of [0.25, 0.5, 0.75]) o.push({ p: add(P, mul(sub(Q, P), t)), r: 3 }); }
     return (this._obs = o);
   }
@@ -340,6 +345,7 @@ export class Scene {
     let n = 0;
     for (const lps of this.lpPos.values()) for (const lp of lps)
       if (Math.min(len(sub(lp, tip)), len(sub(lp, back)), len(sub(lp, mul(add(tip, back), 0.5)))) < 7) n += 1;
+    for (const c of this.obstacles()) if (c.charge && Math.min(len(sub(c.p, tip)), len(sub(c.p, back))) < 10) n += 1.5;
     return 6 * n;
   }
 
@@ -357,15 +363,15 @@ export class Scene {
     if (own) {                             // bond pair onto one of its own atoms: a short loop over that atom
       const at = d[1], other = ar.s[1] === at ? ar.s[2] : ar.s[1];
       const A = P(at), B = P(other), mid = mul(add(A, B), 0.5), u = unit(sub(A, B));
-      return best([1, -1].map(sg => {
+      return best([1, -1].flatMap(sg => [4, -3, -9].map(past => {          // the head normally reaches a little past the atom; less when something is in the way
         const n = mul([u[1], -u[0]], sg);
         const a = this.atoms.get(at), txt = a._lab ? a._lab.length + (a.h && !a.lab && a.el !== 'C' ? 1.5 : 0) + (a.c ? 0.6 : 0) : 0;
         const hw = 5.1 * txt, side = a._lab ? Math.max(15, Math.abs(n[0]) * (hw + 6) + Math.abs(n[1]) * 15) : 8;   // clear of a wide label (OH₂⁺)
-        const tail = add(mid, mul(n, 3)), head = add(add(A, mul(n, side)), mul(u, 4));
+        const tail = add(mid, mul(n, 3)), head = add(add(A, mul(n, side)), mul(u, past));
         const v = sub(head, tail), left = [v[1], -v[0]];
         const pts = this.arc(tail, head, 150 * ((left[0] * n[0] + left[1] * n[1]) > 0 ? 1 : -1));
-        return { pts, score: this.score(pts, [], [at, other]) };
-      })).pts;
+        return { pts, score: this.score(pts, [], [at, other]) - (4 - past) * 0.6 };
+      }))).pts;
     }
     let tgt, rr, from;
     if (d[0] === 'lp') { tgt = P(d[1]); rr = lab(d[1]) ? 14 : 6; }
@@ -417,10 +423,30 @@ export class Scene {
     if (ar.h) {                         // fishhook: one barb only (one electron)
       const left = (pts[1][0] - pts[0][0]) * nrm[0] + (pts[1][1] - pts[0][1]) * nrm[1] < 0 ? 1 : -1;   // barb on the outside of the curve
       mk('polygon', { points: [tip, add(base, mul(nrm, HW * 1.3 * left)), sub(tip, mul(dir, HL * 0.6))].map(q => q.join(',')).join(' '), class: 'head' }, g);
-      return { g, path };
+      return { g, path, pts, ar };
     }
     mk('polygon', { points: [tip, add(base, mul(nrm, HW)), sub(tip, mul(dir, HL * 0.72)), sub(base, mul(nrm, HW))].map(q => q.join(',')).join(' '), class: 'head' }, g);
-    return { g, path };
+    return { g, path, pts, ar };
+  }
+
+  /** small numbers beside finished arrows, in the order the electrons flow; nothing when there is no single chain */
+  number(drawn) {
+    const order = flow(drawn.map(x => x.ar)); if (!order) return false;
+    const charges = [...this.svg.querySelectorAll('.charge circle')].map(c => [+c.getAttribute('cx'), +c.getAttribute('cy')]), used = [];
+    const V = this.svg.viewBox.baseVal, inside = p => p[0] > V.x + 9 && p[0] < V.x + V.width - 9 && p[1] > V.y + 9 && p[1] < V.y + V.height - 9;
+    order.forEach((j, k) => {
+      const pts = drawn[j].pts, n = pts.length - 1; let best = null;
+      for (const f of [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8, 0.1, 0.9]) for (const sg of [1, -1]) for (const off of [11, 14, 18]) {
+        const i = Math.round(n * f), u = unit(sub(pts[Math.min(n, i + 1)], pts[Math.max(0, i - 1)])), p = add(pts[i], mul([u[1], -u[0]], sg * off));
+        let c = Math.min(...this.obstacles().map(o => len(sub(p, o.p)) - o.r - 7), ...charges.map(q => len(sub(p, q)) - 13), ...used.map(q => len(sub(p, q)) - 15));
+        for (const b of this.data.bonds) c = Math.min(c, toSegment(p, this.pos.get(b.a), this.pos.get(b.b)) - 8);
+        drawn.forEach(o => { for (const q of o.pts) c = Math.min(c, len(sub(p, q)) - (o === drawn[j] ? 9.5 : 11)); });
+        const s = Math.min(c, 4) - Math.abs(f - 0.5) * 4 - (off - 11) * 0.17 - (this.inLabel(p, 8) ? 12 : 0) - (inside(p) ? 0 : 40);
+        if (!best || s > best.s) best = { s, p, c };
+      }
+      used.push(best.p); mk('text', { x: best.p[0], y: best.p[1] + 4.5, class: 'arrnum', 'data-clear': best.c.toFixed(1), 'text-anchor': 'middle' }, this.gArrows).textContent = k + 1;
+    });
+    return true;
   }
 
   clearArrows(cls) { [...this.gArrows.children].forEach(c => { if (!cls || c.classList.contains(cls)) c.remove(); }); if (!cls) this._drawn = []; }

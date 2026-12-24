@@ -13,8 +13,9 @@ export function play(host, item) {
   const q = item.gen();
   if (item.kind === 'tap') return runTap(host, q);
   if (item.kind === 'tune') return runTune(host, q);
+  if (q.play) return q.play(host, q);                   // a question type of its own (drawn.js)
   const done = runChoice(host, { kicker: q.kicker || '', big: q.big, prompt: q.prompt, cond: q.cond, options: q.options, explain: q.explain });
-  if (q.fig) host.querySelector('.q').after(box(plot(q.fig.curves, q.fig.opts).svg));
+  if (q.fig) host.querySelector('.q').after(box(q.fig.pic ? q.fig.pic() : plot(q.fig.curves, q.fig.opts).svg));
   return done;
 }
 
@@ -63,7 +64,7 @@ function runTune(host, q) {
     let v = q.start, r, tries = 0;
     // current is divided by √v so the curves stay in the frame and only the shape changes
     const norm = (c, v) => ({ ...c, i: c.i.map(x => x / Math.sqrt(v)) });
-    const draw = () => { r = q.run(v); pic.replaceChildren(r.curves ? plot(r.curves, r.opts).svg : plot([norm(r.curve, v)], { ref: r.ref && norm(r.ref, v), ylab: 'i / √v', yr: [-60, 75] }).svg); read.textContent = r.read; };
+    const draw = () => { r = q.run(v); pic.replaceChildren(r.pic ? r.pic() : (r.curves ? plot(r.curves, r.opts).svg : plot([norm(r.curve, v)], { ref: r.ref && norm(r.ref, v), ylab: 'i / √v', yr: [-60, 75] }).svg)); read.textContent = r.read; };
     const sl = slider(q.label || t('labRate'), q.lo, q.hi, v, q.fmt || speed, x => { v = x; draw(); }, q.lin && q.step);
     const go = button(t('check'), 'btn primary', () => {
       if (!r.ok) { tries++; fb.replaceChildren(el('p', 'bad', tries === 1 ? t('tuneAgain') : `${t('tuneNot')} ${q.explain}`)); return; }
@@ -78,7 +79,7 @@ function runTune(host, q) {
 export function lesson(host, c) {
   return new Promise(resolve => {
     const L = c.lesson(), go = button(t('tryIt'), 'btn primary', resolve);
-    host.replaceChildren(el('p', 'meta', el('span', 'tag', t('tier.' + c.level))), el('h2', null, c.name), ...(L.prog ? [box(program(L.prog))] : []), box(plot(L.curves, L.opts).svg), ...(L.legend ? [el('p', 'meta center', L.legend)] : []), ...L.text.map(x => el('p', null, x)), el('div', 'row dock', go));
+    host.replaceChildren(el('p', 'meta', el('span', 'tag', t('tier.' + c.level))), el('h2', null, c.name), ...(L.prog ? [box(program(L.prog))] : []), box(L.pic ? L.pic() : plot(L.curves, L.opts).svg), ...(L.legend ? [el('p', 'meta center', L.legend)] : []), ...L.text.map(x => el('p', null, x)), el('div', 'row dock', go));
     go.focus({ preventScroll: true });
   });
 }

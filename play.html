@@ -7,12 +7,13 @@
   <meta name="theme-color" content="#1f6f5c">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-  <script>/* organic practice needs the mechanisms: start fetching them with the code */ if (!/[?&]go=(?!organic)/.test(location.search)) { const l = document.createElement('link'); l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = 'anonymous'; l.href = 'data/mechanisms.json'; document.head.append(l); }</script>
+  <script>/* organic practice: start fetching its data with the code */ if (!/[?&]go=(?!organic)/.test(location.search)) { const m = /[?&]m=(\w+)/.exec(location.search); for (const f of ['index', 'reagents', 'curriculum', 'pka', ...(m ? ['mech/' + m[1]] : [])]) { const l = document.createElement('link'); l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = 'anonymous'; l.href = `data/${f}.json`; document.head.append(l); } }</script>
   <link rel="stylesheet" href="css/style.css">
   <!-- preload: written by tools/preload.mjs -->
   <link rel="modulepreload" href="js/chem/arrows.js">
   <link rel="modulepreload" href="js/chem/scene.js">
   <link rel="modulepreload" href="js/chem/view3d.js">
+  <link rel="modulepreload" href="js/chem/words.js">
   <link rel="modulepreload" href="js/core/data.js">
   <link rel="modulepreload" href="js/core/dom.js">
   <link rel="modulepreload" href="js/core/elo.js">
@@ -21,6 +22,7 @@
   <link rel="modulepreload" href="js/core/srs.js">
   <link rel="modulepreload" href="js/core/stages.js">
   <link rel="modulepreload" href="js/core/storage.js">
+  <link rel="modulepreload" href="js/games/arrowlist.js">
   <link rel="modulepreload" href="js/games/choice.js">
   <link rel="modulepreload" href="js/games/confirm.js">
   <link rel="modulepreload" href="js/games/draw.js">

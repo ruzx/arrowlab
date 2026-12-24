@@ -8,7 +8,8 @@ export const key = (a, b) => (a < b ? [a, b] : [b, a]);
 const sameEnd = (p, q) => p.length === q.length && p.every((v, i) => v === q[i]);
 export const same = (x, y) => sameEnd(x.s, y.s) && sameEnd(x.d, y.d) && (x.h || 0) === (y.h || 0);   // h: 1 = fishhook (one electron)
 
-export const VAL = { H: 1, B: 3, C: 4, N: 5, O: 6, F: 7, Si: 4, P: 5, S: 6, Cl: 7, Br: 7, I: 7, Li: 1, Na: 1, K: 1, Mg: 2, Al: 3, Zn: 2, Fe: 3, Cu: 1, Sn: 4 };
+export const VAL = { H: 1, B: 3, C: 4, N: 5, O: 6, F: 7, Si: 4, P: 5, S: 6, Cl: 7, Br: 7, I: 7, Li: 1, Na: 1, K: 1, Mg: 2, Al: 3, Zn: 2, Fe: 3, Cu: 1, Sn: 4, Pd: 10, Sm: 3, Ti: 4, Ru: 2, Os: 8, Mn: 5, Cr: 6 };
+const ONE_ELECTRON = new Set(['Li', 'Na', 'K']);   // metals that give one electron away without making a bond
 const OCTET = { H: 2, B: 8, C: 8, N: 8, O: 8, F: 8 };
 
 export function index(scene) {
@@ -23,6 +24,11 @@ export function fromTaps(start, end, scene, half = false) {
   const r = taps(start, end, scene);
   if (r.cands && (half || scene.atoms.some(a => a.rad)))   // radical chemistry: every tap may mean a full arrow or a fishhook
     r.cands = r.cands.flatMap(c => [c, { ...c, h: 1 }]);
+  const giver = r.cands && start.t !== 'bond' && scene.atoms.find(a => a.i === start.a);
+  const next = giver && end.t === 'atom' && scene.bonds.some(b => (b.a === giver.i && b.b === end.a) || (b.b === giver.i && b.a === end.a));
+  // a metal may simply hand over its electron; in a radical step, an anion may give one to the atom next to it (Stevens)
+  if (giver && end.t === 'atom' && ((giver.rad && ONE_ELECTRON.has(giver.el)) || (half && next)))
+    r.cands.push({ s: ['lp', start.a], d: ['lp', end.a], h: 1 });
   return r;
 }
 function taps(start, end, scene) {
@@ -157,4 +163,18 @@ export function diagnose(step, placed, cands, start, scene) {
 export function newCharges(before, after) {
   const b = new Map(before.atoms.map(a => [a.i, a.c || 0]));
   return after.atoms.filter(a => b.has(a.i) && (a.c || 0) !== 0 && (a.c || 0) !== b.get(a.i)).map(a => ({ i: a.i, c: a.c }));
+}
+
+/** The order in which the electrons flow through the arrows of one step: a list of positions in `arrows`, or null when
+ *  there is no single chain (separate movements, single electrons, one arrow). A pair that arrives at an atom pushes
+ *  out the pair of one of that atom's bonds. A ring of arrows has no start, so it begins with the first arrow written. */
+export function flow(arrows) {
+  const n = arrows.length; if (n < 2 || arrows.some(a => a.h)) return null;
+  const at = ({ s, d }) => (d[0] === 'lp' ? null : d.slice(1).find(x => !s.slice(1).includes(x)) ?? null);      // the atom the pair goes to
+  const next = arrows.map((a, i) => { const x = at(a); return x == null ? [] : arrows.flatMap((b, j) => (j !== i && b.s[0] === 'b' && b.s.slice(1).includes(x) ? [j] : [])); });
+  if (next.some(l => l.length > 1)) return null;
+  const heads = arrows.map((_, j) => j).filter(j => !next.some(l => l[0] === j)); if (heads.length > 1) return null;
+  const h = arrows[heads[0]]; if (h?.s[0] === 'lp' && arrows.some(a => at(a) === h.s[1])) return null;             // this atom gives and takes at once (bromonium): no clear start
+  const out = []; for (let k = heads[0] ?? 0; k != null && !out.includes(k); k = next[k][0]) out.push(k);
+  return out.length === n ? out : null;
 }

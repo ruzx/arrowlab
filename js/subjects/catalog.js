@@ -1,5 +1,45 @@
 // Written by tools/subjects.mjs. Do not edit by hand.
 export const CATALOG = {
+ "ste": {
+  "name": "Shape and reactivity",
+  "concepts": [
+   {
+    "id": "newman",
+    "name": "Reading a Newman projection",
+    "level": "e"
+   },
+   {
+    "id": "anti",
+    "name": "Turn it until it can react",
+    "level": "b"
+   },
+   {
+    "id": "alkene",
+    "name": "Which alkene forms?",
+    "level": "r"
+   },
+   {
+    "id": "syn",
+    "name": "Syn elimination",
+    "level": "r"
+   },
+   {
+    "id": "ring",
+    "name": "E2 in a six-membered ring",
+    "level": "r"
+   },
+   {
+    "id": "peterson",
+    "name": "Four routes: the Peterson reaction",
+    "level": "x"
+   },
+   {
+    "id": "chair",
+    "name": "Chair transition states",
+    "level": "x"
+   }
+  ]
+ },
  "cal": {
   "name": "Calibration and errors",
   "concepts": [
@@ -298,6 +338,311 @@ export const CATALOG = {
    {
     "id": "eis",
     "name": "Impedance and the Nyquist plot",
+    "level": "x"
+   }
+  ]
+ },
+ "kin": {
+  "name": "Reaction rates",
+  "concepts": [
+   {
+    "id": "ratelaw",
+    "name": "Rate laws",
+    "level": "e"
+   },
+   {
+    "id": "halflife",
+    "name": "Half-life",
+    "level": "e"
+   },
+   {
+    "id": "straight",
+    "name": "Which plot is straight?",
+    "level": "b"
+   },
+   {
+    "id": "arrhenius",
+    "name": "Temperature and rate",
+    "level": "b"
+   },
+   {
+    "id": "intermediate",
+    "name": "Intermediates and the slow step",
+    "level": "r"
+   },
+   {
+    "id": "enzyme",
+    "name": "Michaelis–Menten",
+    "level": "r"
+   },
+   {
+    "id": "control",
+    "name": "Kinetic or thermodynamic control",
+    "level": "r"
+   },
+   {
+    "id": "eyring",
+    "name": "Eyring equation",
+    "level": "x"
+   }
+  ]
+ },
+ "thm": {
+  "name": "Energy and equilibrium",
+  "concepts": [
+   {
+    "id": "bonds",
+    "name": "Heat from bonds",
+    "level": "e"
+   },
+   {
+    "id": "direction",
+    "name": "Which way does it go?",
+    "level": "e"
+   },
+   {
+    "id": "constant",
+    "name": "ΔG° and K",
+    "level": "b"
+   },
+   {
+    "id": "lechatelier",
+    "name": "Shifting an equilibrium",
+    "level": "b"
+   },
+   {
+    "id": "drive",
+    "name": "What drives a reaction?",
+    "level": "b"
+   },
+   {
+    "id": "vanthoff",
+    "name": "Temperature and K",
+    "level": "r"
+   },
+   {
+    "id": "quotient",
+    "name": "ΔG or ΔG°?",
+    "level": "r"
+   },
+   {
+    "id": "cell",
+    "name": "Energy and voltage",
+    "level": "r"
+   }
+  ]
+ },
+ "qua": {
+  "name": "Light and quantum ideas",
+  "concepts": [
+   {
+    "id": "photon",
+    "name": "Energy of light",
+    "level": "e"
+   },
+   {
+    "id": "box",
+    "name": "Particle in a box",
+    "level": "b"
+   },
+   {
+    "id": "nodes",
+    "name": "Waves and nodes",
+    "level": "b"
+   },
+   {
+    "id": "dye",
+    "name": "Why dyes have colour",
+    "level": "r"
+   },
+   {
+    "id": "boltzmann",
+    "name": "Who is on which level?",
+    "level": "r"
+   },
+   {
+    "id": "zeropoint",
+    "name": "Zero-point energy and isotopes",
+    "level": "x"
+   }
+  ]
+ },
+ "pmk": {
+  "name": "Making polymers",
+  "concepts": [
+   {
+    "id": "growth",
+    "name": "Step growth and chain growth",
+    "level": "e"
+   },
+   {
+    "id": "conversion",
+    "name": "Conversion and chain length",
+    "level": "e"
+   },
+   {
+    "id": "radical",
+    "name": "Radical polymerization",
+    "level": "b"
+   },
+   {
+    "id": "living",
+    "name": "Living and controlled growth",
+    "level": "b"
+   },
+   {
+    "id": "copolymer",
+    "name": "Two monomers in one chain",
+    "level": "r"
+   },
+   {
+    "id": "gelpoint",
+    "name": "Branches and gels",
+    "level": "r"
+   },
+   {
+    "id": "ceiling",
+    "name": "Ceiling temperature",
+    "level": "x"
+   }
+  ]
+ },
+ "pmp": {
+  "name": "Polymer size and properties",
+  "concepts": [
+   {
+    "id": "average",
+    "name": "Two kinds of average",
+    "level": "e"
+   },
+   {
+    "id": "dispersity",
+    "name": "Dispersity",
+    "level": "b"
+   },
+   {
+    "id": "sec",
+    "name": "Measuring size: SEC",
+    "level": "b"
+   },
+   {
+    "id": "glass",
+    "name": "Glass or rubber?",
+    "level": "b"
+   },
+   {
+    "id": "chainends",
+    "name": "Tg and chain length",
+    "level": "r"
+   },
+   {
+    "id": "mixing",
+    "name": "Tg of copolymers and blends",
+    "level": "r"
+   },
+   {
+    "id": "viscosity",
+    "name": "Viscosity and coil size",
+    "level": "x"
+   }
+  ]
+ },
+ "cpx": {
+  "name": "Metal complexes",
+  "concepts": [
+   {
+    "id": "oxstate",
+    "name": "Oxidation state and d electrons",
+    "level": "e"
+   },
+   {
+    "id": "dsplit",
+    "name": "How ligands split the d orbitals",
+    "level": "e"
+   },
+   {
+    "id": "spin",
+    "name": "High spin or low spin",
+    "level": "b"
+   },
+   {
+    "id": "ligands",
+    "name": "Weak and strong ligands",
+    "level": "b"
+   },
+   {
+    "id": "magnet",
+    "name": "Counting unpaired electrons",
+    "level": "b"
+   },
+   {
+    "id": "tetra",
+    "name": "Tetrahedral complexes",
+    "level": "r"
+   },
+   {
+    "id": "colour",
+    "name": "Colour of complexes",
+    "level": "r"
+   },
+   {
+    "id": "stability",
+    "name": "Ligand field stabilization",
+    "level": "r"
+   },
+   {
+    "id": "jahnteller",
+    "name": "Jahn–Teller distortion",
+    "level": "x"
+   },
+   {
+    "id": "inert",
+    "name": "Inert and labile complexes",
+    "level": "x"
+   }
+  ]
+ },
+ "omc": {
+  "name": "Organometallics and catalysis",
+  "concepts": [
+   {
+    "id": "hsab",
+    "name": "Hard and soft",
+    "level": "e"
+   },
+   {
+    "id": "ecount",
+    "name": "Counting electrons",
+    "level": "b"
+   },
+   {
+    "id": "eighteen",
+    "name": "The 18-electron rule",
+    "level": "b"
+   },
+   {
+    "id": "basicsteps",
+    "name": "Four basic steps",
+    "level": "b"
+   },
+   {
+    "id": "cycle",
+    "name": "Reading a catalytic cycle",
+    "level": "r"
+   },
+   {
+    "id": "backbond",
+    "name": "CO as a probe",
+    "level": "r"
+   },
+   {
+    "id": "industry",
+    "name": "Two industrial cycles",
+    "level": "r"
+   },
+   {
+    "id": "transeffect",
+    "name": "The trans effect",
     "level": "x"
    }
   ]
