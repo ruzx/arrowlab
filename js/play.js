@@ -32,7 +32,7 @@ if (q.get('m')) {
   const id = q.get('m');
   queue = [{ item: byId.get(`m:${id}:draw`), mode: 'learn' }, { item: byId.get(`m:${id}:draw`), mode: 'practice', level: Math.max(1, fade.get(id)) }];
   for (const k of ['prod', 'back', 'order', 'spot', 'same']) if (byId.get(`m:${id}:${k}`)) queue.push({ item: byId.get(`m:${id}:${k}`), mode: 'practice' });
-  for (const w of byId.values()) if (w.kind === 'whatif' && w.mech === id) queue.push({ item: w, mode: 'practice' });
+  for (const w of byId.values()) if ((w.kind === 'whatif' || w.kind === 'doubt') && w.mech === id) queue.push({ item: w, mode: 'practice' });
 } else if (q.get('r')) {
   const cat = q.get('r');
   queue = shuffle(items.filter(i => i.cat === cat && (!i.needs || srs.seen(i.needs)))).slice(0, 10).map(item => ({ item, mode: 'practice' }));

@@ -37,6 +37,7 @@ export async function play(host, entry, D, fadeLevel) {
   }
   if (it.kind === 'back') return (await import('./back.js')).runBack(host, it, D);
   if (it.kind === 'same') return (await import('./same.js')).runSame(host, it, D);
+  if (it.kind === 'doubt') return (await import('./doubt.js')).runDoubt(host, it);
   const R = D.reagents;
   if (it.kind === 'whatif') {
     const w = it.w, opts = w.options.map((o, k) => ({ text: o, ok: k === w.answer }));

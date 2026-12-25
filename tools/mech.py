@@ -29,7 +29,7 @@ except ImportError:
 
 rdDepictor.SetPreferCoordGen(True)
 
-VAL = dict(H=1, B=3, C=4, N=5, O=6, F=7, Si=4, P=5, S=6, Cl=7, Br=7, I=7, Li=1, Na=1, K=1, Mg=2, Al=3, Zn=2, Fe=3, Cu=1, Pd=10, Os=8, Cr=6, Mn=5, Sn=4, Sm=3, Ti=4, Ru=2, Se=6)
+VAL = dict(H=1, B=3, C=4, N=5, O=6, F=7, Si=4, P=5, S=6, Cl=7, Br=7, I=7, Li=1, Na=1, K=1, Mg=2, Al=3, Zn=2, Fe=3, Cu=1, Pd=10, Os=8, Cr=6, Mn=5, Sn=4, Sm=3, Ti=4, Ru=8, Rh=9, Ir=9, Se=6)
 OCTET = {"H": 2, "B": 8, "C": 8, "N": 8, "O": 8, "F": 8}
 SCALE = 1.0
 
@@ -83,7 +83,7 @@ def graph(m, where, groups):
         if v is None:
             raise Problem(f"{where}: element {a['el']} is not in the valence table in tools/mech.py")
         n = v - a["c"] - sum(o for (p, q), o in bonds.items() if k in (p, q)) - a["h"]
-        if a["el"] in ("Fe", "Cu", "Ru"):                    # metals: no lone pairs (Pd counts its ten d electrons)
+        if a["el"] in ("Fe", "Cu"):                          # metals: no lone pairs (Pd counts its ten d electrons, Ru its eight, Rh and Ir their nine)
             n = 0
         rad = m.GetAtomWithIdx(a["idx"]).GetNumRadicalElectrons() % 2 or a["el"] in ("Sm", "Mn")     # Sm(II) always has one to give; an unpaired electron: write [CH3] or [Br]
         if n < 0 or (n % 2 and not rad):
@@ -635,9 +635,25 @@ def small(smiles, where, groups=None):
     return scene(m, atoms, bonds, xy, groups or {}, show_lp=False)
 
 
+# ---------------------------------------------------------------- pattern names
+# The home page files each mechanism under a pattern of src/curriculum.json. A name that is not there hides the mechanism,
+# so close relatives are translated here and any other unknown name stops the build.
+ALIAS = dict(sn2="nu_e", nu_other="nu_e", lewis_acid="nu_e", pi_attack="pi_e", eas="pi_e", deprot="proton", ionise="lg", e1="lg", e2="elim",
+             michael="conj", ene="peri", sigmatropic="peri", cycloaddition="peri", beta_hydride="metal", set="radical",
+             radical_abstract="radical", radical_sub="radical", homolysis="radical", hat="radical")
+def fix_patterns(m):
+    known = {p["id"] for p in json.load(open(os.path.join(ROOT, "src", "curriculum.json"), encoding="utf-8"))["patterns"]}
+    m["patterns"] = list(dict.fromkeys(ALIAS.get(p, p) for p in m["patterns"]))
+    for st in m["steps"]:
+        if st.get("pattern"): st["pattern"] = ALIAS.get(st["pattern"], st["pattern"])
+    bad = {p for p in m["patterns"] + [st["pattern"] for st in m["steps"] if st.get("pattern")] if p not in known}
+    if bad: raise Problem(f"{m['id']}: unknown pattern {sorted(bad)}")
+    return m
+
+
 # ---------------------------------------------------------------- one mechanism
 def build_one(path):
-    src = json.load(open(path, encoding="utf-8"))
+    src = fix_patterns(json.load(open(path, encoding="utf-8")))
     mid = src["id"]
     groups = {str(k): v for k, v in (src.get("groups") or {}).items()}
     mols, G = [], []
@@ -820,6 +836,19 @@ def build_reagents():
         if "n:" + nm["id"] in ids: bad.append(f"name reaction id {nm['id']} used twice")
         ids.add("n:" + nm["id"])
     pics = {}
+    D, dsrc = {}, os.path.join(ROOT, "src", "doubts")           # "It looks right, but…": src/doubts/*.json -> data/doubts.json
+    for f in sorted(os.listdir(dsrc)) if os.path.isdir(dsrc) else []:
+        if not f.endswith(".json"): continue
+        s = json.load(open(os.path.join(dsrc, f), encoding="utf-8")); d = s["doubt"]
+        try: m = build_one(os.path.join(dsrc, f))[0]             # the arrows are checked as in a real mechanism
+        except Problem as e: bad.append(str(e)); continue
+        n = len(m["steps"])
+        if not 0 <= d["answer"] < n: bad.append(f"doubt {s['id']}: answer is not one of its steps")
+        if sorted(d["say"]) != [str(i) for i in range(n) if i != d["answer"]]: bad.append(f"doubt {s['id']}: \"say\" needs one text for every other step")
+        if s["mech"] not in mech_ids: bad.append(f"doubt {s['id']}: no mechanism {s['mech']}")
+        D[s["id"]] = dict(title=m["title"], conditions=m.get("conditions", ""), states=m["states"], lpKeep=m["lpKeep"],
+                          steps=[dict(title=x["title"], arrows=x["arrows"]) for x in m["steps"]], **d)
+        R.setdefault("doubts", []).append(dict(id=s["id"], mech=s["mech"], level=s["level"], stage=s["stage"], n=n))
     for r in R["reagents"]:                               # "smiles": the reagent's structure, drawn in the reagent games
         if r.get("smiles"):
             try:
@@ -836,6 +865,7 @@ def build_reagents():
     if bad:
         sys.exit("reagents.json:\n  " + "\n  ".join(bad))
     json.dump(R, open(os.path.join(OUT, "reagents.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    json.dump(D, open(os.path.join(OUT, "doubts.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))   # loaded only when such a question is shown
     json.dump(pics, open(os.path.join(OUT, "reagent-pics.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))   # loaded only when a reagent question needs it
     print(f"wrote data/reagents.json ({len(R['reagents'])} reagents, {len(R.get('questions', []))} extra questions, {len(R.get('names', []))} name reactions, {len(pics)} structures)")
 

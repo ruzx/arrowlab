@@ -239,7 +239,7 @@ export class Scene {
     if (showC && !supCharge && !chargeLast) { [cAng] = this.freeAngles(a, 1, taken, -Math.PI / 4); taken.push(cAng); }
     const lps = [];
     let lpAngs = [];
-    const lpN = a.el === 'Pd' ? (a.lp === 5 ? 1 : 0) : a.lp;   // Pd(0): one of its five d pairs is drawn, Pd(II): none
+    const lpN = a.el === 'Pd' ? (a.lp === 5 ? 1 : 0) : ['Ru', 'Rh', 'Ir'].includes(a.el) ? (a.lp === 4 ? 1 : 0) : a.lp;   // Pd(0), Ru(0), Rh(I), Ir(I): one of the d pairs is drawn; after an oxidative addition: none
     if (this.opts.showLp && lpN && (!this.opts.lpKeep || this.opts.lpKeep.includes(a.i))) {
       const angs = a._lab ? this.lpSlots(a, lpN, cAng == null ? hTaken : [...hTaken, cAng], supCharge)
                           : this.freeAngles(a, lpN, taken, -Math.PI / 2, true);

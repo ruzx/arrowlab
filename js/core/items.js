@@ -10,6 +10,7 @@
 //   m:<id>:back   work backwards: the product and the conditions are shown, which starting material was it?
 //   m:<id>:same   one step is shown: which step of another mechanism moves its electrons in the same way? (data/moves.json)
 //   w:<id>        what if? one condition is changed and the outcome is predicted
+//   x:<id>        it looks right, but...: a tidy mechanism and one experiment; which step dies? (src/doubts, data/doubts.json)
 //   n:<id>:fn     name reaction -> what it does   n:<id>:pick  what it does -> name reaction
 //   k:<id>:val    roughly what is the pKa of ...   k:<id>:base  can this base deprotonate that acid?
 import { stageOf } from './stages.js';
@@ -38,6 +39,8 @@ export function buildItems(D) {
     needsAll: R.reagents.filter(r => r.cat === q.cat && (r.level || 1) <= (q.level || 2)).map(r => `r:${r.id}:fn`) }));   // after its reagents were met
   (R.whatif || []).forEach((w, k) => items.push({ id: `w:${w.id}`, kind: 'whatif', w, stage: stageOf(w), cat: w.cat, patterns: ['reagent:' + w.cat], order: 700 + k, secs: 30, b0: B0(w.level || 2) + 0.4,
     ...(w.mech ? { mech: w.mech, needs: `m:${w.mech}:draw` } : {}) }));
+  (R.doubts || []).forEach((d, k) => items.push({ id: `x:${d.id}`, kind: 'doubt', doubt: d.id, mech: d.mech, stage: stageOf(d), cat: 'doubt', patterns: ['doubt'], order: 800 + k, secs: 30 + 8 * d.n,
+    b0: B0(d.level || 2) + 0.4, needs: `m:${d.mech}:draw` }));
   (R.names || []).forEach((n, k) => {
     const base = { name: n.id, stage: stageOf(n), cat: 'names', patterns: ['names'], order: 300 + (n.level || 1) * 100 + k, b0: B0(n.level || 1) };
     items.push({ ...base, id: `n:${n.id}:fn`, kind: 'nameFn', secs: 18 });

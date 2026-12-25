@@ -36,6 +36,7 @@ export default {
   orderQ: 'Sätt strukturerna i ordning', orderHelp: 'Tryck på dem i den ordning de kommer i mekanismen. Tryck igen för att ta tillbaka en.', orderReset: 'Börja om',
   orderRight: 'Rätt ordning.', orderWrong: 'Så här är rätt ordning:',
   sameQ: 'Samma rörelse?', sameHelp: 'Vilket steg nedan flyttar sina elektroner på samma sätt?', sameHere: 'Det här steget', sameBoth: 'Båda stegen: {name}.', sameSub: 'Se ett steg och hitta samma elektronrörelse i en annan reaktion.',
+  doubtQ: 'Det ser rätt ut, men…', doubtHelp: 'Alla pilar nedan går ihop. Ett experiment stämmer inte. Vilket steg kan inte vara sant?', doubtExp: 'Experimentet:', doubtRight: 'Steg {k} faller.', doubtWrong: 'Det är steg {k} som faller.', doubtSub: 'En prydlig mekanism, ett experiment: vilket steg faller?',
   spotQ: 'Hitta felet', spotHelp: 'Ett steg i det här lösta exemplet har en felaktig pil. Vilket steg?', spotRight: 'Hittat.', spotWrong: 'Felet finns i steg {k}.',
   namesGroup: 'Namnreaktioner', pkaGroup: 'pKa',
   reagentSee: 'Känn igen det på strukturen', reagentSeeQ: 'Vilket reagens är det här?', thatIs: 'Det är {x}.',
@@ -116,7 +117,7 @@ export default {
   about: 'Övningen blandar mekanismer, reagens och förutsägelser. Det du tycker är svårt kommer tillbaka tidigare, det du kan kommer senare. Framstegen sparas i den här webbläsaren. Kemitexterna är än så länge på engelska.',
   // reagenskategorier (src/reagents.json "categories")
   cats: { reduce: 'Reduktion', oxidise: 'Oxidation', carbon: 'C–C-bindningar', base: 'Baser', oh_lg: 'OH → lämnande grupp', olefin: 'Bilda C=C',
-    alkene: 'Alkener och alkyner', couple: 'Amid- och esterkoppling', protect: 'Skyddsgrupper', arom: 'Aromatisk substitution', halogen: 'Halogener och halider', acid: 'Syror och Lewissyror', evidence: 'Experiment: hastigheter och isotoper', faster: 'Vilken går snabbast?', workup: 'Vart tog allt vägen?', lab: 'Vad gick fel?' },
+    alkene: 'Alkener och alkyner', couple: 'Amid- och esterkoppling', protect: 'Skyddsgrupper', arom: 'Aromatisk substitution', halogen: 'Halogener och halider', acid: 'Syror och Lewissyror', evidence: 'Experiment: hastigheter och isotoper', faster: 'Vilken går snabbast?', workup: 'Vart tog allt vägen?', lab: 'Vad gick fel?', books: 'Var är de två elektronerna?', account: 'Vad ska det vara bra för?' },
   // mönster på kartan (src/curriculum.json "patterns")
   stage: {
     m1: { name: 'Substitution och eliminering', text: 'SN1, SN2, E1 och E2, baser och lämnande grupper.' },

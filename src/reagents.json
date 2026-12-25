@@ -15,7 +15,9 @@
   "evidence": "Experiments: rates and isotopes",
   "faster": "Which is faster?",
   "workup": "Where did everything go?",
-  "lab": "What went wrong?"
+  "lab": "What went wrong?",
+  "books": "Where are the two electrons?",
+  "account": "What is it there for?"
  },
  "reagents": [
   {
@@ -470,6 +472,16 @@
    "level": 2,
    "does": "Couples an aryl or vinyl halide with a boronic acid (new C–C bond)",
    "note": "Oxidative addition, transmetalation (needs the base), reductive elimination."
+  },
+  {
+   "id": "b2pin2",
+   "stage": "m2",
+   "mech": "miyaura_borylation",
+   "name": "B₂pin₂, Pd(dppf)Cl₂, KOAc",
+   "cat": "carbon",
+   "level": 2,
+   "does": "Turns an aryl halide into an aryl boronate (Ar–Br → Ar–Bpin)",
+   "note": "The way into a Suzuki coupling without BuLi. The weak base stops the product from coupling on."
   },
   {
    "id": "msci",
@@ -1552,6 +1564,38 @@
    "source": "Nakamura, Hirao & Ohwada, J. Org. Chem. 2004, 69, 4309"
   },
   {
+   "id": "fast_axial",
+   "stage": "rec",
+   "level": 3,
+   "cat": "faster",
+   "q": "SN2 with PhS⁻ on 4-tert-butylcyclohexyl tosylate: OTs axial (cis) or equatorial (trans)?",
+   "options": [
+    "Axial: the nucleophile comes in along the side of the ring, and a crowded group leaves",
+    "Equatorial: the leaving group sticks out and is easy to reach",
+    "Equatorial: the tert-butyl group pushes it off",
+    "Both the same: the ring flips and mixes the two"
+   ],
+   "answer": 0,
+   "explain": "The axial tosylate is substituted about 19 times faster. It starts out more crowded, so it needs less extra energy. On the equatorial one, PhS⁻ must come in along the axis, next to the ring's axial hydrogens. The tert-butyl group stops the ring flip, so the two can be compared. About half of the axial tosylate gives the alkene by E2 instead.",
+   "source": "Eliel & Ro, J. Am. Chem. Soc. 1957, 79, 5995"
+  },
+  {
+   "id": "fast_bridgehead",
+   "stage": "rec",
+   "level": 2,
+   "cat": "faster",
+   "q": "Hot AgNO₃ in ethanol: tert-butyl chloride or 1-chlorobicyclo[2.2.1]heptane (Cl on the bridgehead)?",
+   "options": [
+    "tert-Butyl chloride: its cation can become flat",
+    "The bicyclic chloride: ring strain pushes Cl⁻ out",
+    "The bicyclic chloride: three rings hold the cation",
+    "Both the same: both chlorides are tertiary"
+   ],
+   "answer": 0,
+   "explain": "The bicyclic chloride comes back unchanged. A cation wants three bonds in one plane, and the small cage does not allow it. SN2 fails too, because the cage covers the back of the carbon.",
+   "source": "The classic study, on a close relative: Bartlett & Knox, J. Am. Chem. Soc. 1939, 61, 3184"
+  },
+  {
    "id": "gone_wittig",
    "stage": "rec",
    "level": 2,
@@ -1790,6 +1834,241 @@
    ],
    "answer": 0,
    "explain": "Hydrogenolysis of a benzylic C–O bond is easy on palladium: it is how Cbz and benzyl ethers come off. Platinum oxide, or a poisoned catalyst, keeps the alcohol."
+  },
+  {
+   "id": "e2_xm",
+   "stage": "m2",
+   "level": 2,
+   "cat": "books",
+   "q": "Ar–Br + Ar′–B(OH)₂ → Ar–Ar′. Count the electrons. What else must go in or come out?",
+   "hint": "Give each bond pair to the partner that wants it more. Ar–X is then Ar⁺ and X⁻; Ar–M is Ar⁻ and M⁺. The new bond Ar–Ar needs one pair.",
+   "options": [
+    "Nothing: Ar′ brings the pair and Ar has room for it",
+    "Two electrons must go in: add a reductant",
+    "Two electrons must come out: add an oxidant"
+   ],
+   "answer": 0,
+   "explain": "Ar⁺ and Ar′⁻ fit together: one pair, one bond. Palladium lends a pair and gets it back, so a trace of it is enough. The base is needed for speed, not for the count."
+  },
+  {
+   "id": "e2_xx",
+   "stage": "m2",
+   "level": 2,
+   "cat": "books",
+   "q": "Ar–Br + Br–Ar → Ar–Ar. What is missing?",
+   "hint": "Give each bond pair to the partner that wants it more. Ar–X is then Ar⁺ and X⁻; Ar–M is Ar⁻ and M⁺. The new bond Ar–Ar needs one pair.",
+   "options": [
+    "Two electrons: something like Zn must give them",
+    "Nothing: two bromides cancel each other",
+    "An oxidant, to take two electrons away"
+   ],
+   "answer": 0,
+   "explain": "Ar⁺ and Ar⁺ have room for a pair, but neither brings one. A metal such as zinc or copper gives it and becomes the bromide salt. The Ullmann coupling uses copper for this."
+  },
+  {
+   "id": "e2_mm",
+   "stage": "m2",
+   "level": 2,
+   "cat": "books",
+   "q": "Ar–B(OH)₂ + (HO)₂B–Ar → Ar–Ar. What is missing?",
+   "hint": "Give each bond pair to the partner that wants it more. Ar–X is then Ar⁺ and X⁻; Ar–M is Ar⁻ and M⁺. The new bond Ar–Ar needs one pair.",
+   "options": [
+    "Something that takes two electrons away, such as O₂",
+    "Something that gives two electrons, such as Zn",
+    "Nothing: two equal partners always balance"
+   ],
+   "answer": 0,
+   "explain": "Ar⁻ and Ar⁻ bring two pairs, and the bond needs one. The spare pair stays on palladium until an oxidant takes it. That is why air in a Suzuki flask gives some Ar′–Ar′."
+  },
+  {
+   "id": "e2_precat",
+   "stage": "m2",
+   "level": 3,
+   "cat": "books",
+   "q": "A Suzuki coupling starts from Pd(OAc)₂, but the cycle needs Pd(0). A little of the boronic acid is lost as Ar′–Ar′ at the start. Why?",
+   "options": [
+    "Two Ar′⁻ bring two pairs: one makes the bond, the other turns Pd(II) into Pd(0)",
+    "The boronic acid is an oxidant and makes Pd(IV)",
+    "Acetate takes one aryl group away"
+   ],
+   "answer": 0,
+   "explain": "The catalyst pays for its own start: two aryl groups go on to Pd(II) and leave together. The phosphine can do the same job and becomes the phosphine oxide.",
+   "source": "Fantoni et al., Org. Chem. Front. 2025, 12, 1982"
+  },
+  {
+   "id": "e2_oa",
+   "stage": "m2",
+   "level": 2,
+   "cat": "books",
+   "q": "Pd(0) goes into an Ar–Br bond. Where does the pair of the old C–Br bond go in the books?",
+   "options": [
+    "To bromide, and palladium pays a pair of its own for the bond to Ar",
+    "To palladium, which is now Pd(−II)",
+    "It is lost: the step needs a reductant"
+   ],
+   "answer": 0,
+   "explain": "Before: Pd(0), Ar⁺, Br⁻. After: Pd(II), Ar⁻, Br⁻. The pair that changed owner came from palladium, and it now sits on carbon. That is why this step is called an oxidative addition."
+  },
+  {
+   "id": "e2_ch",
+   "stage": "m2",
+   "level": 3,
+   "cat": "books",
+   "q": "Ar–H + H–Ar → Ar–Ar + 2 H⁺. No halide and no metal are used up. What must the recipe contain?",
+   "options": [
+    "An oxidant: two electrons are left over",
+    "A reductant: two electrons are missing",
+    "Only a base: it takes both protons"
+   ],
+   "answer": 0,
+   "explain": "Each C–H pair stays with carbon when H⁺ leaves, so there are two pairs for one bond. The base takes the protons, but the spare pair needs an oxidant such as Cu(II) or O₂."
+  },
+  {
+   "id": "e2_wacker",
+   "stage": "m2",
+   "level": 2,
+   "cat": "books",
+   "q": "CH₂=CH₂ + H₂O → CH₃CHO, with Pd(II). Why is one PdCl₂ used up for each ethene if no CuCl₂ or O₂ is there?",
+   "options": [
+    "The product has two electrons less than ethene + water, and Pd(II) has taken them",
+    "Palladium ends up in the product",
+    "Water reduces Pd(II) before the alkene can react"
+   ],
+   "answer": 0,
+   "explain": "Ethene + water has the formula C₂H₆O, and acetaldehyde is C₂H₄O: two H⁺ and two electrons are gone. Pd(II) becomes Pd(0). Copper takes the pair from palladium, and oxygen takes it from copper."
+  },
+  {
+   "id": "e2_boryl",
+   "stage": "m2",
+   "level": 3,
+   "cat": "books",
+   "q": "Ar–Br + pinB–Bpin → Ar–Bpin. Does this need an oxidant or a reductant?",
+   "options": [
+    "Neither: the B–B bond brings the pair, one boron keeps it, and the other leaves with acetate",
+    "A reductant: aryl bromides always need one",
+    "An oxidant: boron must reach a higher state"
+   ],
+   "answer": 0,
+   "explain": "Break B–B unevenly: Bpin⁻ and Bpin⁺. Bpin⁻ meets Ar⁺, and Bpin⁺ goes with acetate. So the books already balance, as in a Suzuki coupling."
+  },
+  {
+   "id": "ac_pph3",
+   "stage": "m2",
+   "level": 2,
+   "cat": "account",
+   "q": "A coupling starts from Pd(OAc)₂ and PPh₃. The cycle needs Pd(0). Which reagent gives palladium its two electrons?",
+   "options": [
+    "PPh₃: it becomes Ph₃P=O",
+    "Acetate: it becomes CO₂",
+    "The aryl halide: it becomes Ar–Ar"
+   ],
+   "answer": 0,
+   "explain": "One phosphine goes from P(III) to P(V) and takes an oxygen. So use a little more phosphine than palladium needs as a ligand.",
+   "source": "Amatore & Jutand, Acc. Chem. Res. 2000, 33, 314"
+  },
+  {
+   "id": "ac_et3n",
+   "stage": "m2",
+   "level": 3,
+   "cat": "account",
+   "q": "A recipe has Pd(OAc)₂, PPh₃ and Et₃N. Schemes often let Et₃N turn Pd(II) into Pd(0). With PPh₃ in the flask, which reagent really does it?",
+   "options": [
+    "PPh₃, and fast; Et₃N is there to take up the acid",
+    "Et₃N: palladium takes a hydride from it at once",
+    "Neither: the aryl halide does it"
+   ],
+   "answer": 0,
+   "explain": "An amine can hand palladium a hydride, but slowly, so this matters only when nothing better is there. In a 2025 test of Pd(II)–phosphine complexes, Et₃N alone gave no Pd(0), even at 80 °C. Its real job is to take up HX.",
+   "source": "Knowles & Whiting, Org. Biomol. Chem. 2007, 5, 31; Fantoni et al., Org. Chem. Front. 2025, 12, 1982"
+  },
+  {
+   "id": "ac_alkyne",
+   "stage": "m2",
+   "level": 2,
+   "cat": "account",
+   "q": "A Sonogashira coupling starts from PdCl₂(PPh₃)₂. A few per cent of the alkyne is lost as the diyne R–C≡C–C≡C–R, even without air. Why?",
+   "options": [
+    "Two alkynyl groups go on to Pd(II) and leave together: that makes Pd(0)",
+    "CuI is a strong oxidant",
+    "The aryl iodide takes hydrogen from the alkyne"
+   ],
+   "answer": 0,
+   "explain": "Two carbon groups, each with its pair: one pair makes the C–C bond, and the other stays on palladium. With air the diyne keeps forming, because O₂ makes new Pd(II) or Cu(II).",
+   "source": "Fantoni et al., Org. Chem. Front. 2025, 12, 1982 (phenylacetylene does this at 60 °C)"
+  },
+  {
+   "id": "ac_krische",
+   "stage": "m3",
+   "level": 3,
+   "cat": "account",
+   "q": "Ph–CHO + CH₂=CH–CH₂–OAc → Ph–CH(OH)–CH₂–CH=CH₂ + AcOH. The two sides do not balance. A little isopropanol, heat and an iridium catalyst solve it. What does isopropanol do?",
+   "options": [
+    "It gives two H and leaves as acetone",
+    "It protonates the aldehyde",
+    "It is only the solvent"
+   ],
+   "answer": 0,
+   "explain": "The left side is two hydrogens short. An alcohol can give them: isopropanol becomes acetone. If you start from benzyl alcohol instead of benzaldehyde, the two H are already there and no isopropanol is needed.",
+   "source": "Kim, Ngai & Krische, J. Am. Chem. Soc. 2008, 130, 6340"
+  },
+  {
+   "id": "ac_sono_base",
+   "stage": "m2",
+   "level": 2,
+   "cat": "account",
+   "q": "ArI + H–C≡C–R → Ar–C≡C–R. Palladium and copper are catalysts. Why is at least one equivalent of amine needed?",
+   "options": [
+    "Each coupling makes one HI, and the amine takes it",
+    "The amine ends up in the product",
+    "The amine keeps the alkyne from polymerising"
+   ],
+   "answer": 0,
+   "explain": "Count the atoms: H and I are left over. The base is used up one for one, while the metals come back.",
+   "source": "Wikipedia, Sonogashira coupling"
+  },
+  {
+   "id": "ac_alcl3",
+   "stage": "m2",
+   "level": 2,
+   "cat": "account",
+   "q": "Friedel–Crafts alkylation needs a trace of AlCl₃. Acylation needs more than one equivalent. Why?",
+   "options": [
+    "The product ketone holds on to AlCl₃",
+    "The acyl chloride uses up two AlCl₃ to ionise",
+    "Acylation makes water, which destroys AlCl₃"
+   ],
+   "answer": 0,
+   "explain": "The C=O of the product is a good Lewis base and binds AlCl₃ until water is added at the end. An alkylbenzene has nothing to bind it with, so AlCl₃ is free to go again.",
+   "source": "Wikipedia, Friedel–Crafts reaction"
+  },
+  {
+   "id": "ac_lah",
+   "stage": "m2",
+   "level": 2,
+   "cat": "account",
+   "q": "An ester is reduced to a primary alcohol with LiAlH₄. How many LiAlH₄ does one ester need at least?",
+   "options": [
+    "One half: each LiAlH₄ carries four hydrides and the ester takes two",
+    "Two: one for each hydride",
+    "Four: one for each hydrogen in the product"
+   ],
+   "answer": 0,
+   "explain": "The first hydride replaces OR, and the second adds to the aldehyde. In practice you use more, because water in the solvent also eats hydride."
+  },
+  {
+   "id": "ac_ester_rmgx",
+   "stage": "m2",
+   "level": 2,
+   "cat": "account",
+   "q": "You want a ketone, so you add exactly one equivalent of CH₃MgBr to an ester. What is in the flask at the end?",
+   "options": [
+    "Tertiary alcohol and about half of the ester",
+    "The ketone, clean",
+    "Nothing but ester"
+   ],
+   "answer": 0,
+   "explain": "The ketone forms first, but it reacts faster than the ester, so it takes the next Grignard at once. Half of the ester gets both, and the other half gets none.",
+   "source": "Master Organic Chemistry, Grignard reagents and esters (note 3)"
   }
  ],
  "names": [
@@ -1952,6 +2231,62 @@
    "name": "Suzuki coupling",
    "does": "Aryl halide + boronic acid, Pd(0), base → biaryl",
    "level": 2
+  },
+  {
+   "id": "miyaura_borylation",
+   "stage": "m2",
+   "mech": "miyaura_borylation",
+   "name": "Miyaura borylation",
+   "does": "Aryl halide + B₂pin₂, Pd(0), KOAc → aryl boronate",
+   "level": 2
+  },
+  {
+   "id": "petasis",
+   "stage": "m3",
+   "mech": "petasis",
+   "name": "Petasis olefination",
+   "does": "Ester + Cp₂Ti(CH₃)₂ → enol ether (C=O becomes C=CH₂)",
+   "level": 3
+  },
+  {
+   "id": "murai",
+   "stage": "m3",
+   "mech": "murai",
+   "name": "Murai reaction",
+   "does": "Aryl ketone + alkene, Ru → alkyl group on the ortho carbon",
+   "level": 3
+  },
+  {
+   "id": "kulinkovich",
+   "stage": "m3",
+   "mech": "kulinkovich",
+   "name": "Kulinkovich reaction",
+   "does": "Ester + 2 EtMgBr, Ti(OiPr)₄ → cyclopropanol",
+   "level": 3
+  },
+  {
+   "id": "catellani",
+   "stage": "m3",
+   "mech": "catellani",
+   "name": "Catellani reaction",
+   "does": "Aryl iodide + alkyl iodide + alkene, Pd and norbornene → new groups on two neighbouring ring carbons",
+   "level": 3
+  },
+  {
+   "id": "rh_hydrogenation",
+   "stage": "m4",
+   "mech": "rh_hydrogenation",
+   "name": "Knowles hydrogenation",
+   "does": "Enamide + H₂, chiral Rh → amino acid as one enantiomer",
+   "level": 3
+  },
+  {
+   "id": "krische",
+   "stage": "m4",
+   "mech": "krische",
+   "name": "Krische allylation",
+   "does": "Aldehyde + allyl acetate + iPrOH, Ir → homoallylic alcohol + acetone",
+   "level": 3
   },
   {
    "id": "heck",
@@ -2791,7 +3126,8 @@
     "It dries the solvent"
    ],
    "answer": 0,
-   "explain": "The main job of copper is to take the loose phosphine out of solution, which is the same problem as in the ligand question. In polar amide solvents a tin-to-copper exchange can also come first, giving an organocopper that transmetallates faster."
+   "explain": "The main job of copper is to take the loose phosphine out of solution, which is the same problem as in the ligand question. It catches the PPh₃ that is already free; it does not pull PPh₃ off the Ar–Pd complex. With AsPh₃ the effect is small. In polar amide solvents a tin-to-copper exchange can also come first, giving an organocopper that transmetallates faster.",
+   "source": "Espinet & Echavarren, Angew. Chem. Int. Ed. 2004, 43, 4704"
   },
   {
    "id": "wi_suzuki_bf3k",
@@ -2888,6 +3224,56 @@
    ],
    "answer": 0,
    "explain": "In silver cyanide the metal is bound through carbon. The nitrogen lone pair is the one left over, so that is the atom that reaches the electrophile. Both ends of free cyanide are nucleophilic; it is the silver, not any hard-soft rule, that chooses."
+  },
+  {
+   "id": "wi_halide_order",
+   "mech": "finkelstein",
+   "cat": "halogen",
+   "level": 2,
+   "base": "CH₃OTs + a halide salt in methanol: iodide reacts fastest, then bromide, then chloride.",
+   "change": "You change the solvent to DMSO. What happens to the order?",
+   "options": [
+    "It turns around: Cl⁻ > Br⁻ > I⁻",
+    "It stays the same: iodide is always the best nucleophile",
+    "All three become equally slow",
+    "Only iodide still reacts"
+   ],
+   "answer": 0,
+   "explain": "Methanol holds small ions most tightly through hydrogen bonds, so Cl⁻ is held back most. DMSO makes no hydrogen bonds to anions. All three become faster, chloride gains the most, and the order then follows basicity."
+  },
+  {
+   "id": "wi_borylation_k2co3",
+   "mech": "miyaura_borylation",
+   "cat": "carbon",
+   "level": 3,
+   "base": "An aryl bromide with B₂pin₂, a palladium catalyst and KOAc gives the aryl boronate.",
+   "change": "You run out of KOAc and use K₂CO₃, a stronger base. What appears next to the boronate?",
+   "options": [
+    "The biaryl Ar–Ar: the new boronate couples with the bromide that is left",
+    "The aryl carbonate: the base takes the place of boron",
+    "The phenol: carbonate hands over an oxygen",
+    "Nothing: any potassium salt works the same way"
+   ],
+   "answer": 0,
+   "explain": "The flask holds a boronate, an aryl bromide and palladium: everything for a Suzuki coupling except the base. Carbonate is strong enough to start it, and acetate is not. The weaker base is the better one here because it stops at the right place.",
+   "source": "Miyaura & Suzuki, Chem. Rev. 1995, 95, 2457"
+  },
+  {
+   "id": "wi_rh_pressure",
+   "mech": "rh_hydrogenation",
+   "cat": "reduce",
+   "level": 3,
+   "base": "A rhodium catalyst hydrogenates an enamide with high ee. The rare one of two complexes makes the main product.",
+   "change": "You raise the pressure of H₂ to go faster. What happens to the ee?",
+   "options": [
+    "It falls: H₂ now also catches the common complex before it can turn over",
+    "It rises: the good path gets more H₂",
+    "It stays the same: both paths need one H₂",
+    "The product is over-reduced"
+   ],
+   "answer": 0,
+   "explain": "At low pressure the two complexes change into each other faster than they react, so the fast rare one makes nearly everything. At high pressure H₂ adds before they can swap, and the common complex starts to give the other enantiomer. At very high pressure the main enantiomer can even change.",
+   "source": "Halpern, Pure Appl. Chem. 1983, 55, 99"
   }
  ]
 }

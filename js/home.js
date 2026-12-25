@@ -82,6 +82,7 @@ if (box) {
 }
 const ready = items.filter(i => i.kind === 'same' && srs.seen(i.needs));
 if (ready.length > 1) { const a = el('a', 'chip', t('sameQ'), el('span', 'meta', ' ' + t('sameSub'))); a.href = 'play.html?r=same'; map.before(el('p', null, a)); }
+if (items.some(i => i.kind === 'doubt' && srs.seen(i.needs))) { const a = el('a', 'chip', t('doubtQ'), el('span', 'meta', ' ' + t('doubtSub'))); a.href = 'play.html?r=doubt'; map.before(el('p', null, a)); }
 const rbox = $('#reagents');
 for (const [cat, name] of Object.entries(D.reagents.categories)) {
   let its = items.filter(i => i.cat === cat && i.kind === 'reagentFn');

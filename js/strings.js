@@ -41,6 +41,7 @@ export const STRINGS = {
     orderQ: 'Put the structures in order', orderHelp: 'Tap them in the order they appear in the mechanism. Tap again to take one back.', orderReset: 'Start again',
     orderRight: 'Right order.', orderWrong: 'Here is the right order:',
     sameQ: 'Same move?', sameHelp: 'Which step below moves its electrons in the same way?', sameHere: 'This step', sameBoth: 'Both steps: {name}.', sameSub: 'See one step, and find the same electron movement in another reaction.',
+    doubtQ: 'It looks right, but…', doubtHelp: 'Every arrow below balances. One experiment does not agree. Which step cannot be true?', doubtExp: 'The experiment:', doubtRight: 'Step {k} dies.', doubtWrong: 'Step {k} is the one that dies.', doubtSub: 'A tidy mechanism, one experiment: which step dies?',
     spotQ: 'Spot the mistake', spotHelp: 'One step of this worked example has a wrong arrow. Which step?', spotRight: 'Found it.', spotWrong: 'The mistake is in step {k}.',
     namesGroup: 'Name reactions', pkaGroup: 'pKa',
     reagentSee: 'Know it by its structure', reagentSeeQ: 'Which reagent is this?', thatIs: 'That is {x}.',
