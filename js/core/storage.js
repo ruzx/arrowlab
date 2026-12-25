@@ -5,7 +5,7 @@ export const store = {
   set(k, v) { try { localStorage.setItem(PREFIX + k, JSON.stringify(v)); } catch { /* full or private mode */ } },
   del(k) { try { localStorage.removeItem(PREFIX + k); } catch { /* ignore */ } },
 };
-const DEFAULTS = { minutes: 15, start: 'first', theme: 'auto', newPerSession: 2, autoNext: true, askSure: true };
+const DEFAULTS = { minutes: 15, start: 'first', theme: 'auto', newPerSession: 2, autoNext: true, askSure: true, sounds: true };
 export const getSettings = () => ({ ...DEFAULTS, ...store.get('settings', {}) });
 export const saveSettings = s => store.set('settings', s);
 export function exportAll() {

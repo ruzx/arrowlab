@@ -6,6 +6,8 @@ import { el, button, shuffle, wait, reveal } from '../core/dom.js';
 import { t } from '../strings.js';
 import { arrowList } from './arrowlist.js';
 import { view3d } from '../chem/view3d.js';
+import { broken, inverts } from '../chem/react.js';
+import { hasEffects, soundOn, setSound, landed, broke, flipped } from '../core/sound.js';
 
 export function runDraw(host, mech, { level = 0, note = '' } = {}) {
   return new Promise(async resolve => {
@@ -17,6 +19,10 @@ export function runDraw(host, mech, { level = 0, note = '' } = {}) {
     const title = el('h2', null, mech.title);
     const meta = el('p', 'meta');
     head.append(title, meta);
+    const fx = hasEffects(mech.id);         // sounds and glowing bonds: a first try in a few lessons
+    if (fx) head.append(soundButton());
+    const lands = (sc, a, k) => { if (fx) { sc.glow(a); landed(k); } };
+    const ends = (sc, step, state) => { const lost = fx ? broken(state, step.arrows) : []; if (lost.length) { sc.leave(lost); broke(); } };
     if (note) head.append(el('p', 'meta small testout', note));
     const stage = el('div', 'stage-mol');
     const say = el('div', 'say', ''); say.setAttribute('aria-live', 'polite');
@@ -32,7 +38,8 @@ export function runDraw(host, mech, { level = 0, note = '' } = {}) {
         i === 0 && mech.conditions ? el('span', 'cond', ' · ' + mech.conditions) : '');
       const sc = new Scene(stage, state, { interactive: mine, lpKeep: mech.lpKeep });
       stage.firstChild?.classList.add('fade-in');
-      const drawn = mine ? await solve(sc, step, state, i) : await show(sc, step), numbered = sc.number(drawn);
+      if (fx && i && inverts(mech.states[i - 1], mech.steps[i - 1].arrows) !== null) flipped();
+      const drawn = mine ? await solve(sc, step, state, i) : await show(sc, step, state), numbered = sc.number(drawn);
       say.replaceChildren(el('p', null, step.explain), ...(numbered && !told ? [el('p', 'meta', t('arrowOrder'))] : []), arrowList(sc, drawn, state));
       told ||= numbered;
       if (step.why && level === 0) await why(step.why);
@@ -41,6 +48,7 @@ export function runDraw(host, mech, { level = 0, note = '' } = {}) {
       await next(i === n - 1 ? t('continue') : t('next'));
     }
     // final structure
+    if (fx && inverts(mech.states[n - 1], mech.steps[n - 1].arrows) !== null) flipped();
     meta.replaceChildren(el('b', null, t('mechDone')));
     new Scene(stage, mech.states[n], { lpKeep: mech.lpKeep });
     stage.firstChild?.classList.add('fade-in');
@@ -65,13 +73,13 @@ export function runDraw(host, mech, { level = 0, note = '' } = {}) {
       return new Promise(r => { tools.replaceChildren(button(label, 'btn primary', () => r())); tools.querySelector('button').focus({ preventScroll: true }); reveal(say); });
     }
 
-    async function show(sc, step) {
+    async function show(sc, step, state) {
       say.replaceChildren(el('p', 'meta', t('watch')));
       tools.replaceChildren();
-      return worked(sc, step);
+      return worked(sc, step, state);
     }
 
-    async function worked(sc, step) {
+    async function worked(sc, step, state) {
       const drawn = [];
       for (const a of step.arrows) {
         const one = sc.arrow(a, 'arrow given'), { path } = one; drawn.push(one);
@@ -79,8 +87,9 @@ export function runDraw(host, mech, { level = 0, note = '' } = {}) {
         path.style.strokeDasharray = L; path.style.strokeDashoffset = L;
         path.getBoundingClientRect();
         path.style.transition = 'stroke-dashoffset .7s ease'; path.style.strokeDashoffset = 0;
-        await wait(800);
+        await wait(700); lands(sc, a, drawn.length - 1); await wait(100);
       }
+      if (state) ends(sc, step, state);
       return drawn;
     }
 
@@ -95,13 +104,13 @@ export function runDraw(host, mech, { level = 0, note = '' } = {}) {
           const nextA = remaining(step, placed)[0];
           if (hintLevel === 1) say.replaceChildren(el('p', 'hint', step.hint || t('feedback.notThis')));
           else if (hintLevel === 2 && nextA) { sc.mark(nextA.s[0] === 'lp' ? { t: 'atom', a: nextA.s[1] } : { t: 'bond', a: nextA.s[1], b: nextA.s[2] }); say.replaceChildren(el('p', 'hint', t('hint2'))); }
-          else if (nextA) { placed.push(nextA); res.given++; drawn.push(sc.arrow(nextA, 'arrow given')); finish(); }
+          else if (nextA) { placed.push(nextA); res.given++; drawn.push(sc.arrow(nextA, 'arrow given')); finish(nextA); }
           hintBtn.textContent = hintLevel === 1 ? t('hint2') : t('hint3');
         });
         tools.replaceChildren(hintBtn);
-        const finish = () => {
-          sc.mark(null); start = null;
-          if (!remaining(step, placed).length) { sc.svg.classList.remove('interactive'); say.replaceChildren(el('p', 'ok', t('stepDone'))); setTimeout(() => done(drawn), 450); }
+        const finish = a => {
+          sc.mark(null); start = null; lands(sc, a, placed.length - 1);
+          if (!remaining(step, placed).length) { sc.svg.classList.remove('interactive'); ends(sc, step, state); say.replaceChildren(el('p', 'ok', t('stepDone'))); setTimeout(() => done(drawn), 450); }
           else { say.replaceChildren(el('p', 'ok', t('moreArrows', { n: remaining(step, placed).length }))); hintLevel = 0; hintBtn.textContent = t('hint'); }
         };
         sc.onTap((tap, alts) => {
@@ -112,7 +121,7 @@ export function runDraw(host, mech, { level = 0, note = '' } = {}) {
           // a finger that lands between two targets gets the benefit of the doubt
           for (const s of starts) for (const e of [tap, ...alts]) {
             const r = fromTaps(s, e.t === 'lp' ? { t: 'atom', a: e.a } : e, state, step.arrows.some(a => a.h)), c = r.cands && check(step, placed, r.cands);
-            if (c?.ok) { placed.push(c.arrow); drawn.push(sc.arrow(c.arrow, 'arrow ok')); finish(); return; }
+            if (c?.ok) { placed.push(c.arrow); drawn.push(sc.arrow(c.arrow, 'arrow ok')); finish(c.arrow); return; }
           }
           if ((tap.t === 'bond') === (start.t === 'bond') && tap.a === start.a && tap.b === start.b) { start = null; sc.mark(null); prompt(); return; }
           const end = tap.t === 'lp' ? { t: 'atom', a: tap.a } : tap;
@@ -172,6 +181,12 @@ export function runDraw(host, mech, { level = 0, note = '' } = {}) {
       });
     }
   });
+}
+
+function soundButton() {
+  const b = button('', 'btn ghost sndbtn', () => { setSound(!soundOn()); show(); if (soundOn()) landed(2); });
+  const show = () => { b.textContent = soundOn() ? '🔊' : '🔇'; b.setAttribute('aria-label', t('sounds')); b.title = t('sounds'); b.setAttribute('aria-pressed', soundOn()); };
+  show(); return b;
 }
 
 // "How do we know?": a classic experiment behind the mechanism. The student predicts first, then opens the data.

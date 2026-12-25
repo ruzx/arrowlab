@@ -7,11 +7,11 @@ const dlg = $('#settings');
 for (const [code, name] of Object.entries(LANGS)) { const o = el('option', null, name); o.value = code; o.lang = code; $('#s-lang').append(o); }
 $('#s-min').querySelectorAll('option').forEach(o => { o.textContent = t('min', { n: o.value }); });
 $('#btn-settings').onclick = () => {
-  $('#s-min').value = S.minutes; $('#s-start').value = S.start; $('#s-theme').value = S.theme; $('#s-lang').value = S.lang || 'auto'; $('#s-auto').checked = S.autoNext; $('#s-sure').checked = S.askSure; dlg.showModal();
+  $('#s-min').value = S.minutes; $('#s-start').value = S.start; $('#s-theme').value = S.theme; $('#s-lang').value = S.lang || 'auto'; $('#s-auto').checked = S.autoNext; $('#s-sure').checked = S.askSure; $('#s-sound').checked = S.sounds !== false; dlg.showModal();
 };
 dlg.addEventListener('change', () => {
   const relang = ($('#s-lang').value) !== (S.lang || 'auto') || $('#s-start').value !== S.start;
-  Object.assign(S, { minutes: +$('#s-min').value, start: $('#s-start').value, theme: $('#s-theme').value, lang: $('#s-lang').value, autoNext: $('#s-auto').checked, askSure: $('#s-sure').checked });
+  Object.assign(S, { minutes: +$('#s-min').value, start: $('#s-start').value, theme: $('#s-theme').value, lang: $('#s-lang').value, autoNext: $('#s-auto').checked, askSure: $('#s-sure').checked, sounds: $('#s-sound').checked });
   saveSettings(S);
   if (relang) { location.reload(); return; } applyTheme(); $('#start-sub').textContent = t('startSub', { min: S.minutes });
 });

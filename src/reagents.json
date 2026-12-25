@@ -3274,6 +3274,23 @@
    "answer": 0,
    "explain": "At low pressure the two complexes change into each other faster than they react, so the fast rare one makes nearly everything. At high pressure H₂ adds before they can swap, and the common complex starts to give the other enantiomer. At very high pressure the main enantiomer can even change.",
    "source": "Halpern, Pure Appl. Chem. 1983, 55, 99"
+  },
+  {
+   "id": "wi_zhb_excess",
+   "mech": "z_hydroboration",
+   "cat": "alkene",
+   "level": 3,
+   "base": "A little more alkyne than borane, with the rhodium catalyst: Z and E come out 99 : 1.",
+   "change": "You use a little more borane than alkyne instead. What comes out?",
+   "options": [
+    "Mostly E: when the alkyne is gone, Rh–H turns the Z product into the more stable E",
+    "Still Z: the borane does not touch the product",
+    "The saturated boronate: H₂ adds to the C=C",
+    "Nothing: the borane blocks rhodium"
+   ],
+   "answer": 0,
+   "explain": "The reaction makes Z first. Rh–H can add to its C=C and leave again, and each time the more stable E can form. The alkyne that is left over keeps rhodium busy and protects the Z product. The ratio found was 9 : 90.",
+   "source": "Ohmura, Yamamoto & Miyaura, J. Am. Chem. Soc. 2000, 122, 4990"
   }
  ]
 }

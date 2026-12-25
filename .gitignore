@@ -17,3 +17,10 @@ ideas/
 
 # Journal papers (copyright): never published
 data/papers/
+
+# Updates from Claude, waiting to be put in place (tools/check_all.py)
+updates/
+tools/.check.json
+tools/last-report.txt
+tools/lines-to-record.json
+tools/.files.json

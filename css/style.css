@@ -84,6 +84,12 @@ svg.mol{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;user-se
 .arrow .head{fill:var(--arrow)}
 .arrnum{font-size:14px;font-weight:700;fill:var(--arrow);paint-order:stroke;stroke:var(--card);stroke-width:3px;stroke-linejoin:round;pointer-events:none}
 .arrow.bad .shaft{stroke:var(--ink2);stroke-dasharray:5 4}.arrow.bad .head{fill:var(--ink2)}
+/* the electrons that move glow where they came from; a bond that is gone after the step fades */
+.bond.live line{stroke:var(--arrow)}.atom.live .lp{fill:var(--arrow)}
+.bond.live,.atom.live{animation:live .9s ease-out}
+@keyframes live{0%{filter:drop-shadow(0 0 0 var(--sel))}35%{filter:drop-shadow(0 0 7px var(--sel)) drop-shadow(0 0 3px var(--sel))}100%{filter:none}}
+.bond line{transition:opacity .5s ease}.bond.leaving line{opacity:.38;stroke-dasharray:4 4}
+.task-head{position:relative}.sndbtn{position:absolute;right:0;top:-12px;padding:.3rem .6rem;min-width:44px;min-height:44px}.task-head:has(.sndbtn) h2{padding-right:52px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .vx{fill:transparent}.atom.sel .vx{fill:var(--sel)}
 .opt.is-ok::after{content:' ✓';font-weight:700;color:var(--ok)}.opt.is-bad::after{content:' ↻';font-weight:700;color:var(--bad)}

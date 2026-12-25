@@ -26,6 +26,20 @@ export function missedAt(state, r) {
 }
 export const missed = (D, state) => D.recall.filter(r => missedAt(state, r)).sort((a, b) => missedAt(state, b) - missedAt(state, a));
 export const secs = (D, c) => D.clips[c][2] * SEC;
+/** the voices do not go up at the end of a question, so two rising notes follow it and two falling notes come before the answer.
+    The same signal as in the videos; made by tools/question_signal.py. */
+export const SIGNAL = { file: 'signal-d226a4.mp3', ask: [0, 55], answer: [55, 55] };
+export function addSignal(D) { const p = D.packs.push(SIGNAL.file) - 1; D.clips['sig-ask'] = [p, ...SIGNAL.ask]; D.clips['sig-answer'] = [p, ...SIGNAL.answer]; return D; }
+/** puts the signal into the silence after each question; the time to think stays the same length */
+export function withSignal(D, plan) {
+  const steps = [], up = secs(D, 'sig-ask'), down = secs(D, 'sig-answer');
+  plan.steps.forEach((s, i) => {
+    if (s.phase !== 'think' || !s.gap || plan.steps[i - 1]?.phase !== 'ask') { steps.push(s); return; }
+    const { gap, ...rest } = s, few = plan.steps[i + 1]?.phase === 'answer';
+    steps.push({ ...rest, c: 'sig-ask' }, { ...rest, gap: Math.max(1, gap - up - (few ? down : 0)) }, ...(few ? [{ ...rest, c: 'sig-answer' }] : []));
+  });
+  return { ...plan, steps };
+}
 /** questions with a pause; each one comes back twice, after about 3 and 8 others */
 export function recallPlan(D, state, minutes, pause = 1, group = '', rnd = Math.random, only = null) {
   const list = only ? [...only] : D.recall.filter(r => !group || r.group === group).map(r => ({ r, w: need(state, r) + rnd() * 0.3 })).sort((a, b) => a.w - b.w).map(x => x.r);

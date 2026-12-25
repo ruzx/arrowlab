@@ -5,7 +5,7 @@ import { t, applyStrings } from '../strings.js';
 import { registerSW } from '../pwa.js';
 import { FRAME, SEC, silence, tagSize, toBlob } from './mp3.js';
 import { withMusic } from './mix.js';
-import { buildPlan, everythingPlan, heard, loadState, missed, recallPlan, peoplePlan, saveState, storyPlan, talkPlan } from './programs.js';
+import { addSignal, buildPlan, everythingPlan, heard, loadState, missed, recallPlan, peoplePlan, saveState, storyPlan, talkPlan, withSignal } from './programs.js';
 
 applyTheme(); applyStrings(); registerSW();
 const L = (k, v) => t('listen.' + k, v), app = $('#stage'), bar = $('#bar'), Q = new URLSearchParams(location.search), PAUSE = { short: 0.7, normal: 1, long: 1.6 };
@@ -28,7 +28,7 @@ async function build(plan) {
 
 function start() {
   run = null; bar.style.width = '0%';
-  const P = { kind: 'recall', min: 10, pause: 'normal', music: 'quiet', song: '', speed: 1, ...loadState().prefs, story: Q.get('story') || '', build: Q.get('build') || '', talk: Q.get('talk') || '', people: Q.get('people') || '', group: '' };
+  const P = { kind: 'recall', min: 10, pause: 'normal', music: 'quiet', song: '', speed: 1, signal: 'on', ...loadState().prefs, story: Q.get('story') || '', build: Q.get('build') || '', talk: Q.get('talk') || '', people: Q.get('people') || '', group: '' };
   if (Q.get('story')) P.kind = 'story';
   if (Q.get('build')) P.kind = 'build';
   if (Q.get('talk')) P.kind = 'talk';
@@ -51,6 +51,7 @@ function start() {
   const all = button(L('getAll', { mb: size }), 'btn', async () => { all.disabled = true; try { await Promise.all([...D.packs.map((_, i) => pack(i)), ...Object.values(D.music).flat().filter(m => m.file.startsWith('music-')).map(m => fetch('audio/listen/' + m.file))]); all.textContent = '✓ ' + L('gotAll'); } catch { all.disabled = false; all.textContent = L('failed'); } });
   app.replaceChildren(el('h1', 'h1', L('title')), el('p', 'meta', L('intro')), kinds, pickS, pickB, pickT, pickP, pickG, len,
     el('h3', null, L('pause')), el('div', 'lrow', radios('pause', ['short', 'normal', 'long'].map(p => [p, L(p)]))),
+    el('h3', null, L('signal')), el('div', 'lrow', radios('signal', ['on', 'off'].map(p => [p, L('sig.' + p)]))),
     el('h3', null, L('music')), el('div', 'lrow', radios('music', ['off', ...Object.keys(D.music)].map(m => [m, L('m.' + m)]))), pickM,
     el('p', 'row', all), el('div', 'row dock', button('▶ ' + L('go'), 'btn primary', () => prepare(P)))); sync();
 }
@@ -65,11 +66,12 @@ function shuffled(st, songs) {
 }
 
 async function prepare(P) {
-  const st = loadState(); st.prefs = { kind: P.kind, min: P.min, pause: P.pause, music: P.music, song: P.song, speed: P.speed }; saveState(st);
+  const st = loadState(); st.prefs = { kind: P.kind, min: P.min, pause: P.pause, music: P.music, song: P.song, speed: P.speed, signal: P.signal }; saveState(st);
   audio.src = URL.createObjectURL(toBlob([silence(0.3)])); audio.play().catch(() => {});      // phones allow sound only when it starts with a tap
   app.replaceChildren(el('p', 'meta', L('loading')));
   try {
-    const T = await build(P.kind === 'all' ? everythingPlan(D, st, +Q.get('min') || P.min, PAUSE[P.pause]) : P.kind === 'people' ? peoplePlan(D, st, P.people, PAUSE[P.pause]) : P.kind === 'talk' ? talkPlan(D, st, P.talk) : P.kind === 'build' ? buildPlan(D, st, P.build, PAUSE[P.pause]) : P.kind === 'story' ? storyPlan(D, st, P.story, PAUSE[P.pause]) : recallPlan(D, st, +Q.get('min') || P.min, PAUSE[P.pause], P.group, Math.random, P.kind === 'missed' ? missed(D, st) : null));
+    const plan = P.kind === 'all' ? everythingPlan(D, st, +Q.get('min') || P.min, PAUSE[P.pause]) : P.kind === 'people' ? peoplePlan(D, st, P.people, PAUSE[P.pause]) : P.kind === 'talk' ? talkPlan(D, st, P.talk) : P.kind === 'build' ? buildPlan(D, st, P.build, PAUSE[P.pause]) : P.kind === 'story' ? storyPlan(D, st, P.story, PAUSE[P.pause]) : recallPlan(D, st, +Q.get('min') || P.min, PAUSE[P.pause], P.group, Math.random, P.kind === 'missed' ? missed(D, st) : null);
+    const T = await build(P.signal === 'off' ? plan : withSignal(D, plan));
     const songs = D.music[P.music], chosen = songs && songs.find(m => m.file === P.song);   // one track, or a new one each time
     if (songs) try { const m = chosen || shuffled(st, songs); saveState(st); T.mixed = await withMusic(T, m); } catch (e) { console.warn('no music', e); }      // the voice alone still plays
     player(P, T);
@@ -147,4 +149,4 @@ document.addEventListener('keydown', e => {
 addEventListener('pagehide', () => { if (run && !run.over) run.note(); });
 window.reportContext = () => (run ? 'listen: ' + $('.lq')?.textContent : 'listen');
 window.__listen = () => ({ run, audio });
-Promise.all(['listen', 'listen-music'].map(f => fetch(`data/${f}.json`).then(r => r.json()))).then(([d, m]) => { D = { ...d, music: m }; start(); }).catch(() => app.replaceChildren(el('p', 'bad', L('failed'))));
+Promise.all(['listen', 'listen-music'].map(f => fetch(`data/${f}.json`).then(r => r.json()))).then(([d, m]) => { D = addSignal({ ...d, music: m }); start(); }).catch(() => app.replaceChildren(el('p', 'bad', L('failed'))));

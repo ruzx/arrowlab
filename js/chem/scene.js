@@ -482,6 +482,12 @@ export class Scene {
     this.svg.querySelectorAll(sel).forEach(e => e.classList.add('sel'));
   }
 
+  /** the electrons of a drawn arrow glow where they came from; lost: [[a, b]] bonds that are gone after this step */
+  glow(ar) { this.pick(ar.s[0] === 'lp' ? `.atom[data-i="${ar.s[1]}"]` : this.bondSel(ar.s[1], ar.s[2]), 'live'); }
+  leave(lost) { for (const [p, q] of lost) this.pick(this.bondSel(p, q), 'leaving'); }
+  bondSel(p, q) { return `.bond[data-a="${p}"][data-b="${q}"], .bond[data-a="${q}"][data-b="${p}"]`; }
+  pick(sel, cls) { this.svg.querySelectorAll(sel).forEach(e => e.classList.add(cls)); }
+
   name(kind, x) {                   // spoken name of a tap target, for screen readers and keyboard play
     const at = i => { const a = this.atoms.get(i); const c = a.c ? (a.c > 0 ? ' plus' : ' minus') : ''; return (a.lab || a.el) + ' ' + i + c; };
     if (kind === 'bond') return `${['', 'single', 'double', 'triple'][x.o] || ''} bond ${at(x.a)} to ${at(x.b)}`;
