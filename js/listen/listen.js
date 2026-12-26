@@ -5,7 +5,7 @@ import { t, applyStrings } from '../strings.js';
 import { registerSW } from '../pwa.js';
 import { FRAME, SEC, silence, tagSize, toBlob } from './mp3.js';
 import { withMusic } from './mix.js';
-import { addSignal, buildPlan, everythingPlan, heard, loadState, missed, recallPlan, peoplePlan, saveState, storyPlan, talkPlan, withSignal } from './programs.js';
+import { addSignal, buildPlan, courseParts, coursePlan, everythingPlan, heard, loadState, missed, recallPlan, peoplePlan, saveState, storyPlan, talkPlan, withSignal } from './programs.js';
 
 applyTheme(); applyStrings(); registerSW();
 const L = (k, v) => t('listen.' + k, v), app = $('#stage'), bar = $('#bar'), Q = new URLSearchParams(location.search), PAUSE = { short: 0.7, normal: 1, long: 1.6 };
@@ -28,28 +28,32 @@ async function build(plan) {
 
 function start() {
   run = null; bar.style.width = '0%';
-  const P = { kind: 'recall', min: 10, pause: 'normal', music: 'quiet', song: '', speed: 1, signal: 'on', ...loadState().prefs, story: Q.get('story') || '', build: Q.get('build') || '', talk: Q.get('talk') || '', people: Q.get('people') || '', group: '' };
+  const P = { kind: 'recall', min: 10, pause: 'normal', music: 'quiet', song: '', speed: 1, signal: 'on', ...loadState().prefs, story: Q.get('story') || '', build: Q.get('build') || '', talk: Q.get('talk') || '', people: Q.get('people') || '', course: Q.get('course') || '', group: '' }, parts = courseParts(D);
   if (Q.get('story')) P.kind = 'story';
   if (Q.get('build')) P.kind = 'build';
   if (Q.get('talk')) P.kind = 'talk';
   if (Q.get('people')) P.kind = 'people';
+  if (Q.get('course')) P.kind = 'course';
+  if (P.kind === 'course' && !parts.length) P.kind = 'recall';
   const radios = (name, list) => list.map(([v, ...kids]) => { const i = el('input'); i.type = 'radio'; i.name = name; i.value = v; i.checked = P[name] === v; i.onchange = () => { P[name] = v; sync(); }; const l = el('label', 'lopt', i, el('span', null, ...kids)); return l; });
   const select = (name, first, list) => { const s = el('select', null, el('option', null, first), ...list.map(([v, x]) => { const o = el('option', null, x); o.value = v; return o; })); s.options[0].value = ''; s.value = P[name]; s.onchange = () => { P[name] = s.value; }; return s; };
   const tricky = missed(D, loadState()).length; if (P.kind === 'missed' && tricky < 3) P.kind = 'recall';
-  const kinds = el('div', 'levels', radios('kind', [...(tricky < 3 ? [] : [['missed', el('b', null, L('missed')), el('span', 'meta', L('missedD', { n: tricky }))]]), ['recall', el('b', null, L('recall')), el('span', 'meta', L('recallD'))], ['story', el('b', null, L('story')), el('span', 'meta', L('storyD'))], ['build', el('b', null, L('build')), el('span', 'meta', L('buildD'))], ['talk', el('b', null, L('talk')), el('span', 'meta', L('talkD'))], ['people', el('b', null, L('people')), el('span', 'meta', L('peopleD'))], ['all', el('b', null, L('all')), el('span', 'meta', L('allD'))]]));
+  const kinds = el('div', 'levels', radios('kind', [...(tricky < 3 ? [] : [['missed', el('b', null, L('missed')), el('span', 'meta', L('missedD', { n: tricky }))]]), ['recall', el('b', null, L('recall')), el('span', 'meta', L('recallD'))], ...(parts.length ? [['course', el('b', null, L('course')), el('span', 'meta', L('courseD'))]] : []), ['story', el('b', null, L('story')), el('span', 'meta', L('storyD'))], ['build', el('b', null, L('build')), el('span', 'meta', L('buildD'))], ['talk', el('b', null, L('talk')), el('span', 'meta', L('talkD'))], ['people', el('b', null, L('people')), el('span', 'meta', L('peopleD'))], ['all', el('b', null, L('all')), el('span', 'meta', L('allD'))]]));
   const pickS = el('label', 'lfield', L('which') + ' ', select('story', L('auto'), D.stories.map(s => [s.mech, s.title])));
   const pickB = el('label', 'lfield', L('which') + ' ', select('build', L('auto'), D.builds.map(b => [b.mech, b.title])));
   const pickT = el('label', 'lfield', L('which') + ' ', select('talk', L('auto'), D.talks.map(x => [x.id, x.title]))), pickP = el('label', 'lfield', L('which') + ' ', select('people', L('auto'), D.people.map(x => [x.id, x.title]))), pickG = el('label', 'lfield', L('topic') + ' ', select('group', L('allTopics'), [...new Set(D.recall.map(r => r.group))].map(g => [g, g])));
+  const chosen = select('course', L('nextPart'), []), heardN = loadState().story; chosen.append(...(D.courses || []).map(c => { const g = el('optgroup', null, ...c.parts.map(x => { const o = el('option', null, (heardN[x.id] ? '✓ ' : '') + x.title); o.value = x.id; return o; })); g.label = c.title; return g; })); chosen.value = parts.some(x => x.id === P.course) ? P.course : '';
+  const pickC = el('label', 'lfield', L('part') + ' ', chosen);
   const songName = m => m.name || L('s.' + m.file.replace(/^music-|\.mp3$/g, ''), {}, m.file);
   const pickM = el('label', 'lfield', L('style') + ' ', select('song', L('turns'), []));
   const len = el('div', null, el('h3', null, L('length')), el('div', 'lrow', radios('min', [5, 10, 20].map(n => [n, L('min', { n })]))));
-  const sync = () => { app.querySelectorAll('.lopt').forEach(l => l.classList.toggle('on', l.firstChild.checked)); pickS.hidden = P.kind !== 'story'; pickB.hidden = P.kind !== 'build'; pickT.hidden = P.kind !== 'talk'; pickP.hidden = P.kind !== 'people'; pickM.hidden = P.music === 'off' || !D.music[P.music] || D.music[P.music].length < 2;
+  const sync = () => { app.querySelectorAll('.lopt').forEach(l => l.classList.toggle('on', l.firstChild.checked)); pickS.hidden = P.kind !== 'story'; pickB.hidden = P.kind !== 'build'; pickT.hidden = P.kind !== 'talk'; pickP.hidden = P.kind !== 'people'; pickC.hidden = P.kind !== 'course'; pickM.hidden = P.music === 'off' || !D.music[P.music] || D.music[P.music].length < 2;
     const sel = pickM.querySelector('select'), songs = D.music[P.music] || [];
     if (sel.dataset.of !== P.music) { sel.dataset.of = P.music; sel.replaceChildren(Object.assign(el('option', null, L('turns')), { value: '' }), ...songs.map(m => Object.assign(el('option', null, songName(m)), { value: m.file }))); sel.value = P.song; }
     if (!songs.some(m => m.file === P.song)) { P.song = ''; sel.value = ''; } len.hidden = P.kind !== 'recall' && P.kind !== 'missed' && P.kind !== 'all'; pickG.hidden = P.kind !== 'recall'; };
   const size = (Object.values(D.clips).reduce((a, c) => a + c[2], 0) * FRAME / 1e6).toFixed(1);
   const all = button(L('getAll', { mb: size }), 'btn', async () => { all.disabled = true; try { await Promise.all([...D.packs.map((_, i) => pack(i)), ...Object.values(D.music).flat().filter(m => m.file.startsWith('music-')).map(m => fetch('audio/listen/' + m.file))]); all.textContent = '✓ ' + L('gotAll'); } catch { all.disabled = false; all.textContent = L('failed'); } });
-  app.replaceChildren(el('h1', 'h1', L('title')), el('p', 'meta', L('intro')), kinds, pickS, pickB, pickT, pickP, pickG, len,
+  app.replaceChildren(el('h1', 'h1', L('title')), el('p', 'meta', L('intro')), kinds, pickC, pickS, pickB, pickT, pickP, pickG, len,
     el('h3', null, L('pause')), el('div', 'lrow', radios('pause', ['short', 'normal', 'long'].map(p => [p, L(p)]))),
     el('h3', null, L('signal')), el('div', 'lrow', radios('signal', ['on', 'off'].map(p => [p, L('sig.' + p)]))),
     el('h3', null, L('music')), el('div', 'lrow', radios('music', ['off', ...Object.keys(D.music)].map(m => [m, L('m.' + m)]))), pickM,
@@ -70,7 +74,7 @@ async function prepare(P) {
   audio.src = URL.createObjectURL(toBlob([silence(0.3)])); audio.play().catch(() => {});      // phones allow sound only when it starts with a tap
   app.replaceChildren(el('p', 'meta', L('loading')));
   try {
-    const plan = P.kind === 'all' ? everythingPlan(D, st, +Q.get('min') || P.min, PAUSE[P.pause]) : P.kind === 'people' ? peoplePlan(D, st, P.people, PAUSE[P.pause]) : P.kind === 'talk' ? talkPlan(D, st, P.talk) : P.kind === 'build' ? buildPlan(D, st, P.build, PAUSE[P.pause]) : P.kind === 'story' ? storyPlan(D, st, P.story, PAUSE[P.pause]) : recallPlan(D, st, +Q.get('min') || P.min, PAUSE[P.pause], P.group, Math.random, P.kind === 'missed' ? missed(D, st) : null);
+    const plan = P.kind === 'all' ? everythingPlan(D, st, +Q.get('min') || P.min, PAUSE[P.pause]) : P.kind === 'course' ? coursePlan(D, st, P.course, PAUSE[P.pause]) : P.kind === 'people' ? peoplePlan(D, st, P.people, PAUSE[P.pause]) : P.kind === 'talk' ? talkPlan(D, st, P.talk) : P.kind === 'build' ? buildPlan(D, st, P.build, PAUSE[P.pause]) : P.kind === 'story' ? storyPlan(D, st, P.story, PAUSE[P.pause]) : recallPlan(D, st, +Q.get('min') || P.min, PAUSE[P.pause], P.group, Math.random, P.kind === 'missed' ? missed(D, st) : null);
     const T = await build(P.signal === 'off' ? plan : withSignal(D, plan));
     const songs = D.music[P.music], chosen = songs && songs.find(m => m.file === P.song);   // one track, or a new one each time
     if (songs) try { const m = chosen || shuffled(st, songs); saveState(st); T.mixed = await withMusic(T, m); } catch (e) { console.warn('no music', e); }      // the voice alone still plays
@@ -88,7 +92,7 @@ function player(P, T) {
   speed.onchange = () => { audio.playbackRate = P.speed = +speed.value; const st = loadState(); st.prefs.speed = P.speed; saveState(st); };
   const save = el('a', 'btn', '⬇ ' + L(T.mixed ? 'saveVoice' : 'save', { mb: (T.blob.size / 1e6).toFixed(1) })); save.href = T.mixed ? URL.createObjectURL(T.blob) : url; save.download = `arrowlab-${story ? story.mech : 'questions'}.mp3`;
   const rate = el('div', 'lrow', hard, easy); rate.hidden = !!story || !!talk; a.setAttribute('aria-live', 'off');
-  const srcLine = el('p', 'meta lsrc'); if (talk && talk.src) { const link = el('a', null, new URL(talk.src).hostname.replace(/^www\./, '')); link.href = talk.src; link.rel = 'noopener'; link.target = '_blank'; srcLine.append(L('src') + ' ', link); } else srcLine.hidden = true;
+  const srcLine = el('p', 'meta lsrc'); if (talk && talk.src) { srcLine.append(L('src') + ' '); [].concat(talk.src).forEach((src, i) => { const link = el('a', null, new URL(src).hostname.replace(/^www\d?\./, '')); link.href = src; link.rel = 'noopener'; link.target = '_blank'; srcLine.append(i ? ', ' : '', link); }); } else srcLine.hidden = true;
   app.replaceChildren(el('section', 'lcard', slide, phase, q, a), srcLine, el('div', 'lctl', icon('⏮', 'back', back), play, icon('⏭', 'next', next)), el('div', 'row mid', time, speed), rate, el('p', 'meta', L('lock')), el('div', 'row', save, button(L('finish'), 'btn', finish)));
   const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`, first = i => { while (i > 0 && !segs[i].first) i--; return i; };
   const seek = i => { audio.currentTime = segs[i].t + 0.003; update(); };

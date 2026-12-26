@@ -91,6 +91,14 @@ export function peoplePlan(D, state, id, pause = 1) {
   const s = D.people.find(x => x.id === id) || [...D.people].sort((a, b) => (state.story[a.id] || 0) - (state.story[b.id] || 0))[0];
   return { ...fromLines(D, s.lines, pause), talk: s };
 }
+/** "Courses": the parts of a course in their order. Without an id: the first part that was heard least, so a course goes on where it stopped. */
+export const courseParts = D => (D.courses || []).flatMap(c => c.parts.map(p => ({ ...p, course: c })));
+export function coursePlan(D, state, id, pause = 1) {
+  const all = courseParts(D), n = p => state.story[p.id] || 0, s = all.find(p => p.id === id) || all.find(p => n(p) === Math.min(...all.map(n)));
+  const plan = fromLines(D, s.lines, pause);
+  plan.items.forEach(it => { const see = it.lines.map(i => s.lines[i]), [, , , step, mech] = see[0]; if (mech) it.show = { mech, step, arrows: see.some(l => l[5]) }; });
+  return { ...plan, talk: s };
+}
 /** "Everything": the trainings one after another, with a short spoken link in front of each. */
 export function everythingPlan(D, state, minutes, pause = 1, rnd = Math.random) {
   const steps = [], items = [], dur = p => p.steps.reduce((a, x) => a + (x.gap ?? secs(D, x.c)), 0);
